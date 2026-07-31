@@ -14,15 +14,18 @@ import '@beda.software/emr/dist/style.css';
 // Use you https://github.com/beda-software/fhir-emr/blob/master/src/theme/ThemeProvider.tsx as example
 import { ValueSetExpandProvider } from '@beda.software/emr/contexts';
 import { ThemeProvider } from '@beda.software/emr/theme';
+import { GroupWizardBus } from '@beda.software/web-item-controls/controls';
 import config from '@beda.software/emr-config';
 
 import { App } from './containers/App';
 import { expandValueSet } from './services/expand';
 import { dynamicActivate, getCurrentLocale } from './services/i18n';
 
+
 export const AppWithContext = () => {
     useEffect(() => {
         dynamicActivate(getCurrentLocale());
+        (window as any).GroupWizardBus = GroupWizardBus;
     }, []);
 
     return (
