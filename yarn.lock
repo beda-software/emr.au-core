@@ -1757,6 +1757,36 @@
     remark-gfm "^4.0.1"
     yup "^1.7.0"
 
+"@beda.software/web-item-controls@^0.1.24":
+  version "0.1.24"
+  resolved "https://registry.yarnpkg.com/@beda.software/web-item-controls/-/web-item-controls-0.1.24.tgz#d10a85ed7296ea62e5de2e24d08e2a834678f167"
+  integrity sha512-ltDdz9T+kjnSfxN9DPHSe2KvLBQjjK5rNNZzJGUirzPF4YLolads34FScx6Go0kk/X8Xl65WIWHGAGIyu2441g==
+  dependencies:
+    "@ant-design/colors" "^7.0.0"
+    "@ant-design/icons" "^5.1.4"
+    "@beda.software/emr-config" "*"
+    "@beda.software/remote-data" "^1.1.4"
+    "@fullcalendar/core" "^6.1.15"
+    "@mdxeditor/editor" "^3.11.0"
+    aidbox-react "^1.11.2"
+    classnames "^2.3.2"
+    fhir "^4.10.3"
+    fhirpath "^3.18.0"
+    jose "^4.14.4"
+    lodash "^4.17.21"
+    moment "^2.29.4"
+    react-audio-voice-recorder "^2.2.0"
+    react-jsbarcode "1.0.1"
+    react-markdown "^9.0.1"
+    react-phone-input-2 "^2.15.1"
+    react-router-dom "^6.14.1"
+    react-select "^5.7.3"
+    recharts "^3.8.0"
+    rehype-raw "^7.0.0"
+    remark-directive "^4.0.0"
+    remark-gfm "^4.0.1"
+    yup "^1.7.0"
+
 "@chromatic-com/storybook@^1.6.1":
   version "1.6.1"
   resolved "https://registry.yarnpkg.com/@chromatic-com/storybook/-/storybook-1.6.1.tgz#42173679c166ce982903b9e40bb457c037e9dac2"
