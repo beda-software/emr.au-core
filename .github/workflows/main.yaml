@@ -8,6 +8,9 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     steps:
+      - name: Configure GitLab submodule access
+        run: |
+          git config --global url."https://${{ secrets.BEDA_GITLAB_USERNAME }}:${{ secrets.BEDA_GITLAB_TOKEN }}@gitlab.beda.software/".insteadOf "git@gitlab.beda.software:"
       - uses: actions/checkout@v4
         with:
           submodules: true
