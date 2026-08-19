@@ -35,6 +35,7 @@ export default defineConfig(({ command }) => ({
     },
     define: {
         'process.env': {},
+        __APP_VERSION__: JSON.stringify(require('./package.json').version),
     },
     build: {
         outDir: path.resolve(__dirname, 'build'),

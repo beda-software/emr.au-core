@@ -10,6 +10,7 @@ import {
 } from '@beda.software/emr/containers';
 import { ClinicalContext } from '@beda.software/fhir-questionnaire';
 
+import { AppFooter } from './Footer';
 import { useApp } from './hooks';
 import { menuLayout } from './layout';
 import { LocationResourceList } from '../LocationResourceList';
@@ -49,6 +50,7 @@ export function App() {
                 }
                 populateUserInfoSharedState={sharedUserInitService}
                 menuLayout={menuLayout}
+                footer={<AppFooter />}
             />
         </ClinicalContext>
     );
