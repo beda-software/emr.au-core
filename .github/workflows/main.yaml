@@ -1,8 +1,8 @@
 name: Build and upload static files to the remote server
 on:
   push:
-    branches:
-      - main
+    tags:
+      - '*'
 jobs:
   build:
     name: Build
@@ -15,6 +15,10 @@ jobs:
         with:
           node-version: 22
           cache: yarn
+      - name: Set version from tag
+        run: |
+          VERSION=${GITHUB_REF_NAME#v}
+          yarn version --new-version "$VERSION" --no-git-tag-version
       - name: Prepare config
         run: cp contrib/emr-config/config.production.js contrib/emr-config/config.js
       - name: Prepare index.html
