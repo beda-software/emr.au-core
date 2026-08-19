@@ -1,7 +1,13 @@
 import { t } from '@lingui/macro';
 
 import { MenuLayoutValue } from '@beda.software/emr/dist/components/BaseLayout/Sidebar/SidebarTop/context';
-import { OrganizationsIcon, PatientsIcon, PractitionersIcon, ServicesIcon } from '@beda.software/emr/icons';
+import {
+    DashboardIcon,
+    OrganizationsIcon,
+    PatientsIcon,
+    PractitionersIcon,
+    ServicesIcon,
+} from '@beda.software/emr/icons';
 import { matchCurrentUserRole, Role } from '@beda.software/emr/utils';
 import config from '@beda.software/emr-config';
 
@@ -33,6 +39,10 @@ function isDigitalHealth() {
     return config.baseURL === authProvidersConfig[AuthProvider.DigitalHealth].baseUrl;
 }
 
+function isAuCoreAidbox() {
+    return config.baseURL === authProvidersConfig[AuthProvider.AuCoreAidbox].baseUrl;
+}
+
 export const menuLayout: MenuLayoutValue = () => {
     if (isDigitalHealth()) {
         return matchCurrentUserRole({
@@ -44,10 +54,14 @@ export const menuLayout: MenuLayoutValue = () => {
     }
 
     const patientsPath = getPatientsPath();
+    const gpQiMenuItems = isAuCoreAidbox() ? [{ label: t`GP QI`, path: '/gp-qi', icon: <DashboardIcon /> }] : [];
 
     return matchCurrentUserRole({
-        [Role.Admin]: () => [{ label: t`Patients`, path: patientsPath, icon: <PatientsIcon /> }],
-        [Role.Practitioner]: () => [{ label: t`Patients`, path: patientsPath, icon: <PatientsIcon /> }],
+        [Role.Admin]: () => [{ label: t`Patients`, path: patientsPath, icon: <PatientsIcon /> }, ...gpQiMenuItems],
+        [Role.Practitioner]: () => [
+            { label: t`Patients`, path: patientsPath, icon: <PatientsIcon /> },
+            ...gpQiMenuItems,
+        ],
         [Role.Patient]: (patient) => [{ label: 'Me', path: `/patients/${patient.id}`, icon: <PatientsIcon /> }],
         [Role.Receptionist]: () => [],
     });

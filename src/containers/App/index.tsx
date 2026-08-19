@@ -4,6 +4,7 @@ import {
     Auth as ImplicitGrantAuth,
     CodeGrantAuth,
     EMR,
+    GPQI,
     HealthcareServiceList,
     PractitionerDetails,
     PractitionerList,
@@ -39,6 +40,7 @@ export function App() {
                         <Route path="/patients" element={<PatientResourceList />} />
                         <Route path="/patients/:id/encounter/:encounter/*" element={<EncounterPage />} />
                         <Route path="/patients/:id/*" element={<PatientDetails />} />
+                        <Route path="/gp-qi" element={<GPQI />} />
                     </>
                 }
                 anonymousRoutes={
