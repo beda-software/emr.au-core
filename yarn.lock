@@ -1757,10 +1757,10 @@
     remark-gfm "^4.0.1"
     yup "^1.7.0"
 
-"@beda.software/web-item-controls@v0.1.25-group-new-design.7":
-  version "0.1.25-group-new-design.7"
-  resolved "https://registry.yarnpkg.com/@beda.software/web-item-controls/-/web-item-controls-0.1.25-group-new-design.7.tgz#1dd9f726340efcbffe23656c8a6073a3521b14a0"
-  integrity sha512-ECVl7URW5NKbMNsw9HtCPQuL7M0x9+sjA3hgM9tYf9dEuPmUTItZRLPE7+oX0raMcjlkudQMwuCUqYGmVVr3Ew==
+"@beda.software/web-item-controls@v0.1.25-group-new-design.8":
+  version "0.1.25-group-new-design.8"
+  resolved "https://registry.yarnpkg.com/@beda.software/web-item-controls/-/web-item-controls-0.1.25-group-new-design.8.tgz#0de793510f482bf53627d9cc4feec91b8beb37f0"
+  integrity sha512-iId+ET7OBRZImHCFrogQoNAoOlRo4KPGfu0YmgqPZZFzpJiffjhu87GhPb9D+ZEvNmvU+0MiRI5z4a6MZ9fvbw==
   dependencies:
     "@ant-design/colors" "^7.0.0"
     "@ant-design/icons" "^5.1.4"

@@ -22,7 +22,7 @@
     "dependencies": {
         "@beda.software/emr": "*",
         "@beda.software/fhir-questionnaire": "^0.1.0-alpha.18",
-        "@beda.software/web-item-controls": "v0.1.25-group-new-design.7",
+        "@beda.software/web-item-controls": "v0.1.25-group-new-design.8",
         "react": "^18.2.0",
         "react-hook-form": "^7.53.2"
     },
