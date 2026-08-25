@@ -1,0 +1,34 @@
+id: create-task
+resourceType: Questionnaire
+name: create-task
+title: Create task
+status: active
+subjectType:
+  - Patient
+description: Creates a Task asking to complete a chosen questionnaire for the patient.
+mapping:
+  - reference: urn:uuid:Mapping:create-task-extract
+launchContext:
+  - name:
+      code: Patient
+    type:
+      - Patient
+item:
+  - text: Questionnaire
+    type: choice
+    linkId: questionnaire
+    required: true
+    itemControl:
+      coding:
+        - code: inline-choice
+    answerOption:
+      - valueReference:
+          reference: Questionnaire/whr-new-patient-registration
+          display: New Patient Registration Form
+      - valueReference:
+          reference: Questionnaire/whr-colposcopy-pre-visit
+          display: Colposcopy Pre-Visit Form
+meta:
+  profile:
+    - https://emr-core.beda.software/StructureDefinition/fhir-emr-questionnaire
+url: https://aucore.aidbox.beda.software/fhir/Questionnaire/create-task
