@@ -1,0 +1,85 @@
+import { Trans } from '@lingui/macro';
+import { Alert } from 'antd';
+import { Task } from 'fhir/r4b';
+
+import { Spinner } from '@beda.software/emr/components';
+import type { ContainerProps } from '@beda.software/emr/dist/components/Dashboard/types';
+import { StandardCard } from '@beda.software/emr/dist/containers/PatientDetails/PatientOverviewDynamic/components/StandardCard/index';
+import { RecordQuestionnaireAction } from '@beda.software/emr/dist/uberComponents/ResourceListPage/actions';
+import { S } from '@beda.software/emr/dist/uberComponents/ResourceListPage/styles';
+import { questionnaireAction } from '@beda.software/emr/uberComponents';
+import { formatError, RenderRemoteData } from '@beda.software/fhir-react';
+
+import { taskQuestionnaire, taskQuestionnaireCanonical } from 'src/containers/PatientDetails/resourceDataGetters';
+import { prepareTasks } from 'src/containers/PatientDetails/utils';
+
+import { useTasksCard } from './hook';
+
+const questionnaireModalExtra = { modalProps: { width: 'min(880px, calc(100vw - 32px))' } };
+
+export function TasksContainer(props: ContainerProps) {
+    const { patient } = props;
+    const { response, manager } = useTasksCard(patient);
+
+    return (
+        <RenderRemoteData
+            remoteData={response}
+            renderLoading={Spinner}
+            renderFailure={(error) => <Alert type="error" message={formatError(error)} />}
+        >
+            {({ tasks, taskBundle, titleByUrl }) => {
+                const card = prepareTasks(tasks, taskBundle);
+                const columns = [
+                    ...card.columns.map((column) =>
+                        column.key === 'questionnaire'
+                            ? {
+                                  ...column,
+                                  render: (task: Task) => {
+                                      const canonical = taskQuestionnaireCanonical(task);
+                                      return (canonical ? titleByUrl[canonical] : undefined) ?? taskQuestionnaire(task);
+                                  },
+                              }
+                            : column,
+                    ),
+                    {
+                        title: 'Action',
+                        key: 'action',
+                        render: (task: Task) => {
+                            if (task.status === 'completed') {
+                                return (
+                                    <S.LinkButton type="link" size="small">
+                                        <Trans>Submit</Trans>
+                                    </S.LinkButton>
+                                );
+                            }
+                            const questionnaireId = taskQuestionnaireCanonical(task)?.split('/').pop();
+                            if (task.status !== 'requested' || !questionnaireId) {
+                                return null;
+                            }
+                            return (
+                                <RecordQuestionnaireAction
+                                    action={questionnaireAction(<Trans>Fill</Trans>, questionnaireId, {
+                                        extra: questionnaireModalExtra,
+                                    })}
+                                    resource={task}
+                                    reload={manager.reload}
+                                    defaultLaunchContext={[{ name: 'Patient', resource: patient }]}
+                                />
+                            );
+                        },
+                        width: 120,
+                    },
+                ];
+                return (
+                    <StandardCard
+                        card={{ ...card, columns }}
+                        patient={patient}
+                        reload={manager.reload}
+                        seeAllThreshold={7}
+                        action={questionnaireAction(<Trans>Create task</Trans>, 'create-task')}
+                    />
+                );
+            }}
+        </RenderRemoteData>
+    );
+}

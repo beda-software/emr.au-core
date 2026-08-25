@@ -8,6 +8,7 @@ import { AuthProvider, authProvidersConfig } from 'src/services/auth.ts';
 
 import { DocRrefContainer } from './containers/DocRefContainer';
 import { SummaryContainer } from './containers/SummaryContainer';
+import { TasksContainer } from './containers/TasksContainer';
 import {
     prepareAllergies,
     prepareComposition,
@@ -33,6 +34,9 @@ const patientDashboardConfig: DashboardInstance = {
                       ? [
                             {
                                 widget: DocRrefContainer,
+                            },
+                            {
+                                widget: TasksContainer,
                             },
                         ]
                       : []),

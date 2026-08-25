@@ -1,5 +1,6 @@
 import {
     AlertOutlined,
+    CarryOutOutlined,
     CheckOutlined,
     ExceptionOutlined,
     ExperimentOutlined,
@@ -26,6 +27,7 @@ import {
     Procedure,
     RelatedPerson,
     Resource,
+    Task,
 } from 'fhir/r4b';
 import { v4 as uuid4 } from 'uuid';
 
@@ -56,6 +58,9 @@ import {
     procedureTitle,
     rpName,
     rpRelationShip,
+    taskDate,
+    taskQuestionnaire,
+    taskStatus,
 } from './resourceDataGetters';
 import { AvailableResourceTypesStr, DashboardRT, MapResourceConfigType, UberListRT } from './types';
 
@@ -223,6 +228,29 @@ export function getResourceConfigData<T extends Resource, RCM extends 'uberList'
                 },
             ],
         },
+        Task: {
+            title: 'Tasks',
+            icon: <CarryOutOutlined />,
+            columns: [
+                {
+                    title: 'Questionnaire',
+                    key: 'questionnaire',
+                    render: makeRenderer(taskQuestionnaire, renderColumnMode),
+                },
+                {
+                    title: 'Status',
+                    key: 'status',
+                    render: makeRenderer(taskStatus, renderColumnMode),
+                    width: 120,
+                },
+                {
+                    title: 'Date',
+                    key: 'date',
+                    render: makeRenderer(taskDate, renderColumnMode),
+                    width: 180,
+                },
+            ],
+        },
     };
 
     return mapResourceConfigs[key] as any;
@@ -268,6 +296,8 @@ export const prepareMedicationRequests = (
     r: MedicationRequest[],
     bundle: Bundle<MedicationRequest>,
 ): OverviewCard<MedicationRequest> => prepareResource(r, bundle, 'MedicationRequest');
+export const prepareTasks = (r: Task[], bundle: Bundle<Task>): OverviewCard<Task> =>
+    prepareResource(r, bundle, 'Task');
 
 function getUuid(map: Map<string, string>, key: string) {
     if (!map.has(key)) {

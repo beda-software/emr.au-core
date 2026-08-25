@@ -1,3 +1,4 @@
+import { Tag } from 'antd';
 import { ColumnType } from 'antd/lib/table';
 import {
     AllergyIntolerance,
@@ -11,7 +12,8 @@ import {
     RelatedPerson,
     MedicationRequest,
     Resource,
-    Bundle
+    Bundle,
+    Task
 } from 'fhir/r4b';
 import { extractCreatedAtFromMeta } from 'sdc-qrf';
 
@@ -124,3 +126,28 @@ export const mrReason = (r: MedicationRequest) => r.reasonCode?.[0]?.coding?.[0]
 export const mrDosage = (r: MedicationRequest) =>
     r.dosageInstruction?.[0]?.text ? r.dosageInstruction?.[0]?.text : '';
 export const mrStatus = (r: MedicationRequest) => r.status;
+const taskQuestionnaireInput = (r: Task) =>
+    r.input?.find((i) => i.type.coding?.some((c) => c.code === 'questionnaire'));
+// canonical, e.g. https://.../fhir/Questionnaire/<id> or <url>|<version> — no library helper parses canonicals
+export const taskQuestionnaireCanonical = (r: Task) => taskQuestionnaireInput(r)?.valueCanonical?.split('|')[0];
+export const taskQuestionnaire = (r: Task) => {
+    const input = taskQuestionnaireInput(r);
+    return (
+        taskQuestionnaireCanonical(r)?.split('/').pop() ??
+        input?.valueReference?.display ??
+        input?.valueReference?.reference ??
+        ''
+    );
+};
+const taskStatusColors: Partial<Record<Task['status'], string>> = {
+    requested: 'processing',
+    'in-progress': 'processing',
+    completed: 'success',
+    'on-hold': 'warning',
+    cancelled: 'error',
+    rejected: 'error',
+    failed: 'error',
+    'entered-in-error': 'error',
+};
+export const taskStatus = (r: Task) => <Tag color={taskStatusColors[r.status] ?? 'default'}>{r.status}</Tag>;
+export const taskDate = (r: Task) => (r.authoredOn ? formatHumanDateTime(r.authoredOn) : 'Unknown');

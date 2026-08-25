@@ -10,6 +10,7 @@ import {
     MedicationRequest,
     Procedure,
     RelatedPerson,
+    Task,
 } from 'fhir/r4b';
 
 export type AvailableResourceTypesStr =
@@ -20,7 +21,8 @@ export type AvailableResourceTypesStr =
     | 'MedicationStatement'
     | 'MedicationRequest'
     | 'Procedure'
-    | 'RelatedPerson';
+    | 'RelatedPerson'
+    | 'Task';
 export type AvailableResourceTypes =
     | AllergyIntolerance
     | Condition
@@ -29,7 +31,8 @@ export type AvailableResourceTypes =
     | MedicationStatement
     | MedicationRequest
     | Procedure
-    | RelatedPerson;
+    | RelatedPerson
+    | Task;
 
 type RecordType<R extends Resource> = { resource: R; bundle: Bundle };
 
@@ -59,4 +62,5 @@ export type MapResourceConfigType = {
     MedicationRequest: UberListRT<MedicationRequest> | DashboardRT<MedicationRequest>;
     Procedure: UberListRT<Procedure> | DashboardRT<Procedure>;
     RelatedPerson: UberListRT<RelatedPerson> | DashboardRT<RelatedPerson>;
+    Task: UberListRT<Task> | DashboardRT<Task>;
 };
