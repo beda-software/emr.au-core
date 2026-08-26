@@ -12,7 +12,7 @@ mapping:
   - reference: urn:uuid:Mapping:complete-questionnaire-task-extract
 launchContext:
   - name:
-      code: Patient
+      code: patient
     type:
       - Patient
 item:
@@ -36,7 +36,7 @@ item:
           - valueString: Dr
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.name.first().prefix.first()"
+          expression: "%patient.name.first().prefix.first()"
       - text: Pronouns
         type: choice
         linkId: pronouns
@@ -50,33 +50,33 @@ item:
         required: true
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.name.first().given.first()"
+          expression: "%patient.name.first().given.first()"
       - text: Surname
         type: string
         linkId: surname
         required: true
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.name.first().family"
+          expression: "%patient.name.first().family"
       - text: Preferred Name
         type: string
         linkId: preferred-name
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.name.where(use='usual').given.first()"
+          expression: "%patient.name.where(use='usual').given.first()"
       - text: Date of Birth
         type: date
         linkId: date-of-birth
         required: true
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.birthDate"
+          expression: "%patient.birthDate"
       - text: Gender
         type: string
         linkId: gender
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.gender"
+          expression: "%patient.gender"
   - text: Address
     type: group
     linkId: address
@@ -86,25 +86,25 @@ item:
         linkId: street-address
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.address.first().line.first()"
+          expression: "%patient.address.first().line.first()"
       - text: City/Suburb
         type: string
         linkId: city-suburb
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.address.first().city"
+          expression: "%patient.address.first().city"
       - text: State
         type: string
         linkId: state
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.address.first().state"
+          expression: "%patient.address.first().state"
       - text: Postcode
         type: string
         linkId: postcode
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.address.first().postalCode"
+          expression: "%patient.address.first().postalCode"
   - text: Contact
     type: group
     linkId: contact
@@ -114,13 +114,13 @@ item:
         linkId: mobile-phone
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.telecom.where(system='phone' and use='mobile').value.first()"
+          expression: "%patient.telecom.where(system='phone' and use='mobile').value.first()"
       - text: Home Phone
         type: string
         linkId: home-phone
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.telecom.where(system='phone' and use='home').value.first()"
+          expression: "%patient.telecom.where(system='phone' and use='home').value.first()"
       - text: Consent for SMS appointment reminders
         type: boolean
         linkId: sms-reminders-consent
@@ -129,7 +129,7 @@ item:
         linkId: email
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.telecom.where(system='email').value.first()"
+          expression: "%patient.telecom.where(system='email').value.first()"
   - text: Medicare & identifiers
     type: group
     linkId: medicare-identifiers
@@ -139,7 +139,7 @@ item:
         linkId: medicare-number
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.identifier.where(system='http://ns.electronichealth.net.au/id/medicare-number').value.first()"
+          expression: "%patient.identifier.where(system='http://ns.electronichealth.net.au/id/medicare-number').value.first()"
       - text: Ref No
         type: string
         linkId: medicare-ref-no
@@ -151,7 +151,7 @@ item:
         linkId: ihi-number
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.identifier.where(system='http://ns.electronichealth.net.au/id/hi/ihi/1.0').value.first()"
+          expression: "%patient.identifier.where(system='http://ns.electronichealth.net.au/id/hi/ihi/1.0').value.first()"
   - text: Private insurance
     type: group
     linkId: private-insurance-group
@@ -192,25 +192,25 @@ item:
         linkId: emergency-contact-name
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.contact.first().name.given.first() + ' ' + %Patient.contact.first().name.family"
+          expression: "%patient.contact.first().name.given.first() + ' ' + %patient.contact.first().name.family"
       - text: Phone Number
         type: string
         linkId: emergency-contact-phone
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.contact.first().telecom.where(system='phone').value.first()"
+          expression: "%patient.contact.first().telecom.where(system='phone').value.first()"
       - text: Email
         type: string
         linkId: emergency-contact-email
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.contact.first().telecom.where(system='email').value.first()"
+          expression: "%patient.contact.first().telecom.where(system='email').value.first()"
       - text: Relationship to patient
         type: string
         linkId: emergency-contact-relationship
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.contact.first().relationship.first().coding.first().display"
+          expression: "%patient.contact.first().relationship.first().coding.first().display"
   - text: Patient History
     type: group
     linkId: patient-history
@@ -360,7 +360,7 @@ item:
         linkId: primary-language
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.communication.first().language.coding.first().display"
+          expression: "%patient.communication.first().language.coding.first().display"
   - text: Consent
     type: group
     linkId: consent

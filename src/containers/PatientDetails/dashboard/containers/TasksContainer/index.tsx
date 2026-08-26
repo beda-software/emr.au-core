@@ -109,7 +109,10 @@ export function TasksContainer(props: ContainerProps) {
                                     })}
                                     resource={task}
                                     reload={manager.reload}
-                                    defaultLaunchContext={[{ name: 'Patient', resource: patient }]}
+                                    defaultLaunchContext={[
+                                        { name: 'Patient', resource: patient },
+                                        { name: 'patient', resource: patient },
+                                    ]}
                                 />
                             );
                         },

@@ -12,7 +12,7 @@ mapping:
   - reference: urn:uuid:Mapping:complete-questionnaire-task-extract
 launchContext:
   - name:
-      code: Patient
+      code: patient
     type:
       - Patient
 item:
@@ -49,31 +49,31 @@ item:
         linkId: first-name
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.name.first().given.first()"
+          expression: "%patient.name.first().given.first()"
       - text: Surname
         type: string
         linkId: surname
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.name.first().family"
+          expression: "%patient.name.first().family"
       - text: DOB
         type: date
         linkId: date-of-birth
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.birthDate"
+          expression: "%patient.birthDate"
       - text: Contact Number
         type: string
         linkId: contact-number
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.telecom.where(system='phone').value.first()"
+          expression: "%patient.telecom.where(system='phone').value.first()"
       - text: Email
         type: string
         linkId: email
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.telecom.where(system='email').value.first()"
+          expression: "%patient.telecom.where(system='email').value.first()"
       - text: Appointment Date
         type: date
         linkId: appointment-date
@@ -82,7 +82,7 @@ item:
         linkId: referring-gp
         initialExpression:
           language: text/fhirpath
-          expression: "%Patient.generalPractitioner.first().display"
+          expression: "%patient.generalPractitioner.first().display"
   - text: 2. Why you have been referred
     type: group
     linkId: referral
