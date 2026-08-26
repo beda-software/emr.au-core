@@ -54,13 +54,21 @@ export const menuLayout: MenuLayoutValue = () => {
     }
 
     const patientsPath = getPatientsPath();
-    const gpQiMenuItems = isAuCoreAidbox() ? [{ label: t`GP QI`, path: '/gp-qi', icon: <DashboardIcon /> }] : [];
+    const auCoreAidboxMenuItems = isAuCoreAidbox()
+        ? [
+              { label: t`Telstra Requests`, path: '/telstra-service-requests', icon: <ServicesIcon /> },
+              { label: t`GP QI`, path: '/gp-qi', icon: <DashboardIcon /> },
+          ]
+        : [];
 
     return matchCurrentUserRole({
-        [Role.Admin]: () => [{ label: t`Patients`, path: patientsPath, icon: <PatientsIcon /> }, ...gpQiMenuItems],
+        [Role.Admin]: () => [
+            { label: t`Patients`, path: patientsPath, icon: <PatientsIcon /> },
+            ...auCoreAidboxMenuItems,
+        ],
         [Role.Practitioner]: () => [
             { label: t`Patients`, path: patientsPath, icon: <PatientsIcon /> },
-            ...gpQiMenuItems,
+            ...auCoreAidboxMenuItems,
         ],
         [Role.Patient]: (patient) => [{ label: 'Me', path: `/patients/${patient.id}`, icon: <PatientsIcon /> }],
         [Role.Receptionist]: () => [],

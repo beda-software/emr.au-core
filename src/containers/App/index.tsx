@@ -20,6 +20,7 @@ import { PatientDetails } from '../PatientDetails';
 import { EncounterPage } from '../PatientDetails/encounter';
 import { PatientResourceList } from '../PatientResourceList';
 import { SignIn } from '../SignIn';
+import { TelstraServiceRequestList } from '../TelstraServiceRequestList';
 
 export function App() {
     const { sharedUserInitService, setAuthProvider } = useApp();
@@ -41,6 +42,7 @@ export function App() {
                         <Route path="/patients/:id/encounter/:encounter/*" element={<EncounterPage />} />
                         <Route path="/patients/:id/*" element={<PatientDetails />} />
                         <Route path="/gp-qi" element={<GPQI />} />
+                        <Route path="/telstra-service-requests" element={<TelstraServiceRequestList />} />
                     </>
                 }
                 anonymousRoutes={
