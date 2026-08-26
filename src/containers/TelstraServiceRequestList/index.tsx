@@ -1,35 +1,45 @@
-import { Trans, t } from '@lingui/macro';
-import { Alert, Input, Space, Table } from 'antd';
-import { Patient, Practitioner, PractitionerRole, ServiceRequest } from 'fhir/r4b';
-import { useMemo, useState } from 'react';
+import { t } from '@lingui/macro';
+import { Bundle, Patient, Practitioner, PractitionerRole, ServiceRequest } from 'fhir/r4b';
 import { Link } from 'react-router-dom';
 
-import { PageContainer, Spinner } from '@beda.software/emr/components';
-import { renderHumanName } from '@beda.software/emr/utils';
-import { extractBundleResources, formatError, RenderRemoteData, useService } from '@beda.software/fhir-react';
-import { isSuccess } from '@beda.software/remote-data';
+import { FhirServiceProvider } from '@beda.software/emr/contexts';
+import { SearchBarColumnType } from '@beda.software/emr/dist/components/SearchBar/types';
+import { compileAsFirst, renderHumanName } from '@beda.software/emr/dist/utils/index';
+import { ResourceListPage } from '@beda.software/emr/uberComponents';
 
-import { getTelstraServiceRequests, TelstraServiceRequestBundleResource } from 'src/services/telstraServiceRequests';
+import { telstraRequestService } from 'src/services/telstraServiceRequests';
 
 const IHI_IDENTIFIER_SYSTEM = 'http://ns.electronichealth.net.au/id/hi/ihi/1.0';
 const MEDICARE_IDENTIFIER_SYSTEM = 'http://ns.electronichealth.net.au/id/medicare-number';
 
-function renderCodeableConcept(concept?: { text?: string; coding?: Array<{ display?: string; code?: string }> }) {
-    return concept?.text ?? concept?.coding?.[0]?.display ?? concept?.coding?.[0]?.code ?? 'N/A';
-}
+const getCategoryText = compileAsFirst<ServiceRequest, string>(`
+    ServiceRequest.category.select(text | coding.display).join(', ')
+`);
+const getCodeText = compileAsFirst<ServiceRequest, string>(`
+    ServiceRequest.code.select(text | coding.display).join(', ')
+`);
+const getPatient = compileAsFirst<ServiceRequest, Patient>(`
+    %Bundle.entry.resource.where(resourceType = 'Patient' and ('Patient/' + id) = %ServiceRequest.subject.reference)
+`);
+const getPatientIhi = compileAsFirst<ServiceRequest, string>(`
+    %Bundle.entry.resource.where(resourceType = 'Patient' and ('Patient/' + id) = %ServiceRequest.subject.reference)
+        .identifier.where(system = '${IHI_IDENTIFIER_SYSTEM}').value
+`);
+const getPatientMedicareNumber = compileAsFirst<ServiceRequest, string>(`
+    %Bundle.entry.resource.where(resourceType = 'Patient' and ('Patient/' + id) = %ServiceRequest.subject.reference)
+        .identifier.where(system = '${MEDICARE_IDENTIFIER_SYSTEM}').value
+`);
+const getRequesterPractitionerRole = compileAsFirst<ServiceRequest, PractitionerRole>(`
+    %Bundle.entry.resource.where(
+        resourceType = 'PractitionerRole' and ('PractitionerRole/' + id) = %ServiceRequest.requester.reference
+    )
+`);
+const getPractitioner = compileAsFirst<PractitionerRole, Practitioner>(`
+    %Bundle.entry.resource.where(resourceType = 'Practitioner' and ('Practitioner/' + id) = %PractitionerRole.practitioner.reference)
+`);
 
-function getPatient(resource: ServiceRequest, patientByReference: Record<string, Patient>) {
-    const reference = resource.subject?.reference;
-
-    return reference ? patientByReference[reference] : undefined;
-}
-
-function getPatientIdentifierValue(patient: Patient | undefined, system: string) {
-    return patient?.identifier?.find((identifier) => identifier.system === system)?.value;
-}
-
-function getPatientName(resource: ServiceRequest, patientByReference: Record<string, Patient>) {
-    const patient = getPatient(resource, patientByReference);
+function getPatientName(resource: ServiceRequest, bundle: Bundle) {
+    const patient = getPatient(resource, { ServiceRequest: resource, Bundle: bundle });
 
     if (patient) {
         return renderHumanName(patient.name?.[0]);
@@ -38,22 +48,17 @@ function getPatientName(resource: ServiceRequest, patientByReference: Record<str
     return resource.subject?.display ?? resource.subject?.reference ?? 'N/A';
 }
 
-function getPatientListLinkIdentifier(patient: Patient | undefined) {
-    return (
-        getPatientIdentifierValue(patient, IHI_IDENTIFIER_SYSTEM) ??
-        getPatientIdentifierValue(patient, MEDICARE_IDENTIFIER_SYSTEM)
-    );
+function getPatientListLinkIdentifier(resource: ServiceRequest, bundle: Bundle) {
+    const context = { ServiceRequest: resource, Bundle: bundle };
+
+    return getPatientIhi(resource, context) ?? getPatientMedicareNumber(resource, context);
 }
 
-function getRequesterName(
-    resource: ServiceRequest,
-    practitionerRoleByReference: Record<string, PractitionerRole>,
-    practitionerByReference: Record<string, Practitioner>,
-) {
-    const requesterReference = resource.requester?.reference;
-    const practitionerRole = requesterReference ? practitionerRoleByReference[requesterReference] : undefined;
-    const practitionerReference = practitionerRole?.practitioner?.reference;
-    const practitioner = practitionerReference ? practitionerByReference[practitionerReference] : undefined;
+function getRequesterName(resource: ServiceRequest, bundle: Bundle) {
+    const practitionerRole = getRequesterPractitionerRole(resource, { ServiceRequest: resource, Bundle: bundle });
+    const practitioner = practitionerRole
+        ? getPractitioner(practitionerRole, { PractitionerRole: practitionerRole, Bundle: bundle })
+        : undefined;
 
     if (practitioner) {
         return renderHumanName(practitioner.name?.[0]);
@@ -62,174 +67,95 @@ function getRequesterName(
     return resource.requester?.display ?? resource.requester?.reference ?? 'N/A';
 }
 
-export function TelstraServiceRequestList() {
-    const [nameSearchText, setNameSearchText] = useState('');
-    const [ihiSearchText, setIhiSearchText] = useState('');
-    const [medicareSearchText, setMedicareSearchText] = useState('');
-
-    const [response] = useService(async () => {
-        const bundleResponse = await getTelstraServiceRequests();
-
-        return bundleResponse;
-    }, []);
-
-    const { serviceRequests, patientByReference, practitionerRoleByReference, practitionerByReference } = useMemo(() => {
-        if (!isSuccess(response)) {
-            return {
-                serviceRequests: [] as ServiceRequest[],
-                patientByReference: {} as Record<string, Patient>,
-                practitionerRoleByReference: {} as Record<string, PractitionerRole>,
-                practitionerByReference: {} as Record<string, Practitioner>,
-            };
-        }
-
-        const resources = extractBundleResources<TelstraServiceRequestBundleResource>(response.data);
-
-        return {
-            serviceRequests: resources.ServiceRequest,
-            patientByReference: Object.fromEntries(
-                resources.Patient.map((patient) => [`Patient/${patient.id}`, patient] as const),
-            ),
-            practitionerRoleByReference: Object.fromEntries(
-                resources.PractitionerRole.map((role) => [`PractitionerRole/${role.id}`, role] as const),
-            ),
-            practitionerByReference: Object.fromEntries(
-                resources.Practitioner.map((practitioner) => [`Practitioner/${practitioner.id}`, practitioner] as const),
-            ),
-        };
-    }, [response]);
-
-    const filteredServiceRequests = useMemo(() => {
-        const normalizedName = nameSearchText.trim().toLowerCase();
-        const normalizedIhi = ihiSearchText.trim().toLowerCase();
-        const normalizedMedicare = medicareSearchText.trim().toLowerCase();
-
-        if (!normalizedName && !normalizedIhi && !normalizedMedicare) {
-            return serviceRequests;
-        }
-
-        return serviceRequests.filter((resource) => {
-            const patient = getPatient(resource, patientByReference);
-
-            if (normalizedName && !getPatientName(resource, patientByReference).toLowerCase().includes(normalizedName)) {
-                return false;
-            }
-
-            if (
-                normalizedIhi &&
-                !(getPatientIdentifierValue(patient, IHI_IDENTIFIER_SYSTEM) ?? '').toLowerCase().includes(normalizedIhi)
-            ) {
-                return false;
-            }
-
-            if (
-                normalizedMedicare &&
-                !(getPatientIdentifierValue(patient, MEDICARE_IDENTIFIER_SYSTEM) ?? '')
-                    .toLowerCase()
-                    .includes(normalizedMedicare)
-            ) {
-                return false;
-            }
-
-            return true;
-        });
-    }, [serviceRequests, patientByReference, nameSearchText, ihiSearchText, medicareSearchText]);
-
+function TelstraServiceRequestListPage() {
     return (
-        <PageContainer layoutVariant="with-table" title={<Trans>Telstra Health Service Requests</Trans>}>
-            <Space wrap style={{ marginBottom: 16 }}>
-                <Input.Search
-                    allowClear
-                    placeholder={t`Search by patient name`}
-                    style={{ maxWidth: 260 }}
-                    onChange={(event) => setNameSearchText(event.target.value)}
-                />
-                <Input.Search
-                    allowClear
-                    placeholder={t`Search by patient IHI`}
-                    style={{ maxWidth: 260 }}
-                    onChange={(event) => setIhiSearchText(event.target.value)}
-                />
-                <Input.Search
-                    allowClear
-                    placeholder={t`Search by patient Medicare number`}
-                    style={{ maxWidth: 260 }}
-                    onChange={(event) => setMedicareSearchText(event.target.value)}
-                />
-            </Space>
-            <RenderRemoteData
-                remoteData={response}
-                renderLoading={Spinner}
-                renderFailure={(error) => <Alert type="error" message={formatError(error)} />}
-            >
-                {() => (
-                    <Table<ServiceRequest>
-                        rowKey={(resource) => resource.id!}
-                        dataSource={filteredServiceRequests}
-                        pagination={{ pageSize: 20 }}
-                        columns={[
-                            {
-                                title: t`Status`,
-                                key: 'status',
-                                dataIndex: 'status',
-                                width: 120,
-                            },
-                            {
-                                title: t`Intent`,
-                                key: 'intent',
-                                dataIndex: 'intent',
-                                width: 120,
-                            },
-                            {
-                                title: t`Category`,
-                                key: 'category',
-                                render: (_value, resource) => renderCodeableConcept(resource.category?.[0]),
-                            },
-                            {
-                                title: t`Code`,
-                                key: 'code',
-                                render: (_value, resource) => renderCodeableConcept(resource.code),
-                            },
-                            {
-                                title: t`Patient`,
-                                key: 'subject',
-                                render: (_value, resource) => {
-                                    const patientName = getPatientName(resource, patientByReference);
-                                    const linkIdentifier = getPatientListLinkIdentifier(
-                                        getPatient(resource, patientByReference),
-                                    );
+        <ResourceListPage<ServiceRequest>
+            headerTitle={t`Telstra Health Service Requests`}
+            resourceType="ServiceRequest"
+            searchParams={{
+                _include: ['ServiceRequest:subject', 'ServiceRequest:requester'],
+                '_include:iterate': 'PractitionerRole:practitioner',
+                _sort: '-authored',
+                _total: 'accurate',
+            }}
+            getFilters={() => [
+                {
+                    id: 'patientName',
+                    searchParam: 'subject:Patient.name',
+                    type: SearchBarColumnType.STRING,
+                    placeholder: t`Search by patient name`,
+                    placement: ['search-bar'],
+                },
+                {
+                    id: 'patientIdentifier',
+                    searchParam: 'subject:Patient.identifier',
+                    type: SearchBarColumnType.STRING,
+                    placeholder: t`Search by patient IHI or Medicare number`,
+                    placement: ['search-bar'],
+                },
+            ]}
+            getSorters={() => [{ id: 'authoredOn', searchParam: 'authored', label: t`Authored On` }]}
+            getTableColumns={() => [
+                {
+                    title: t`Status`,
+                    key: 'status',
+                    render: (_value, { resource }) => resource.status,
+                    width: 120,
+                },
+                {
+                    title: t`Intent`,
+                    key: 'intent',
+                    render: (_value, { resource }) => resource.intent,
+                    width: 120,
+                },
+                {
+                    title: t`Category`,
+                    key: 'category',
+                    render: (_value, { resource }) => getCategoryText(resource) ?? 'N/A',
+                },
+                {
+                    title: t`Code`,
+                    key: 'code',
+                    render: (_value, { resource }) => getCodeText(resource) ?? 'N/A',
+                },
+                {
+                    title: t`Patient`,
+                    key: 'subject',
+                    render: (_value, { resource, bundle }) => {
+                        const patientName = getPatientName(resource, bundle);
+                        const linkIdentifier = getPatientListLinkIdentifier(resource, bundle);
 
-                                    if (!linkIdentifier) {
-                                        return patientName;
-                                    }
+                        if (!linkIdentifier) {
+                            return patientName;
+                        }
 
-                                    return (
-                                        <Link to={`/patients?identifier=${encodeURIComponent(linkIdentifier)}`}>
-                                            {patientName}
-                                        </Link>
-                                    );
-                                },
-                            },
-                            {
-                                title: t`Requester`,
-                                key: 'requester',
-                                render: (_value, resource) =>
-                                    getRequesterName(resource, practitionerRoleByReference, practitionerByReference),
-                            },
-                            {
-                                title: t`Authored On`,
-                                key: 'authoredOn',
-                                defaultSortOrder: 'descend',
-                                sorter: (a, b) =>
-                                    (a.authoredOn ? new Date(a.authoredOn).getTime() : 0) -
-                                    (b.authoredOn ? new Date(b.authoredOn).getTime() : 0),
-                                render: (_value, resource) =>
-                                    resource.authoredOn ? new Date(resource.authoredOn).toLocaleString() : 'N/A',
-                            },
-                        ]}
-                    />
-                )}
-            </RenderRemoteData>
-        </PageContainer>
+                        return (
+                            <Link to={`/patients?identifier=${encodeURIComponent(linkIdentifier)}`}>
+                                {patientName}
+                            </Link>
+                        );
+                    },
+                },
+                {
+                    title: t`Requester`,
+                    key: 'requester',
+                    render: (_value, { resource, bundle }) => getRequesterName(resource, bundle),
+                },
+                {
+                    title: t`Authored On`,
+                    key: 'authoredOn',
+                    render: (_value, { resource }) =>
+                        resource.authoredOn ? new Date(resource.authoredOn).toLocaleString() : 'N/A',
+                },
+            ]}
+        />
+    );
+}
+
+export function TelstraServiceRequestList() {
+    return (
+        <FhirServiceProvider requestService={telstraRequestService}>
+            <TelstraServiceRequestListPage />
+        </FhirServiceProvider>
     );
 }
