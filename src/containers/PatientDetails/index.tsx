@@ -24,6 +24,7 @@ import { PatientApps } from './PatientApps/index';
 import { PatientServiceRequest } from './requests';
 import { ResourcesTabRoutes } from './ResourcesTabRoutes';
 import { S } from './styles';
+import { EPIC_PATIENT_ID } from '../App/layout';
 
 const getName = compileAsFirst<Patient, string>("Patient.name.given.first() + ' ' + Patient.name.family");
 
@@ -129,7 +130,7 @@ function EpicPatientDetails() {
     const [response] = useService(() =>
         service<Patient>({
             method: 'GET',
-            url: `/Patient/e0lof40pd7mW6R7f0v.4POw3`,
+            url: `/Patient/${EPIC_PATIENT_ID}`,
         }),
     );
 

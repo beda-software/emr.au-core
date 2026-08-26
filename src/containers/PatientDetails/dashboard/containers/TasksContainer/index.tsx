@@ -1,6 +1,7 @@
-import { Trans } from '@lingui/macro';
-import { Alert } from 'antd';
+import { t, Trans } from '@lingui/macro';
+import { Alert, notification } from 'antd';
 import { Task } from 'fhir/r4b';
+import { useState } from 'react';
 
 import { Spinner } from '@beda.software/emr/components';
 import type { ContainerProps } from '@beda.software/emr/dist/components/Dashboard/types';
@@ -9,10 +10,12 @@ import { RecordQuestionnaireAction } from '@beda.software/emr/dist/uberComponent
 import { S } from '@beda.software/emr/dist/uberComponents/ResourceListPage/styles';
 import { questionnaireAction } from '@beda.software/emr/uberComponents';
 import { formatError, RenderRemoteData } from '@beda.software/fhir-react';
+import { isSuccess } from '@beda.software/remote-data';
 
 import { taskQuestionnaire, taskQuestionnaireCanonical } from 'src/containers/PatientDetails/resourceDataGetters';
 import { prepareTasks } from 'src/containers/PatientDetails/utils';
 
+import { submitTaskNoteToEpic } from './epic';
 import { useTasksCard } from './hook';
 
 const questionnaireModalExtra = { modalProps: { width: 'min(880px, calc(100vw - 32px))' } };
@@ -20,6 +23,19 @@ const questionnaireModalExtra = { modalProps: { width: 'min(880px, calc(100vw - 
 export function TasksContainer(props: ContainerProps) {
     const { patient } = props;
     const { response, manager } = useTasksCard(patient);
+    const [submittingTaskId, setSubmittingTaskId] = useState<string>();
+
+    const onSubmitToEpic = async (task: Task) => {
+        setSubmittingTaskId(task.id);
+        const submitResponse = await submitTaskNoteToEpic(task);
+        setSubmittingTaskId(undefined);
+        if (isSuccess(submitResponse)) {
+            notification.success({ message: t`The note was sent to Epic` });
+        } else {
+            notification.error({ message: formatError(submitResponse.error) });
+            console.error('Failed to send the note to Epic', submitResponse.error);
+        }
+    };
 
     return (
         <RenderRemoteData
@@ -47,7 +63,12 @@ export function TasksContainer(props: ContainerProps) {
                         render: (task: Task) => {
                             if (task.status === 'completed') {
                                 return (
-                                    <S.LinkButton type="link" size="small">
+                                    <S.LinkButton
+                                        type="link"
+                                        size="small"
+                                        loading={submittingTaskId === task.id}
+                                        onClick={() => onSubmitToEpic(task)}
+                                    >
                                         <Trans>Submit</Trans>
                                     </S.LinkButton>
                                 );

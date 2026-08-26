@@ -13,7 +13,7 @@ import config from '@beda.software/emr-config';
 
 import { AuthProvider, authProvidersConfig } from 'src/services/auth.ts';
 
-const EPIC_PATIENT_ID = 'e0lof40pd7mW6R7f0v.4POw3';
+export const EPIC_PATIENT_ID = 'evaqvKnQr72VaVg.KFqdNjQ3';
 const ORION_HEALTH_PATIENT_ID = 'GE3DQMRZHE4UAU2ZKNPUC';
 
 const digitalHealthMenuItems = [

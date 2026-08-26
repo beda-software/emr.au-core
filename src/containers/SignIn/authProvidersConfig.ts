@@ -20,7 +20,7 @@ export enum AuthProvider {
     MeditechEU = 'meditech-eu',
     Nuvyta = 'Nuvyta',
     fhirworks = 'fhirworks',
-    elitemx = 'elitemx'
+    elitemx = 'elitemx',
 }
 
 export interface SharedCredentials {
@@ -53,10 +53,7 @@ export type SignInStrategy =
     | { type: 'mock-token'; token: string; redirectPath?: string }
     | { type: 'presaved-token'; redirectPath?: string };
 
-export type UserInitStrategy =
-    | { type: 'aidbox' }
-    | { type: 'smile' }
-    | { type: 'mock'; practitionerId: string };
+export type UserInitStrategy = { type: 'aidbox' } | { type: 'smile' } | { type: 'mock'; practitionerId: string };
 
 export interface AuthProviderConfig {
     baseUrl: string;
@@ -111,7 +108,7 @@ const smartOAuthClientConfig = (
 });
 
 const EPIC_MOCK_TOKEN =
-    'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJ1cm46QUNUSDpDRUIsImNsaWVudF9pZCI6IkNPTk5FQ1RUSE9OLTIwMjYwMzExIiwiZXBpYy5lY2kiOiJ1cm46ZXBpYzpBdXN0cmFsaWEtQ29ubmVjdGF0aG9uIiwiZXBpYy5tZXRhZGF0YSI6IkE5aGxFXy1hZWk3OG9QOFhlSUFHN042X0xfYzg1VHU4a3VOSHRoVmRGdHJxNllUU0J0QlNsWmZfSDc4V3JZRmJ3bEh3NGtFa19PRUlMQUZwbl8xaXVuTnRwdld6UTROUzRxdlhoUElxdmJITkhDbVRybktQQTBQSTBTZERmb0EyIiwiZXBpYy50b2tlbnR5cGUiOiJhY2Nlc3MiLCJleHAiOjE3NzMxODM3OTEsImlhdCI6MTc3MzA5NzQwMSwiaXNzIjoidXJuOkFDVEg6Q0UiLCJqdGkiOiIyNjZmM2M2Yi0yZTVkLTQ1ZGQtYTUwYS0wY2VjYjcxOGU4OTkiLCJuYmYiOjE3NzMwOTc0MDEsInN1YiI6ImVtM1doWVJZR1RiTzltb3cwc2ducWlnMyJ9.bxoOzev5pctdoYbnGjpv_Uw5pAphCQ3ruvAkDBzgLcgrNoE_Aq6d7VhWpRGfgkaVeSfM4b4ElmXZZsyuCXzftzDdyUA_M18D4cGEhtnRQLzlG1x4gd9w8pQ4bXitU-Gwv8qgI44juHXnJZzOLMngSvfM44gD5CExmu5jWMkbZ7IN87bTIoVaWxmkdXvK31F0hN1UVGaYf6SadHWevNjGyFOz3C3r04bdBmyiw3idhR0tfhAaVxNQznVYOuygrE5pgJYPVl7ZtgMXr-fGE7FF61t-nRnpHtMFW3WUJQ278eN8gGRtrbVQDId6YS7Xyz7ufseQI8F4s2UcxqRYSJBDFg';
+    'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJ1cm46QUNUSDpDRSIsImNsaWVudF9pZCI6IkNPTk5FQ0FUSE9OLTIwMjYwODI1IiwiZXBpYy5lY2kiOiJ1cm46ZXBpYzpBdXN0cmFsaWEtQ29ubmVjdGF0aG9uIiwiZXBpYy5tZXRhZGF0YSI6IlA3eER3SXgzTG9SbDVaVjl4U2JUVFBVcENKeWktaWpQb3VmdHpsYzBKNkpVUXVvLTFQZXI5Ym5maWRPRXlQYm1SNHQ0U2tLUWhCSHk3VFpJaWh3Q05LWkFDQ3ZJWHhOR044all4MUh4Z3Jnb09ialNjSVpDcUFObkRVR0RSU0ZyIiwiZXBpYy50b2tlbnR5cGUiOiJhY2Nlc3MiLCJleHAiOjE3ODc3MDg3NTgsImlhdCI6MTc4NzYyMjM2OCwiaXNzIjoidXJuOkFDVEg6Q0UiLCJqdGkiOiI2NmE4NjVmMC00OWIyLTQ5Y2MtOTM4Zi02ODFiMDRlZWVkOGQiLCJuYmYiOjE3ODc2MjIzNjgsInN1YiI6ImVtM1doWVJZR1RiTzltb3cwc2ducWlnMyJ9.PUXmvgv5MmtP78GrjBnNQ_eP1fp4r1KGD6TEL8EK8mEqbxcMVZou-t80kar1-gKf1jGinPaKg1Er81Ua52lfIzpZ3sWZDclffEAs4Nu50X-3B8xhE04nr2cyXPhac5ioeUu064Wq-rBJbuXFoTUs5cnGzG8yE_JjlOWNNJ0JXVe4kn1hsDTO9Q_B_HbwzLAnIzmdvFWzyp04V6GlkuMiUK2CWt9c7FgtCZq-cHs0d9VgMfEmINYryX3-FCnNMif-4js7PiphkvvYp7Bd41XPg3fL2-GVn7MtFVOsMYE_16x-qfEqD-1axvuSirZ16-Ex1QMwf4hYAIVXbPK8Lpfk-g';
 
 const MEDTECH_GLOBAL_MOCK_TOKEN =
     'eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsIng1dCI6IjVPZjlQNUY5Z0NDd0NtRjJCT0hIeEREUS1EayIsImtpZCI6IjVPZjlQNUY5Z0NDd0NtRjJCT0hIeEREUS1EayJ9';
@@ -189,8 +186,7 @@ export const authProvidersConfig: { [key in AuthProvider]: AuthProviderConfig } 
         userInit: { type: 'smile' },
     },
     [AuthProvider.BP]: {
-        baseUrl:
-            'https://bps-interop-practicegateway-connectathon-fhir-api.deva.svc.bpcloud.dev/api/interop/r4/fhir/',
+        baseUrl: 'https://bps-interop-practicegateway-connectathon-fhir-api.deva.svc.bpcloud.dev/api/interop/r4/fhir/',
         fhirBaseUrl:
             'https://bps-interop-practicegateway-connectathon-fhir-api.deva.svc.bpcloud.dev/api/interop/r4/fhir/',
         client: smartOAuthClientConfig('Best practice facade', {
@@ -222,8 +218,7 @@ export const authProvidersConfig: { [key in AuthProvider]: AuthProviderConfig } 
     },
     [AuthProvider.HaloConnect]: {
         baseUrl: 'https://api.stage.haloconnect.io/integrator/sites/63255e8a-d04a-42a6-8c75-90aa880ad94e/fhir/R4/',
-        fhirBaseUrl:
-            'https://api.stage.haloconnect.io/integrator/sites/63255e8a-d04a-42a6-8c75-90aa880ad94e/fhir/R4/',
+        fhirBaseUrl: 'https://api.stage.haloconnect.io/integrator/sites/63255e8a-d04a-42a6-8c75-90aa880ad94e/fhir/R4/',
         client: smartOAuthClientConfig('Halo Connect', {
             clientId: 'halo-connect',
             redirectURL: `${window.location.origin}`,
@@ -262,7 +257,7 @@ export const authProvidersConfig: { [key in AuthProvider]: AuthProviderConfig } 
             clientId: 'digital-health',
             redirectURL: `${window.location.origin}/auth`,
             headers: {
-                'X-Request-ID': '75d4eef6-060a-4385-8ebf-c9e27b08db3c'
+                'X-Request-ID': '75d4eef6-060a-4385-8ebf-c9e27b08db3c',
             },
         }),
         signIn: { type: 'mock-token', token: 'token', redirectPath: '/practitioners' },
@@ -345,7 +340,6 @@ export const authProvidersConfig: { [key in AuthProvider]: AuthProviderConfig } 
         }),
         signIn: { type: 'mock-token', token: 'token', redirectPath: '/patients' },
         userInit: { type: 'mock', practitionerId: '1465' },
-
     },
     [AuthProvider.elitemx]: {
         baseUrl: 'https://happy-holmes-senior-intent.trycloudflare.com',
