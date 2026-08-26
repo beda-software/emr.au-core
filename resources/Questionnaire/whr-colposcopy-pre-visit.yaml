@@ -47,24 +47,42 @@ item:
       - text: First Name
         type: string
         linkId: first-name
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.name.first().given.first()"
       - text: Surname
         type: string
         linkId: surname
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.name.first().family"
       - text: DOB
         type: date
         linkId: date-of-birth
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.birthDate"
       - text: Contact Number
         type: string
         linkId: contact-number
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.telecom.where(system='phone').value.first()"
       - text: Email
         type: string
         linkId: email
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.telecom.where(system='email').value.first()"
       - text: Appointment Date
         type: date
         linkId: appointment-date
       - text: Referring GP/doctor
         type: string
         linkId: referring-gp
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.generalPractitioner.first().display"
   - text: 2. Why you have been referred
     type: group
     linkId: referral

@@ -34,6 +34,9 @@ item:
           - valueString: Ms
           - valueString: Miss
           - valueString: Dr
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.name.first().prefix.first()"
       - text: Pronouns
         type: choice
         linkId: pronouns
@@ -45,20 +48,35 @@ item:
         type: string
         linkId: first-name
         required: true
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.name.first().given.first()"
       - text: Surname
         type: string
         linkId: surname
         required: true
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.name.first().family"
       - text: Preferred Name
         type: string
         linkId: preferred-name
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.name.where(use='usual').given.first()"
       - text: Date of Birth
         type: date
         linkId: date-of-birth
         required: true
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.birthDate"
       - text: Gender
         type: string
         linkId: gender
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.gender"
   - text: Address
     type: group
     linkId: address
@@ -66,15 +84,27 @@ item:
       - text: Street Address
         type: string
         linkId: street-address
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.address.first().line.first()"
       - text: City/Suburb
         type: string
         linkId: city-suburb
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.address.first().city"
       - text: State
         type: string
         linkId: state
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.address.first().state"
       - text: Postcode
         type: string
         linkId: postcode
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.address.first().postalCode"
   - text: Contact
     type: group
     linkId: contact
@@ -82,15 +112,24 @@ item:
       - text: Mobile Phone
         type: string
         linkId: mobile-phone
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.telecom.where(system='phone' and use='mobile').value.first()"
       - text: Home Phone
         type: string
         linkId: home-phone
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.telecom.where(system='phone' and use='home').value.first()"
       - text: Consent for SMS appointment reminders
         type: boolean
         linkId: sms-reminders-consent
       - text: Email
         type: string
         linkId: email
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.telecom.where(system='email').value.first()"
   - text: Medicare & identifiers
     type: group
     linkId: medicare-identifiers
@@ -98,6 +137,9 @@ item:
       - text: Medicare Number
         type: string
         linkId: medicare-number
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.identifier.where(system='http://ns.electronichealth.net.au/id/medicare-number').value.first()"
       - text: Ref No
         type: string
         linkId: medicare-ref-no
@@ -107,6 +149,9 @@ item:
       - text: IHI Number (if known)
         type: string
         linkId: ihi-number
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.identifier.where(system='http://ns.electronichealth.net.au/id/hi/ihi/1.0').value.first()"
   - text: Private insurance
     type: group
     linkId: private-insurance-group
@@ -145,15 +190,27 @@ item:
       - text: Emergency contact full name
         type: string
         linkId: emergency-contact-name
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.contact.first().name.given.first() + ' ' + %Patient.contact.first().name.family"
       - text: Phone Number
         type: string
         linkId: emergency-contact-phone
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.contact.first().telecom.where(system='phone').value.first()"
       - text: Email
         type: string
         linkId: emergency-contact-email
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.contact.first().telecom.where(system='email').value.first()"
       - text: Relationship to patient
         type: string
         linkId: emergency-contact-relationship
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.contact.first().relationship.first().coding.first().display"
   - text: Patient History
     type: group
     linkId: patient-history
@@ -301,6 +358,9 @@ item:
       - text: Primary language spoken at home (if not English)
         type: string
         linkId: primary-language
+        initialExpression:
+          language: text/fhirpath
+          expression: "%Patient.communication.first().language.coding.first().display"
   - text: Consent
     type: group
     linkId: consent
