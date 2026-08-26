@@ -1,6 +1,7 @@
 import { PlusOutlined } from '@ant-design/icons';
 import { t, Trans } from '@lingui/macro';
 import { Patient } from 'fhir/r4b';
+import { useSearchParams } from 'react-router-dom';
 
 import { SearchBarColumnType } from '@beda.software/emr/dist/components/SearchBar/types';
 import {
@@ -13,6 +14,9 @@ import { renderHumanName, formatHumanDate } from '@beda.software/emr/utils';
 import { renderIdentifier } from 'src/utils';
 
 export function PatientResourceList() {
+    const [searchParams] = useSearchParams();
+    const identifierFilterDefaultValue = searchParams.get('identifier') ?? undefined;
+
     return (
         <ResourceListPage<Patient>
             headerTitle={t`Patients`}
@@ -58,6 +62,7 @@ export function PatientResourceList() {
                     type: SearchBarColumnType.STRING,
                     placeholder: t`MPI identifier`,
                     placement: ['table', 'search-bar'],
+                    defaultValue: identifierFilterDefaultValue,
                 },
                 {
                     id: 'name',
