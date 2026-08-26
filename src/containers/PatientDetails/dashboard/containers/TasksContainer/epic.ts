@@ -12,7 +12,7 @@ function encodeBase64(value: string) {
     return window.btoa(unescape(encodeURIComponent(value)));
 }
 
-const taskQuestionnaireResponseReference = (task: Task) =>
+export const taskQuestionnaireResponseReference = (task: Task) =>
     task.output?.find((output) => output.valueReference?.reference?.startsWith('QuestionnaireResponse/'))
         ?.valueReference;
 

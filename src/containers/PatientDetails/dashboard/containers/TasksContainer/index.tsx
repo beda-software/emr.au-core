@@ -1,7 +1,8 @@
 import { t, Trans } from '@lingui/macro';
-import { Alert, notification } from 'antd';
+import { Alert, notification, Space } from 'antd';
 import { Task } from 'fhir/r4b';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import { Spinner } from '@beda.software/emr/components';
 import type { ContainerProps } from '@beda.software/emr/dist/components/Dashboard/types';
@@ -9,13 +10,13 @@ import { StandardCard } from '@beda.software/emr/dist/containers/PatientDetails/
 import { RecordQuestionnaireAction } from '@beda.software/emr/dist/uberComponents/ResourceListPage/actions';
 import { S } from '@beda.software/emr/dist/uberComponents/ResourceListPage/styles';
 import { questionnaireAction } from '@beda.software/emr/uberComponents';
-import { formatError, RenderRemoteData } from '@beda.software/fhir-react';
+import { formatError, getReference, parseFHIRReference, RenderRemoteData } from '@beda.software/fhir-react';
 import { isSuccess } from '@beda.software/remote-data';
 
 import { taskQuestionnaire, taskQuestionnaireCanonical } from 'src/containers/PatientDetails/resourceDataGetters';
 import { prepareTasks } from 'src/containers/PatientDetails/utils';
 
-import { submitTaskNoteToEpic } from './epic';
+import { submitTaskNoteToEpic, taskQuestionnaireResponseReference } from './epic';
 import { useTasksCard } from './hook';
 
 const questionnaireModalExtra = { modalProps: { width: 'min(880px, calc(100vw - 32px))' } };
@@ -24,6 +25,15 @@ export function TasksContainer(props: ContainerProps) {
     const { patient } = props;
     const { response, manager } = useTasksCard(patient);
     const [submittingTaskId, setSubmittingTaskId] = useState<string>();
+    const navigate = useNavigate();
+
+    const initialQrfProps = {
+        initialQuestionnaireResponse: {
+            resourceType: 'QuestionnaireResponse' as const,
+            subject: getReference(patient),
+            source: getReference(patient),
+        },
+    };
 
     const onSubmitToEpic = async (task: Task) => {
         setSubmittingTaskId(task.id);
@@ -62,15 +72,30 @@ export function TasksContainer(props: ContainerProps) {
                         key: 'action',
                         render: (task: Task) => {
                             if (task.status === 'completed') {
+                                const qrReference = taskQuestionnaireResponseReference(task);
+                                const qrId = qrReference ? parseFHIRReference(qrReference).id : undefined;
                                 return (
-                                    <S.LinkButton
-                                        type="link"
-                                        size="small"
-                                        loading={submittingTaskId === task.id}
-                                        onClick={() => onSubmitToEpic(task)}
-                                    >
-                                        <Trans>Submit</Trans>
-                                    </S.LinkButton>
+                                    <Space size={16}>
+                                        {qrId ? (
+                                            <S.LinkButton
+                                                type="link"
+                                                size="small"
+                                                onClick={() =>
+                                                    navigate(`/patients/${patient.id}/documents/${qrId}`)
+                                                }
+                                            >
+                                                <Trans>View</Trans>
+                                            </S.LinkButton>
+                                        ) : null}
+                                        <S.LinkButton
+                                            type="link"
+                                            size="small"
+                                            loading={submittingTaskId === task.id}
+                                            onClick={() => onSubmitToEpic(task)}
+                                        >
+                                            <Trans>Submit</Trans>
+                                        </S.LinkButton>
+                                    </Space>
                                 );
                             }
                             const questionnaireId = taskQuestionnaireCanonical(task)?.split('/').pop();
@@ -80,7 +105,7 @@ export function TasksContainer(props: ContainerProps) {
                             return (
                                 <RecordQuestionnaireAction
                                     action={questionnaireAction(<Trans>Fill</Trans>, questionnaireId, {
-                                        extra: questionnaireModalExtra,
+                                        extra: { ...questionnaireModalExtra, qrfProps: initialQrfProps },
                                     })}
                                     resource={task}
                                     reload={manager.reload}
@@ -88,7 +113,7 @@ export function TasksContainer(props: ContainerProps) {
                                 />
                             );
                         },
-                        width: 120,
+                        width: 160,
                     },
                 ];
                 return (
@@ -97,7 +122,9 @@ export function TasksContainer(props: ContainerProps) {
                         patient={patient}
                         reload={manager.reload}
                         seeAllThreshold={7}
-                        action={questionnaireAction(<Trans>Create task</Trans>, 'create-task')}
+                        action={questionnaireAction(<Trans>Create task</Trans>, 'create-task', {
+                            extra: { qrfProps: initialQrfProps },
+                        })}
                     />
                 );
             }}
