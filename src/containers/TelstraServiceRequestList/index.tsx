@@ -1,16 +1,21 @@
-import { t } from '@lingui/macro';
+import { t, Trans } from '@lingui/macro';
+import { notification } from 'antd';
 import { Bundle, Patient, Practitioner, PractitionerRole, ServiceRequest } from 'fhir/r4b';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { FhirServiceProvider } from '@beda.software/emr/contexts';
 import { SearchBarColumnType } from '@beda.software/emr/dist/components/SearchBar/types';
+import { S } from '@beda.software/emr/dist/uberComponents/ResourceListPage/styles';
 import { compileAsFirst, renderHumanName } from '@beda.software/emr/dist/utils/index';
-import { ResourceListPage } from '@beda.software/emr/uberComponents';
+import { customAction, ResourceListPage } from '@beda.software/emr/uberComponents';
+import { formatError } from '@beda.software/fhir-react';
+import { isSuccess } from '@beda.software/remote-data';
 
 import { telstraRequestService } from 'src/services/telstraServiceRequests';
 
-const IHI_IDENTIFIER_SYSTEM = 'http://ns.electronichealth.net.au/id/hi/ihi/1.0';
-const MEDICARE_IDENTIFIER_SYSTEM = 'http://ns.electronichealth.net.au/id/medicare-number';
+import { IHI_IDENTIFIER_SYSTEM, MEDICARE_IDENTIFIER_SYSTEM } from './constants';
+import { getTelstraPatientIhi, importPatientToAidbox } from './importPatient';
 
 const getCategoryText = compileAsFirst<ServiceRequest, string>(`
     ServiceRequest.category.select(text | coding.display).join(', ')
@@ -68,6 +73,28 @@ function getRequesterName(resource: ServiceRequest, bundle: Bundle) {
 }
 
 function TelstraServiceRequestListPage() {
+    const [importingPatientId, setImportingPatientId] = useState<string>();
+
+    const onImportPatient = async (resource: ServiceRequest, bundle: Bundle) => {
+        const patient = getPatient(resource, { ServiceRequest: resource, Bundle: bundle });
+        if (!patient) {
+            return;
+        }
+
+        setImportingPatientId(resource.id);
+        const importResponse = await importPatientToAidbox(patient);
+        setImportingPatientId(undefined);
+
+        if (isSuccess(importResponse)) {
+            notification.success({
+                message: importResponse.data.alreadyExisted ? t`The patient already exists` : t`The patient was imported`,
+            });
+        } else {
+            notification.error({ message: formatError(importResponse.error) });
+            console.error('Failed to import the patient', importResponse.error);
+        }
+    };
+
     return (
         <ResourceListPage<ServiceRequest>
             headerTitle={t`Telstra Health Service Requests`}
@@ -148,6 +175,25 @@ function TelstraServiceRequestListPage() {
                         resource.authoredOn ? new Date(resource.authoredOn).toLocaleString() : 'N/A',
                 },
             ]}
+            getRecordActions={({ resource, bundle }) => {
+                const patient = getPatient(resource, { ServiceRequest: resource, Bundle: bundle });
+                if (!patient || !getTelstraPatientIhi(patient)) {
+                    return [];
+                }
+
+                return [
+                    customAction(
+                        <S.LinkButton
+                            type="link"
+                            size="small"
+                            loading={importingPatientId === resource.id}
+                            onClick={() => onImportPatient(resource, bundle)}
+                        >
+                            <Trans>Import patient</Trans>
+                        </S.LinkButton>,
+                    ),
+                ];
+            }}
         />
     );
 }
