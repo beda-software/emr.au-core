@@ -1,6 +1,6 @@
 # AU Core demo deployment
 
-Prepare the shared-Aidbox packages first, the shared file uploader second, and this AU Core application last. AUPS signed-upload compatibility and the framework session changes must be reviewed before publishing a release that depends on them. Keep all requests in draft until review; this preparation does not install packages or deploy to production.
+Prepare the shared-Aidbox packages first, the shared file uploader second, and this AU Core application last. AUPS signed-upload compatibility and the explicit AU resource references must be reviewed before publishing a release that depends on them. Keep all requests in draft until review; this preparation does not install packages or deploy to production.
 
 ## Prerequisites
 
@@ -24,10 +24,10 @@ AU-owned resource IDs and references use `au-core-`. Standard profile/terminolog
 
 External provider definitions and login strategies are retained. Their owners may need to allowlist `https://emr.au-core.cloud.beda.software/auth` or `/auth-aidbox` and the new browser origin. Restoring legacy endpoints or expired demo credentials is outside this rollout.
 
-Scriber is available only with a shared-Aidbox session. Switching providers clears the previous token. The framework blocks disabled AI requests and discards results after a session changes; voice sessions stop when availability changes.
+Scriber is available only with a shared-Aidbox session. Switching providers clears the previous token. Framework request guards, stale-response handling and voice-session cleanup on login/provider changes are deferred to [framework issue #2](https://gitlab.beda.software/emr/fhir-emr/-/work_items/2); the existing framework AI/voice behavior is retained.
 
 ## Verification
 
 Use `FHIR_EMR_ADMIN_PASSWORD=fixture docker compose -p au-core-review run --rm build-resources`, then `python3 scripts/verify-seeds.py bundles/bundle.json`, and stop that isolated converter with `docker compose -p au-core-review down`. Build the frontend with the production config and the pinned framework.
 
-After an approved rollout, check HTTPS, login as `au-core-admin` using the supplied password, seed completion, patient/encounter/document forms, GP plan and GP QI. Persist a new IPS bundle, retrieve its saved DocumentReference, request a fresh download URL using its stored `uploads/` key, and compare the bytes. Check shared-session voice dictation, section navigation and repeated sections; verify Scriber stays unavailable in external sessions and stops on provider changes/logout. Confirm generic and hematology still work. Detailed clinical data fidelity and the existing demo's unrelated quirks are outside acceptance.
+After an approved rollout, check HTTPS, login as `au-core-admin` using the supplied password, seed completion, patient/encounter/document forms, GP plan and GP QI. Persist a new IPS bundle, retrieve its saved DocumentReference, request a fresh download URL using its stored `uploads/` key, and compare the bytes. Check shared-session voice dictation, section navigation and repeated sections; verify Scriber controls stay unavailable in external sessions. Session-change cleanup is tracked in the framework follow-up issue. Confirm generic and hematology still work. Detailed clinical data fidelity and the existing demo's unrelated quirks are outside acceptance.
