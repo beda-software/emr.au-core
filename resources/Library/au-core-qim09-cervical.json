@@ -1,0 +1,64 @@
+{
+  "resourceType": "Library",
+  "id": "au-core-qim09-cervical",
+  "url": "Library/au-core-qim09-cervical",
+  "name": "Qim09Cervical",
+  "title": "QIM 09: Cervical screening.",
+  "status": "active",
+  "type": {
+    "coding": [
+      {
+        "system": "https://sql-on-fhir.org/ig/CodeSystem/LibraryTypesCodes",
+        "code": "sql-query"
+      }
+    ]
+  },
+  "author": [
+    {
+      "name": "John Grimes"
+    }
+  ],
+  "description": "QIM 09: Cervical screening.\nDenominator: Base population, female, aged 25-74, without complete\nhysterectomy.\nNumerator: Denominator patients with a cervical screening observation\nafter 2017-12-01 and within 5 years of the measurement period end.\nStratifiers: sex (FEMALE only), age_group (cervical), indigenous_status.",
+  "relatedArtifact": [
+    {
+      "type": "depends-on",
+      "label": "population_cervical",
+      "resource": "Library/au-core-population-cervical"
+    },
+    {
+      "type": "depends-on",
+      "label": "observation",
+      "resource": "ViewDefinition/au-core-observation"
+    },
+    {
+      "type": "depends-on",
+      "label": "procedure",
+      "resource": "ViewDefinition/au-core-procedure"
+    },
+    {
+      "type": "depends-on",
+      "label": "valueset_member",
+      "resource": "ViewDefinition/au-core-valueset-member"
+    }
+  ],
+  "parameter": [
+    {
+      "name": "period_end",
+      "use": "in",
+      "documentation": "End of the measurement period (ISO date).",
+      "type": "date"
+    }
+  ],
+  "content": [
+    {
+      "extension": [
+        {
+          "url": "https://sql-on-fhir.org/ig/StructureDefinition/sql-text",
+          "valueString": "-- QIM 09: Cervical screening.\n-- Denominator: Base population, female, aged 25-74, without complete\n--   hysterectomy.\n-- Numerator: Denominator patients with a cervical screening observation\n--   after 2017-12-01 and within 5 years of the measurement period end.\n-- Stratifiers: sex (FEMALE only), age_group (cervical), indigenous_status.\n-- Author: John Grimes\n\nSELECT\n    pop.sex,\n    pop.age_group,\n    pop.indigenous_status,\n    COUNT(*) AS denominator,\n    SUM(CASE WHEN EXISTS (\n        SELECT 1 FROM observation o\n        JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/cervical-screening'\n            AND vm.system = o.code_system AND vm.code = o.code\n        WHERE o.patient_id = pop.patient_id\n          AND o.status IN ('final', 'amended', 'corrected')\n          AND CAST(COALESCE(o.effective_date_time, o.effective_period_start) AS DATE) > CAST('2017-12-01' AS DATE)\n          AND CAST(COALESCE(o.effective_date_time, o.effective_period_start) AS DATE) >= CAST(:period_end AS DATE) - INTERVAL '60' MONTH\n          AND CAST(COALESCE(o.effective_date_time, o.effective_period_start) AS DATE) <= CAST(:period_end AS DATE)\n    ) THEN 1 ELSE 0 END) AS numerator\nFROM population_cervical pop\nWHERE NOT EXISTS (\n    -- Exclude patients with a completed hysterectomy.\n    SELECT 1 FROM procedure pr\n    JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/hysterectomy'\n        AND vm.system = pr.code_system AND vm.code = pr.code\n    WHERE pr.patient_id = pop.patient_id\n      AND pr.status = 'completed'\n)\nGROUP BY pop.sex, pop.age_group, pop.indigenous_status\n"
+        }
+      ],
+      "contentType": "application/sql",
+      "data": "LS0gUUlNIDA5OiBDZXJ2aWNhbCBzY3JlZW5pbmcuCi0tIERlbm9taW5hdG9yOiBCYXNlIHBvcHVsYXRpb24sIGZlbWFsZSwgYWdlZCAyNS03NCwgd2l0aG91dCBjb21wbGV0ZQotLSAgIGh5c3RlcmVjdG9teS4KLS0gTnVtZXJhdG9yOiBEZW5vbWluYXRvciBwYXRpZW50cyB3aXRoIGEgY2VydmljYWwgc2NyZWVuaW5nIG9ic2VydmF0aW9uCi0tICAgYWZ0ZXIgMjAxNy0xMi0wMSBhbmQgd2l0aGluIDUgeWVhcnMgb2YgdGhlIG1lYXN1cmVtZW50IHBlcmlvZCBlbmQuCi0tIFN0cmF0aWZpZXJzOiBzZXggKEZFTUFMRSBvbmx5KSwgYWdlX2dyb3VwIChjZXJ2aWNhbCksIGluZGlnZW5vdXNfc3RhdHVzLgotLSBBdXRob3I6IEpvaG4gR3JpbWVzCgpTRUxFQ1QKICAgIHBvcC5zZXgsCiAgICBwb3AuYWdlX2dyb3VwLAogICAgcG9wLmluZGlnZW5vdXNfc3RhdHVzLAogICAgQ09VTlQoKikgQVMgZGVub21pbmF0b3IsCiAgICBTVU0oQ0FTRSBXSEVOIEVYSVNUUyAoCiAgICAgICAgU0VMRUNUIDEgRlJPTSBvYnNlcnZhdGlvbiBvCiAgICAgICAgSk9JTiB2YWx1ZXNldF9tZW1iZXIgdm0gT04gdm0udmFsdWVzZXRfdXJsID0gJ2h0dHBzOi8vZ2l0aHViLmNvbS9hZWhyYy9maGlyLWF1LXFpL1ZhbHVlU2V0L2NlcnZpY2FsLXNjcmVlbmluZycKICAgICAgICAgICAgQU5EIHZtLnN5c3RlbSA9IG8uY29kZV9zeXN0ZW0gQU5EIHZtLmNvZGUgPSBvLmNvZGUKICAgICAgICBXSEVSRSBvLnBhdGllbnRfaWQgPSBwb3AucGF0aWVudF9pZAogICAgICAgICAgQU5EIG8uc3RhdHVzIElOICgnZmluYWwnLCAnYW1lbmRlZCcsICdjb3JyZWN0ZWQnKQogICAgICAgICAgQU5EIENBU1QoQ09BTEVTQ0Uoby5lZmZlY3RpdmVfZGF0ZV90aW1lLCBvLmVmZmVjdGl2ZV9wZXJpb2Rfc3RhcnQpIEFTIERBVEUpID4gQ0FTVCgnMjAxNy0xMi0wMScgQVMgREFURSkKICAgICAgICAgIEFORCBDQVNUKENPQUxFU0NFKG8uZWZmZWN0aXZlX2RhdGVfdGltZSwgby5lZmZlY3RpdmVfcGVyaW9kX3N0YXJ0KSBBUyBEQVRFKSA+PSBDQVNUKDpwZXJpb2RfZW5kIEFTIERBVEUpIC0gSU5URVJWQUwgJzYwJyBNT05USAogICAgICAgICAgQU5EIENBU1QoQ09BTEVTQ0Uoby5lZmZlY3RpdmVfZGF0ZV90aW1lLCBvLmVmZmVjdGl2ZV9wZXJpb2Rfc3RhcnQpIEFTIERBVEUpIDw9IENBU1QoOnBlcmlvZF9lbmQgQVMgREFURSkKICAgICkgVEhFTiAxIEVMU0UgMCBFTkQpIEFTIG51bWVyYXRvcgpGUk9NIHBvcHVsYXRpb25fY2VydmljYWwgcG9wCldIRVJFIE5PVCBFWElTVFMgKAogICAgLS0gRXhjbHVkZSBwYXRpZW50cyB3aXRoIGEgY29tcGxldGVkIGh5c3RlcmVjdG9teS4KICAgIFNFTEVDVCAxIEZST00gcHJvY2VkdXJlIHByCiAgICBKT0lOIHZhbHVlc2V0X21lbWJlciB2bSBPTiB2bS52YWx1ZXNldF91cmwgPSAnaHR0cHM6Ly9naXRodWIuY29tL2FlaHJjL2ZoaXItYXUtcWkvVmFsdWVTZXQvaHlzdGVyZWN0b215JwogICAgICAgIEFORCB2bS5zeXN0ZW0gPSBwci5jb2RlX3N5c3RlbSBBTkQgdm0uY29kZSA9IHByLmNvZGUKICAgIFdIRVJFIHByLnBhdGllbnRfaWQgPSBwb3AucGF0aWVudF9pZAogICAgICBBTkQgcHIuc3RhdHVzID0gJ2NvbXBsZXRlZCcKKQpHUk9VUCBCWSBwb3Auc2V4LCBwb3AuYWdlX2dyb3VwLCBwb3AuaW5kaWdlbm91c19zdGF0dXMK"
+    }
+  ]
+}

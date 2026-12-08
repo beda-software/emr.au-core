@@ -1,0 +1,41 @@
+{
+  "resourceType": "Library",
+  "id": "au-core-population-adult",
+  "url": "Library/au-core-population-adult",
+  "name": "PopulationAdult",
+  "title": "Adult age group assignment (used by QIM 02, 03, 06, 07).",
+  "status": "active",
+  "type": {
+    "coding": [
+      {
+        "system": "https://sql-on-fhir.org/ig/CodeSystem/LibraryTypesCodes",
+        "code": "sql-query"
+      }
+    ]
+  },
+  "author": [
+    {
+      "name": "John Grimes"
+    }
+  ],
+  "description": "Adult age group assignment (used by QIM 02, 03, 06, 07).",
+  "relatedArtifact": [
+    {
+      "type": "depends-on",
+      "label": "base_population",
+      "resource": "Library/au-core-base-population"
+    }
+  ],
+  "content": [
+    {
+      "extension": [
+        {
+          "url": "https://sql-on-fhir.org/ig/StructureDefinition/sql-text",
+          "valueString": "-- Adult age group assignment (used by QIM 02, 03, 06, 07).\n-- Author: John Grimes\n\nSELECT\n    bp.*,\n    CASE\n        WHEN bp.age BETWEEN 15 AND 24 THEN '15-24YR'\n        WHEN bp.age BETWEEN 25 AND 34 THEN '25-34YR'\n        WHEN bp.age BETWEEN 35 AND 44 THEN '35-44YR'\n        WHEN bp.age BETWEEN 45 AND 54 THEN '45-54YR'\n        WHEN bp.age BETWEEN 55 AND 64 THEN '55-64YR'\n        ELSE '65ANDOVER'\n    END AS age_group\nFROM base_population bp\nWHERE bp.age >= 15\n"
+        }
+      ],
+      "contentType": "application/sql",
+      "data": "LS0gQWR1bHQgYWdlIGdyb3VwIGFzc2lnbm1lbnQgKHVzZWQgYnkgUUlNIDAyLCAwMywgMDYsIDA3KS4KLS0gQXV0aG9yOiBKb2huIEdyaW1lcwoKU0VMRUNUCiAgICBicC4qLAogICAgQ0FTRQogICAgICAgIFdIRU4gYnAuYWdlIEJFVFdFRU4gMTUgQU5EIDI0IFRIRU4gJzE1LTI0WVInCiAgICAgICAgV0hFTiBicC5hZ2UgQkVUV0VFTiAyNSBBTkQgMzQgVEhFTiAnMjUtMzRZUicKICAgICAgICBXSEVOIGJwLmFnZSBCRVRXRUVOIDM1IEFORCA0NCBUSEVOICczNS00NFlSJwogICAgICAgIFdIRU4gYnAuYWdlIEJFVFdFRU4gNDUgQU5EIDU0IFRIRU4gJzQ1LTU0WVInCiAgICAgICAgV0hFTiBicC5hZ2UgQkVUV0VFTiA1NSBBTkQgNjQgVEhFTiAnNTUtNjRZUicKICAgICAgICBFTFNFICc2NUFORE9WRVInCiAgICBFTkQgQVMgYWdlX2dyb3VwCkZST00gYmFzZV9wb3B1bGF0aW9uIGJwCldIRVJFIGJwLmFnZSA+PSAxNQo="
+    }
+  ]
+}

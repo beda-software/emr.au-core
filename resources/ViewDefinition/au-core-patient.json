@@ -1,0 +1,42 @@
+{
+  "resourceType": "ViewDefinition",
+  "id": "au-core-patient",
+  "url": "ViewDefinition/au-core-patient",
+  "resource": "Patient",
+  "status": "active",
+  "select": [
+    {
+      "column": [
+        {
+          "name": "id",
+          "path": "getResourceKey()"
+        },
+        {
+          "name": "gender",
+          "path": "gender",
+          "type": "code"
+        },
+        {
+          "name": "birth_date",
+          "path": "birthDate",
+          "type": "date"
+        },
+        {
+          "name": "deceased_boolean",
+          "path": "deceased.ofType(boolean)",
+          "type": "boolean"
+        },
+        {
+          "name": "deceased_date_time",
+          "path": "deceased.ofType(dateTime)",
+          "type": "dateTime"
+        },
+        {
+          "name": "indigenous_status_code",
+          "path": "extension('http://hl7.org.au/fhir/StructureDefinition/indigenous-status').value.ofType(Coding).code",
+          "type": "code"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "resourceType": "ValueSet",
+  "id": "au-core-hdl-cholesterol",
+  "url": "https://github.com/aehrc/fhir-au-qi/ValueSet/hdl-cholesterol",
+  "version": "1.0.0",
+  "name": "HDLCholesterol",
+  "title": "HDL cholesterol observation codes",
+  "status": "active",
+  "experimental": true,
+  "description": "LOINC and SNOMED CT codes for HDL cholesterol measurement observations. Used by QIM 08 to identify HDL cholesterol results as a CVD risk factor.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://loinc.org",
+        "concept": [
+          {
+            "code": "2085-9",
+            "display": "Cholesterol in HDL [Mass/volume] in Serum or Plasma"
+          }
+        ]
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "102737005",
+            "display": "HDL cholesterol"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "identifier": "urn:uuid:hdl-cholesterol-expansion",
+    "timestamp": "2026-03-21T00:00:00+10:00",
+    "total": 2,
+    "contains": [
+      {
+        "system": "http://loinc.org",
+        "code": "2085-9",
+        "display": "Cholesterol in HDL [Mass/volume] in Serum or Plasma"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "102737005",
+        "display": "HDL cholesterol"
+      }
+    ]
+  }
+}

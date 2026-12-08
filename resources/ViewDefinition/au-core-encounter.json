@@ -1,0 +1,32 @@
+{
+  "resourceType": "ViewDefinition",
+  "id": "au-core-encounter",
+  "url": "ViewDefinition/au-core-encounter",
+  "resource": "Encounter",
+  "status": "active",
+  "select": [
+    {
+      "column": [
+        {
+          "name": "id",
+          "path": "getResourceKey()"
+        },
+        {
+          "name": "patient_id",
+          "path": "subject.getReferenceKey(Patient)",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "path": "status",
+          "type": "code"
+        },
+        {
+          "name": "period_start",
+          "path": "period.start",
+          "type": "dateTime"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "resourceType": "ValueSet",
+  "id": "au-core-fasting-glucose",
+  "url": "https://github.com/aehrc/fhir-au-qi/ValueSet/fasting-glucose",
+  "version": "1.0.0",
+  "name": "FastingGlucose",
+  "title": "Fasting glucose observation codes",
+  "status": "active",
+  "experimental": true,
+  "description": "LOINC and SNOMED CT codes for fasting glucose measurement observations. Used by QIM 08 as an alternative to diabetes diagnosis or HbA1c for the diabetes risk factor component of CVD risk assessment.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://loinc.org",
+        "concept": [
+          {
+            "code": "1558-6",
+            "display": "Fasting glucose [Mass/volume] in Serum or Plasma"
+          },
+          {
+            "code": "14771-0",
+            "display": "Fasting glucose [Moles/volume] in Serum or Plasma"
+          }
+        ]
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "271062006",
+            "display": "Fasting blood glucose measurement"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "identifier": "urn:uuid:fasting-glucose-expansion",
+    "timestamp": "2026-03-21T00:00:00+10:00",
+    "total": 3,
+    "contains": [
+      {
+        "system": "http://loinc.org",
+        "code": "1558-6",
+        "display": "Fasting glucose [Mass/volume] in Serum or Plasma"
+      },
+      {
+        "system": "http://loinc.org",
+        "code": "14771-0",
+        "display": "Fasting glucose [Moles/volume] in Serum or Plasma"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "271062006",
+        "display": "Fasting blood glucose measurement"
+      }
+    ]
+  }
+}

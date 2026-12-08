@@ -1,0 +1,36 @@
+{
+  "resourceType": "ValueSet",
+  "id": "au-core-audit-c",
+  "url": "https://github.com/aehrc/fhir-au-qi/ValueSet/audit-c",
+  "version": "1.0.0",
+  "name": "AUDITC",
+  "title": "AUDIT-C total score observation codes",
+  "status": "active",
+  "experimental": true,
+  "description": "LOINC code for the AUDIT-C total score observation. Used by QIM 07 to identify patients with an alcohol consumption screening record.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://loinc.org",
+        "concept": [
+          {
+            "code": "75626-2",
+            "display": "Total score [AUDIT-C]"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "identifier": "urn:uuid:audit-c-expansion",
+    "timestamp": "2026-03-22T00:00:00+10:00",
+    "total": 1,
+    "contains": [
+      {
+        "system": "http://loinc.org",
+        "code": "75626-2",
+        "display": "Total score [AUDIT-C]"
+      }
+    ]
+  }
+}

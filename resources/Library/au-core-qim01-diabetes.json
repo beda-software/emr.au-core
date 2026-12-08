@@ -1,0 +1,70 @@
+{
+  "resourceType": "Library",
+  "id": "au-core-qim01-diabetes",
+  "url": "Library/au-core-qim01-diabetes",
+  "name": "Qim01Diabetes",
+  "title": "QIM 01: Diabetes HbA1c.",
+  "status": "active",
+  "type": {
+    "coding": [
+      {
+        "system": "https://sql-on-fhir.org/ig/CodeSystem/LibraryTypesCodes",
+        "code": "sql-query"
+      }
+    ]
+  },
+  "author": [
+    {
+      "name": "John Grimes"
+    }
+  ],
+  "description": "QIM 01: Diabetes HbA1c.\nDenominator: Base population with active diabetes (DiabetesAllTypes).\nNumerator: Denominator patients with HbA1c observation within 12 months.\nStratifiers: sex, age_group (full), indigenous_status, diabetes_type.",
+  "relatedArtifact": [
+    {
+      "type": "depends-on",
+      "label": "population_full",
+      "resource": "Library/au-core-population-full"
+    },
+    {
+      "type": "depends-on",
+      "label": "condition",
+      "resource": "ViewDefinition/au-core-condition"
+    },
+    {
+      "type": "depends-on",
+      "label": "observation",
+      "resource": "ViewDefinition/au-core-observation"
+    },
+    {
+      "type": "depends-on",
+      "label": "valueset_member",
+      "resource": "ViewDefinition/au-core-valueset-member"
+    }
+  ],
+  "parameter": [
+    {
+      "name": "period_start",
+      "use": "in",
+      "documentation": "Start of the measurement period (ISO date).",
+      "type": "date"
+    },
+    {
+      "name": "period_end",
+      "use": "in",
+      "documentation": "End of the measurement period (ISO date).",
+      "type": "date"
+    }
+  ],
+  "content": [
+    {
+      "extension": [
+        {
+          "url": "https://sql-on-fhir.org/ig/StructureDefinition/sql-text",
+          "valueString": "-- QIM 01: Diabetes HbA1c.\n-- Denominator: Base population with active diabetes (DiabetesAllTypes).\n-- Numerator: Denominator patients with HbA1c observation within 12 months.\n-- Stratifiers: sex, age_group (full), indigenous_status, diabetes_type.\n-- Author: John Grimes\n\nSELECT\n    pop.sex,\n    pop.age_group,\n    pop.indigenous_status,\n    CASE\n        WHEN EXISTS (\n            SELECT 1 FROM condition c\n            JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/diabetes-type-1'\n                AND vm.system = c.code_system AND vm.code = c.code\n            WHERE c.patient_id = pop.patient_id\n              AND c.clinical_status = 'active'\n        ) THEN 'T1DM'\n        WHEN EXISTS (\n            SELECT 1 FROM condition c\n            JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/diabetes-type-2'\n                AND vm.system = c.code_system AND vm.code = c.code\n            WHERE c.patient_id = pop.patient_id\n              AND c.clinical_status = 'active'\n        ) THEN 'T2DM'\n        ELSE 'UNDEFINED'\n    END AS diabetes_type,\n    COUNT(*) AS denominator,\n    SUM(CASE WHEN EXISTS (\n        SELECT 1 FROM observation o\n        JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/hba1c'\n            AND vm.system = o.code_system AND vm.code = o.code\n        WHERE o.patient_id = pop.patient_id\n          AND o.status IN ('final', 'amended', 'corrected')\n          AND CAST(COALESCE(o.effective_date_time, o.effective_period_start) AS DATE) >= CAST(:period_start AS DATE) - INTERVAL '12' MONTH\n          AND CAST(COALESCE(o.effective_date_time, o.effective_period_start) AS DATE) <= CAST(:period_end AS DATE)\n    ) THEN 1 ELSE 0 END) AS numerator\nFROM population_full pop\nWHERE EXISTS (\n    -- Patient has an active diabetes condition matching DiabetesAllTypes.\n    SELECT 1 FROM condition c\n    JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/diabetes-all-types'\n        AND vm.system = c.code_system AND vm.code = c.code\n    WHERE c.patient_id = pop.patient_id\n      AND c.clinical_status = 'active'\n)\nGROUP BY pop.sex, pop.age_group, pop.indigenous_status, diabetes_type\n"
+        }
+      ],
+      "contentType": "application/sql",
+      "data": "LS0gUUlNIDAxOiBEaWFiZXRlcyBIYkExYy4KLS0gRGVub21pbmF0b3I6IEJhc2UgcG9wdWxhdGlvbiB3aXRoIGFjdGl2ZSBkaWFiZXRlcyAoRGlhYmV0ZXNBbGxUeXBlcykuCi0tIE51bWVyYXRvcjogRGVub21pbmF0b3IgcGF0aWVudHMgd2l0aCBIYkExYyBvYnNlcnZhdGlvbiB3aXRoaW4gMTIgbW9udGhzLgotLSBTdHJhdGlmaWVyczogc2V4LCBhZ2VfZ3JvdXAgKGZ1bGwpLCBpbmRpZ2Vub3VzX3N0YXR1cywgZGlhYmV0ZXNfdHlwZS4KLS0gQXV0aG9yOiBKb2huIEdyaW1lcwoKU0VMRUNUCiAgICBwb3Auc2V4LAogICAgcG9wLmFnZV9ncm91cCwKICAgIHBvcC5pbmRpZ2Vub3VzX3N0YXR1cywKICAgIENBU0UKICAgICAgICBXSEVOIEVYSVNUUyAoCiAgICAgICAgICAgIFNFTEVDVCAxIEZST00gY29uZGl0aW9uIGMKICAgICAgICAgICAgSk9JTiB2YWx1ZXNldF9tZW1iZXIgdm0gT04gdm0udmFsdWVzZXRfdXJsID0gJ2h0dHBzOi8vZ2l0aHViLmNvbS9hZWhyYy9maGlyLWF1LXFpL1ZhbHVlU2V0L2RpYWJldGVzLXR5cGUtMScKICAgICAgICAgICAgICAgIEFORCB2bS5zeXN0ZW0gPSBjLmNvZGVfc3lzdGVtIEFORCB2bS5jb2RlID0gYy5jb2RlCiAgICAgICAgICAgIFdIRVJFIGMucGF0aWVudF9pZCA9IHBvcC5wYXRpZW50X2lkCiAgICAgICAgICAgICAgQU5EIGMuY2xpbmljYWxfc3RhdHVzID0gJ2FjdGl2ZScKICAgICAgICApIFRIRU4gJ1QxRE0nCiAgICAgICAgV0hFTiBFWElTVFMgKAogICAgICAgICAgICBTRUxFQ1QgMSBGUk9NIGNvbmRpdGlvbiBjCiAgICAgICAgICAgIEpPSU4gdmFsdWVzZXRfbWVtYmVyIHZtIE9OIHZtLnZhbHVlc2V0X3VybCA9ICdodHRwczovL2dpdGh1Yi5jb20vYWVocmMvZmhpci1hdS1xaS9WYWx1ZVNldC9kaWFiZXRlcy10eXBlLTInCiAgICAgICAgICAgICAgICBBTkQgdm0uc3lzdGVtID0gYy5jb2RlX3N5c3RlbSBBTkQgdm0uY29kZSA9IGMuY29kZQogICAgICAgICAgICBXSEVSRSBjLnBhdGllbnRfaWQgPSBwb3AucGF0aWVudF9pZAogICAgICAgICAgICAgIEFORCBjLmNsaW5pY2FsX3N0YXR1cyA9ICdhY3RpdmUnCiAgICAgICAgKSBUSEVOICdUMkRNJwogICAgICAgIEVMU0UgJ1VOREVGSU5FRCcKICAgIEVORCBBUyBkaWFiZXRlc190eXBlLAogICAgQ09VTlQoKikgQVMgZGVub21pbmF0b3IsCiAgICBTVU0oQ0FTRSBXSEVOIEVYSVNUUyAoCiAgICAgICAgU0VMRUNUIDEgRlJPTSBvYnNlcnZhdGlvbiBvCiAgICAgICAgSk9JTiB2YWx1ZXNldF9tZW1iZXIgdm0gT04gdm0udmFsdWVzZXRfdXJsID0gJ2h0dHBzOi8vZ2l0aHViLmNvbS9hZWhyYy9maGlyLWF1LXFpL1ZhbHVlU2V0L2hiYTFjJwogICAgICAgICAgICBBTkQgdm0uc3lzdGVtID0gby5jb2RlX3N5c3RlbSBBTkQgdm0uY29kZSA9IG8uY29kZQogICAgICAgIFdIRVJFIG8ucGF0aWVudF9pZCA9IHBvcC5wYXRpZW50X2lkCiAgICAgICAgICBBTkQgby5zdGF0dXMgSU4gKCdmaW5hbCcsICdhbWVuZGVkJywgJ2NvcnJlY3RlZCcpCiAgICAgICAgICBBTkQgQ0FTVChDT0FMRVNDRShvLmVmZmVjdGl2ZV9kYXRlX3RpbWUsIG8uZWZmZWN0aXZlX3BlcmlvZF9zdGFydCkgQVMgREFURSkgPj0gQ0FTVCg6cGVyaW9kX3N0YXJ0IEFTIERBVEUpIC0gSU5URVJWQUwgJzEyJyBNT05USAogICAgICAgICAgQU5EIENBU1QoQ09BTEVTQ0Uoby5lZmZlY3RpdmVfZGF0ZV90aW1lLCBvLmVmZmVjdGl2ZV9wZXJpb2Rfc3RhcnQpIEFTIERBVEUpIDw9IENBU1QoOnBlcmlvZF9lbmQgQVMgREFURSkKICAgICkgVEhFTiAxIEVMU0UgMCBFTkQpIEFTIG51bWVyYXRvcgpGUk9NIHBvcHVsYXRpb25fZnVsbCBwb3AKV0hFUkUgRVhJU1RTICgKICAgIC0tIFBhdGllbnQgaGFzIGFuIGFjdGl2ZSBkaWFiZXRlcyBjb25kaXRpb24gbWF0Y2hpbmcgRGlhYmV0ZXNBbGxUeXBlcy4KICAgIFNFTEVDVCAxIEZST00gY29uZGl0aW9uIGMKICAgIEpPSU4gdmFsdWVzZXRfbWVtYmVyIHZtIE9OIHZtLnZhbHVlc2V0X3VybCA9ICdodHRwczovL2dpdGh1Yi5jb20vYWVocmMvZmhpci1hdS1xaS9WYWx1ZVNldC9kaWFiZXRlcy1hbGwtdHlwZXMnCiAgICAgICAgQU5EIHZtLnN5c3RlbSA9IGMuY29kZV9zeXN0ZW0gQU5EIHZtLmNvZGUgPSBjLmNvZGUKICAgIFdIRVJFIGMucGF0aWVudF9pZCA9IHBvcC5wYXRpZW50X2lkCiAgICAgIEFORCBjLmNsaW5pY2FsX3N0YXR1cyA9ICdhY3RpdmUnCikKR1JPVVAgQlkgcG9wLnNleCwgcG9wLmFnZV9ncm91cCwgcG9wLmluZGlnZW5vdXNfc3RhdHVzLCBkaWFiZXRlc190eXBlCg=="
+    }
+  ]
+}

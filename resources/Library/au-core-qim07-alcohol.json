@@ -1,0 +1,51 @@
+{
+  "resourceType": "Library",
+  "id": "au-core-qim07-alcohol",
+  "url": "Library/au-core-qim07-alcohol",
+  "name": "Qim07Alcohol",
+  "title": "QIM 07: Alcohol consumption recording (AUDIT-C).",
+  "status": "active",
+  "type": {
+    "coding": [
+      {
+        "system": "https://sql-on-fhir.org/ig/CodeSystem/LibraryTypesCodes",
+        "code": "sql-query"
+      }
+    ]
+  },
+  "author": [
+    {
+      "name": "John Grimes"
+    }
+  ],
+  "description": "QIM 07: Alcohol consumption recording (AUDIT-C).\nDenominator: Base population aged 15+.\nNumerator: Denominator patients with any AUDIT-C total score observation\n(no time constraint).\nStratifiers: sex, age_group (adult), indigenous_status.",
+  "relatedArtifact": [
+    {
+      "type": "depends-on",
+      "label": "population_adult",
+      "resource": "Library/au-core-population-adult"
+    },
+    {
+      "type": "depends-on",
+      "label": "observation",
+      "resource": "ViewDefinition/au-core-observation"
+    },
+    {
+      "type": "depends-on",
+      "label": "valueset_member",
+      "resource": "ViewDefinition/au-core-valueset-member"
+    }
+  ],
+  "content": [
+    {
+      "extension": [
+        {
+          "url": "https://sql-on-fhir.org/ig/StructureDefinition/sql-text",
+          "valueString": "-- QIM 07: Alcohol consumption recording (AUDIT-C).\n-- Denominator: Base population aged 15+.\n-- Numerator: Denominator patients with any AUDIT-C total score observation\n--   (no time constraint).\n-- Stratifiers: sex, age_group (adult), indigenous_status.\n-- Author: John Grimes\n\nSELECT\n    pop.sex,\n    pop.age_group,\n    pop.indigenous_status,\n    COUNT(*) AS denominator,\n    SUM(CASE WHEN EXISTS (\n        SELECT 1 FROM observation o\n        JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/audit-c'\n            AND vm.system = o.code_system AND vm.code = o.code\n        WHERE o.patient_id = pop.patient_id\n          AND o.status IN ('final', 'amended', 'corrected')\n    ) THEN 1 ELSE 0 END) AS numerator\nFROM population_adult pop\nGROUP BY pop.sex, pop.age_group, pop.indigenous_status\n"
+        }
+      ],
+      "contentType": "application/sql",
+      "data": "LS0gUUlNIDA3OiBBbGNvaG9sIGNvbnN1bXB0aW9uIHJlY29yZGluZyAoQVVESVQtQykuCi0tIERlbm9taW5hdG9yOiBCYXNlIHBvcHVsYXRpb24gYWdlZCAxNSsuCi0tIE51bWVyYXRvcjogRGVub21pbmF0b3IgcGF0aWVudHMgd2l0aCBhbnkgQVVESVQtQyB0b3RhbCBzY29yZSBvYnNlcnZhdGlvbgotLSAgIChubyB0aW1lIGNvbnN0cmFpbnQpLgotLSBTdHJhdGlmaWVyczogc2V4LCBhZ2VfZ3JvdXAgKGFkdWx0KSwgaW5kaWdlbm91c19zdGF0dXMuCi0tIEF1dGhvcjogSm9obiBHcmltZXMKClNFTEVDVAogICAgcG9wLnNleCwKICAgIHBvcC5hZ2VfZ3JvdXAsCiAgICBwb3AuaW5kaWdlbm91c19zdGF0dXMsCiAgICBDT1VOVCgqKSBBUyBkZW5vbWluYXRvciwKICAgIFNVTShDQVNFIFdIRU4gRVhJU1RTICgKICAgICAgICBTRUxFQ1QgMSBGUk9NIG9ic2VydmF0aW9uIG8KICAgICAgICBKT0lOIHZhbHVlc2V0X21lbWJlciB2bSBPTiB2bS52YWx1ZXNldF91cmwgPSAnaHR0cHM6Ly9naXRodWIuY29tL2FlaHJjL2ZoaXItYXUtcWkvVmFsdWVTZXQvYXVkaXQtYycKICAgICAgICAgICAgQU5EIHZtLnN5c3RlbSA9IG8uY29kZV9zeXN0ZW0gQU5EIHZtLmNvZGUgPSBvLmNvZGUKICAgICAgICBXSEVSRSBvLnBhdGllbnRfaWQgPSBwb3AucGF0aWVudF9pZAogICAgICAgICAgQU5EIG8uc3RhdHVzIElOICgnZmluYWwnLCAnYW1lbmRlZCcsICdjb3JyZWN0ZWQnKQogICAgKSBUSEVOIDEgRUxTRSAwIEVORCkgQVMgbnVtZXJhdG9yCkZST00gcG9wdWxhdGlvbl9hZHVsdCBwb3AKR1JPVVAgQlkgcG9wLnNleCwgcG9wLmFnZV9ncm91cCwgcG9wLmluZGlnZW5vdXNfc3RhdHVzCg=="
+    }
+  ]
+}

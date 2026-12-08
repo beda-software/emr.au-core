@@ -1,0 +1,65 @@
+{
+  "resourceType": "Library",
+  "id": "au-core-qim02a-smoking",
+  "url": "Library/au-core-qim02a-smoking",
+  "name": "Qim02aSmoking",
+  "title": "QIM 02a: Smoking status recording.",
+  "status": "active",
+  "type": {
+    "coding": [
+      {
+        "system": "https://sql-on-fhir.org/ig/CodeSystem/LibraryTypesCodes",
+        "code": "sql-query"
+      }
+    ]
+  },
+  "author": [
+    {
+      "name": "John Grimes"
+    }
+  ],
+  "description": "QIM 02a: Smoking status recording.\nDenominator: Base population aged 15+.\nNumerator: Denominator patients with a smoking status observation within 12 months.\nStratifiers: sex, age_group (adult), indigenous_status.",
+  "relatedArtifact": [
+    {
+      "type": "depends-on",
+      "label": "population_adult",
+      "resource": "Library/au-core-population-adult"
+    },
+    {
+      "type": "depends-on",
+      "label": "observation",
+      "resource": "ViewDefinition/au-core-observation"
+    },
+    {
+      "type": "depends-on",
+      "label": "valueset_member",
+      "resource": "ViewDefinition/au-core-valueset-member"
+    }
+  ],
+  "parameter": [
+    {
+      "name": "period_start",
+      "use": "in",
+      "documentation": "Start of the measurement period (ISO date).",
+      "type": "date"
+    },
+    {
+      "name": "period_end",
+      "use": "in",
+      "documentation": "End of the measurement period (ISO date).",
+      "type": "date"
+    }
+  ],
+  "content": [
+    {
+      "extension": [
+        {
+          "url": "https://sql-on-fhir.org/ig/StructureDefinition/sql-text",
+          "valueString": "-- QIM 02a: Smoking status recording.\n-- Denominator: Base population aged 15+.\n-- Numerator: Denominator patients with a smoking status observation within 12 months.\n-- Stratifiers: sex, age_group (adult), indigenous_status.\n-- Author: John Grimes\n\nSELECT\n    pop.sex,\n    pop.age_group,\n    pop.indigenous_status,\n    COUNT(*) AS denominator,\n    SUM(CASE WHEN EXISTS (\n        SELECT 1 FROM observation o\n        JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/smoking-status'\n            AND vm.system = o.code_system AND vm.code = o.code\n        WHERE o.patient_id = pop.patient_id\n          AND o.status IN ('final', 'amended', 'corrected')\n          AND CAST(COALESCE(o.effective_date_time, o.effective_period_start) AS DATE) >= CAST(:period_start AS DATE) - INTERVAL '12' MONTH\n          AND CAST(COALESCE(o.effective_date_time, o.effective_period_start) AS DATE) <= CAST(:period_end AS DATE)\n    ) THEN 1 ELSE 0 END) AS numerator\nFROM population_adult pop\nGROUP BY pop.sex, pop.age_group, pop.indigenous_status\n"
+        }
+      ],
+      "contentType": "application/sql",
+      "data": "LS0gUUlNIDAyYTogU21va2luZyBzdGF0dXMgcmVjb3JkaW5nLgotLSBEZW5vbWluYXRvcjogQmFzZSBwb3B1bGF0aW9uIGFnZWQgMTUrLgotLSBOdW1lcmF0b3I6IERlbm9taW5hdG9yIHBhdGllbnRzIHdpdGggYSBzbW9raW5nIHN0YXR1cyBvYnNlcnZhdGlvbiB3aXRoaW4gMTIgbW9udGhzLgotLSBTdHJhdGlmaWVyczogc2V4LCBhZ2VfZ3JvdXAgKGFkdWx0KSwgaW5kaWdlbm91c19zdGF0dXMuCi0tIEF1dGhvcjogSm9obiBHcmltZXMKClNFTEVDVAogICAgcG9wLnNleCwKICAgIHBvcC5hZ2VfZ3JvdXAsCiAgICBwb3AuaW5kaWdlbm91c19zdGF0dXMsCiAgICBDT1VOVCgqKSBBUyBkZW5vbWluYXRvciwKICAgIFNVTShDQVNFIFdIRU4gRVhJU1RTICgKICAgICAgICBTRUxFQ1QgMSBGUk9NIG9ic2VydmF0aW9uIG8KICAgICAgICBKT0lOIHZhbHVlc2V0X21lbWJlciB2bSBPTiB2bS52YWx1ZXNldF91cmwgPSAnaHR0cHM6Ly9naXRodWIuY29tL2FlaHJjL2ZoaXItYXUtcWkvVmFsdWVTZXQvc21va2luZy1zdGF0dXMnCiAgICAgICAgICAgIEFORCB2bS5zeXN0ZW0gPSBvLmNvZGVfc3lzdGVtIEFORCB2bS5jb2RlID0gby5jb2RlCiAgICAgICAgV0hFUkUgby5wYXRpZW50X2lkID0gcG9wLnBhdGllbnRfaWQKICAgICAgICAgIEFORCBvLnN0YXR1cyBJTiAoJ2ZpbmFsJywgJ2FtZW5kZWQnLCAnY29ycmVjdGVkJykKICAgICAgICAgIEFORCBDQVNUKENPQUxFU0NFKG8uZWZmZWN0aXZlX2RhdGVfdGltZSwgby5lZmZlY3RpdmVfcGVyaW9kX3N0YXJ0KSBBUyBEQVRFKSA+PSBDQVNUKDpwZXJpb2Rfc3RhcnQgQVMgREFURSkgLSBJTlRFUlZBTCAnMTInIE1PTlRICiAgICAgICAgICBBTkQgQ0FTVChDT0FMRVNDRShvLmVmZmVjdGl2ZV9kYXRlX3RpbWUsIG8uZWZmZWN0aXZlX3BlcmlvZF9zdGFydCkgQVMgREFURSkgPD0gQ0FTVCg6cGVyaW9kX2VuZCBBUyBEQVRFKQogICAgKSBUSEVOIDEgRUxTRSAwIEVORCkgQVMgbnVtZXJhdG9yCkZST00gcG9wdWxhdGlvbl9hZHVsdCBwb3AKR1JPVVAgQlkgcG9wLnNleCwgcG9wLmFnZV9ncm91cCwgcG9wLmluZGlnZW5vdXNfc3RhdHVzCg=="
+    }
+  ]
+}

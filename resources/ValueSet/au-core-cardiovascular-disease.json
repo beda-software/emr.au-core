@@ -1,0 +1,144 @@
+{
+  "resourceType": "ValueSet",
+  "id": "au-core-cardiovascular-disease",
+  "url": "https://github.com/aehrc/fhir-au-qi/ValueSet/cardiovascular-disease",
+  "version": "1.0.0",
+  "name": "CardiovascularDisease",
+  "title": "Cardiovascular disease diagnosis codes",
+  "status": "active",
+  "experimental": true,
+  "description": "SNOMED CT codes for cardiovascular disease diagnoses. Used by QIM 08 to exclude patients with an existing coded diagnosis of CVD from the risk assessment population. Includes ischaemic heart disease, cerebrovascular disease, peripheral vascular disease, and related conditions.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "49601007",
+            "display": "Cardiovascular disease"
+          },
+          {
+            "code": "414545008",
+            "display": "Ischaemic heart disease"
+          },
+          {
+            "code": "22298006",
+            "display": "Myocardial infarction"
+          },
+          {
+            "code": "401303003",
+            "display": "Acute ST segment elevation myocardial infarction"
+          },
+          {
+            "code": "401314000",
+            "display": "Acute non-ST segment elevation myocardial infarction"
+          },
+          {
+            "code": "399211009",
+            "display": "History of myocardial infarction"
+          },
+          {
+            "code": "413838009",
+            "display": "Chronic ischaemic heart disease"
+          },
+          {
+            "code": "62914000",
+            "display": "Cerebrovascular disease"
+          },
+          {
+            "code": "230690007",
+            "display": "Cerebrovascular accident"
+          },
+          {
+            "code": "400047006",
+            "display": "Peripheral vascular disease"
+          },
+          {
+            "code": "84114007",
+            "display": "Heart failure"
+          },
+          {
+            "code": "88805009",
+            "display": "Chronic congestive heart failure"
+          },
+          {
+            "code": "49436004",
+            "display": "Atrial fibrillation"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "identifier": "urn:uuid:cardiovascular-disease-expansion",
+    "timestamp": "2026-03-21T00:00:00+10:00",
+    "total": 13,
+    "contains": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "49601007",
+        "display": "Cardiovascular disease"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "414545008",
+        "display": "Ischaemic heart disease"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "22298006",
+        "display": "Myocardial infarction"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "401303003",
+        "display": "Acute ST segment elevation myocardial infarction"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "401314000",
+        "display": "Acute non-ST segment elevation myocardial infarction"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "399211009",
+        "display": "History of myocardial infarction"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "413838009",
+        "display": "Chronic ischaemic heart disease"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "62914000",
+        "display": "Cerebrovascular disease"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "230690007",
+        "display": "Cerebrovascular accident"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "400047006",
+        "display": "Peripheral vascular disease"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "84114007",
+        "display": "Heart failure"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "88805009",
+        "display": "Chronic congestive heart failure"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "49436004",
+        "display": "Atrial fibrillation"
+      }
+    ]
+  }
+}

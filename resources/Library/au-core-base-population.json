@@ -1,0 +1,54 @@
+{
+  "resourceType": "Library",
+  "id": "au-core-base-population",
+  "url": "Library/au-core-base-population",
+  "name": "BasePopulation",
+  "title": "Common population logic for PIP QI measure calculations.",
+  "status": "active",
+  "type": {
+    "coding": [
+      {
+        "system": "https://sql-on-fhir.org/ig/CodeSystem/LibraryTypesCodes",
+        "code": "sql-query"
+      }
+    ]
+  },
+  "author": [
+    {
+      "name": "John Grimes"
+    }
+  ],
+  "description": "Common population logic for PIP QI measure calculations.\nDefines the base population view.",
+  "relatedArtifact": [
+    {
+      "type": "depends-on",
+      "label": "patient",
+      "resource": "ViewDefinition/au-core-patient"
+    },
+    {
+      "type": "depends-on",
+      "label": "encounter",
+      "resource": "ViewDefinition/au-core-encounter"
+    }
+  ],
+  "parameter": [
+    {
+      "name": "period_end",
+      "use": "in",
+      "documentation": "End of the measurement period (ISO date).",
+      "type": "date"
+    }
+  ],
+  "content": [
+    {
+      "extension": [
+        {
+          "url": "https://sql-on-fhir.org/ig/StructureDefinition/sql-text",
+          "valueString": "-- Common population logic for PIP QI measure calculations.\n-- Defines the base population view.\n-- Author: John Grimes\n\n-- Measurement period boundaries, substituted at runtime.\n-- @param period_start: Start of the measurement period (ISO date).\n-- @param period_end: End of the measurement period (ISO date).\n\n-- Regular client: non-deceased patient with 3+ encounters (status in\n-- finished, arrived, triaged, in-progress) within 2 years of the measurement\n-- period end.\nSELECT\n    p.id,\n    p.id AS patient_id,\n    p.gender,\n    p.birth_date,\n    p.indigenous_status_code,\n    -- Sex mapping: FHIR gender to PIP QI categories.\n    CASE\n        WHEN p.gender = 'male' THEN 'MALE'\n        WHEN p.gender = 'female' THEN 'FEMALE'\n        ELSE 'INDETERMINATE/INTERSEX/UNSPECIFIED/NOT STATED/INADEQUATELY DESCRIBED'\n    END AS sex,\n    -- Indigenous status mapping: AU Core extension code to PIP QI categories.\n    CASE\n        WHEN p.indigenous_status_code IN ('1', '2', '3') THEN 'INDIGENOUS'\n        WHEN p.indigenous_status_code = '4' THEN 'NON-INDIGENOUS'\n        ELSE 'NOT STATED'\n    END AS indigenous_status,\n    -- Age in years at the end of the measurement period.\n    EXTRACT(YEAR FROM CAST(:period_end AS DATE)) - EXTRACT(YEAR FROM CAST(p.birth_date AS DATE)) -\n    CASE\n        WHEN EXTRACT(MONTH FROM CAST(:period_end AS DATE)) < EXTRACT(MONTH FROM CAST(p.birth_date AS DATE))\n        OR (EXTRACT(MONTH FROM CAST(:period_end AS DATE)) = EXTRACT(MONTH FROM CAST(p.birth_date AS DATE))\n            AND EXTRACT(DAY FROM CAST(:period_end AS DATE)) < EXTRACT(DAY FROM CAST(p.birth_date AS DATE)))\n        THEN 1 ELSE 0\n    END AS age\nFROM patient p\nWHERE\n    -- Exclude deceased patients.\n    (p.deceased_boolean IS NULL OR p.deceased_boolean = FALSE)\n    AND p.deceased_date_time IS NULL\n    -- Regular client criterion: 3+ qualifying encounters within 2 years.\n    AND (\n        SELECT COUNT(DISTINCT e.id)\n        FROM encounter e\n        WHERE e.patient_id = p.id\n          AND e.status IN ('finished', 'arrived', 'triaged', 'in-progress')\n          AND CAST(e.period_start AS DATE) >= CAST(:period_end AS DATE) - INTERVAL '24' MONTH\n          AND CAST(e.period_start AS DATE) <= CAST(:period_end AS DATE)\n    ) >= 3\n"
+        }
+      ],
+      "contentType": "application/sql",
+      "data": "LS0gQ29tbW9uIHBvcHVsYXRpb24gbG9naWMgZm9yIFBJUCBRSSBtZWFzdXJlIGNhbGN1bGF0aW9ucy4KLS0gRGVmaW5lcyB0aGUgYmFzZSBwb3B1bGF0aW9uIHZpZXcuCi0tIEF1dGhvcjogSm9obiBHcmltZXMKCi0tIE1lYXN1cmVtZW50IHBlcmlvZCBib3VuZGFyaWVzLCBzdWJzdGl0dXRlZCBhdCBydW50aW1lLgotLSBAcGFyYW0gcGVyaW9kX3N0YXJ0OiBTdGFydCBvZiB0aGUgbWVhc3VyZW1lbnQgcGVyaW9kIChJU08gZGF0ZSkuCi0tIEBwYXJhbSBwZXJpb2RfZW5kOiBFbmQgb2YgdGhlIG1lYXN1cmVtZW50IHBlcmlvZCAoSVNPIGRhdGUpLgoKLS0gUmVndWxhciBjbGllbnQ6IG5vbi1kZWNlYXNlZCBwYXRpZW50IHdpdGggMysgZW5jb3VudGVycyAoc3RhdHVzIGluCi0tIGZpbmlzaGVkLCBhcnJpdmVkLCB0cmlhZ2VkLCBpbi1wcm9ncmVzcykgd2l0aGluIDIgeWVhcnMgb2YgdGhlIG1lYXN1cmVtZW50Ci0tIHBlcmlvZCBlbmQuClNFTEVDVAogICAgcC5pZCwKICAgIHAuaWQgQVMgcGF0aWVudF9pZCwKICAgIHAuZ2VuZGVyLAogICAgcC5iaXJ0aF9kYXRlLAogICAgcC5pbmRpZ2Vub3VzX3N0YXR1c19jb2RlLAogICAgLS0gU2V4IG1hcHBpbmc6IEZISVIgZ2VuZGVyIHRvIFBJUCBRSSBjYXRlZ29yaWVzLgogICAgQ0FTRQogICAgICAgIFdIRU4gcC5nZW5kZXIgPSAnbWFsZScgVEhFTiAnTUFMRScKICAgICAgICBXSEVOIHAuZ2VuZGVyID0gJ2ZlbWFsZScgVEhFTiAnRkVNQUxFJwogICAgICAgIEVMU0UgJ0lOREVURVJNSU5BVEUvSU5URVJTRVgvVU5TUEVDSUZJRUQvTk9UIFNUQVRFRC9JTkFERVFVQVRFTFkgREVTQ1JJQkVEJwogICAgRU5EIEFTIHNleCwKICAgIC0tIEluZGlnZW5vdXMgc3RhdHVzIG1hcHBpbmc6IEFVIENvcmUgZXh0ZW5zaW9uIGNvZGUgdG8gUElQIFFJIGNhdGVnb3JpZXMuCiAgICBDQVNFCiAgICAgICAgV0hFTiBwLmluZGlnZW5vdXNfc3RhdHVzX2NvZGUgSU4gKCcxJywgJzInLCAnMycpIFRIRU4gJ0lORElHRU5PVVMnCiAgICAgICAgV0hFTiBwLmluZGlnZW5vdXNfc3RhdHVzX2NvZGUgPSAnNCcgVEhFTiAnTk9OLUlORElHRU5PVVMnCiAgICAgICAgRUxTRSAnTk9UIFNUQVRFRCcKICAgIEVORCBBUyBpbmRpZ2Vub3VzX3N0YXR1cywKICAgIC0tIEFnZSBpbiB5ZWFycyBhdCB0aGUgZW5kIG9mIHRoZSBtZWFzdXJlbWVudCBwZXJpb2QuCiAgICBFWFRSQUNUKFlFQVIgRlJPTSBDQVNUKDpwZXJpb2RfZW5kIEFTIERBVEUpKSAtIEVYVFJBQ1QoWUVBUiBGUk9NIENBU1QocC5iaXJ0aF9kYXRlIEFTIERBVEUpKSAtCiAgICBDQVNFCiAgICAgICAgV0hFTiBFWFRSQUNUKE1PTlRIIEZST00gQ0FTVCg6cGVyaW9kX2VuZCBBUyBEQVRFKSkgPCBFWFRSQUNUKE1PTlRIIEZST00gQ0FTVChwLmJpcnRoX2RhdGUgQVMgREFURSkpCiAgICAgICAgT1IgKEVYVFJBQ1QoTU9OVEggRlJPTSBDQVNUKDpwZXJpb2RfZW5kIEFTIERBVEUpKSA9IEVYVFJBQ1QoTU9OVEggRlJPTSBDQVNUKHAuYmlydGhfZGF0ZSBBUyBEQVRFKSkKICAgICAgICAgICAgQU5EIEVYVFJBQ1QoREFZIEZST00gQ0FTVCg6cGVyaW9kX2VuZCBBUyBEQVRFKSkgPCBFWFRSQUNUKERBWSBGUk9NIENBU1QocC5iaXJ0aF9kYXRlIEFTIERBVEUpKSkKICAgICAgICBUSEVOIDEgRUxTRSAwCiAgICBFTkQgQVMgYWdlCkZST00gcGF0aWVudCBwCldIRVJFCiAgICAtLSBFeGNsdWRlIGRlY2Vhc2VkIHBhdGllbnRzLgogICAgKHAuZGVjZWFzZWRfYm9vbGVhbiBJUyBOVUxMIE9SIHAuZGVjZWFzZWRfYm9vbGVhbiA9IEZBTFNFKQogICAgQU5EIHAuZGVjZWFzZWRfZGF0ZV90aW1lIElTIE5VTEwKICAgIC0tIFJlZ3VsYXIgY2xpZW50IGNyaXRlcmlvbjogMysgcXVhbGlmeWluZyBlbmNvdW50ZXJzIHdpdGhpbiAyIHllYXJzLgogICAgQU5EICgKICAgICAgICBTRUxFQ1QgQ09VTlQoRElTVElOQ1QgZS5pZCkKICAgICAgICBGUk9NIGVuY291bnRlciBlCiAgICAgICAgV0hFUkUgZS5wYXRpZW50X2lkID0gcC5pZAogICAgICAgICAgQU5EIGUuc3RhdHVzIElOICgnZmluaXNoZWQnLCAnYXJyaXZlZCcsICd0cmlhZ2VkJywgJ2luLXByb2dyZXNzJykKICAgICAgICAgIEFORCBDQVNUKGUucGVyaW9kX3N0YXJ0IEFTIERBVEUpID49IENBU1QoOnBlcmlvZF9lbmQgQVMgREFURSkgLSBJTlRFUlZBTCAnMjQnIE1PTlRICiAgICAgICAgICBBTkQgQ0FTVChlLnBlcmlvZF9zdGFydCBBUyBEQVRFKSA8PSBDQVNUKDpwZXJpb2RfZW5kIEFTIERBVEUpCiAgICApID49IDMK"
+    }
+  ]
+}

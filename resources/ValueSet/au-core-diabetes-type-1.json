@@ -1,0 +1,36 @@
+{
+  "resourceType": "ValueSet",
+  "id": "au-core-diabetes-type-1",
+  "url": "https://github.com/aehrc/fhir-au-qi/ValueSet/diabetes-type-1",
+  "version": "1.0.0",
+  "name": "DiabetesType1",
+  "title": "Type 1 diabetes mellitus",
+  "status": "active",
+  "experimental": true,
+  "description": "SNOMED CT codes for Type 1 diabetes mellitus, used to identify patients with Type 1 diabetes for PIP QI measures.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "46635009",
+            "display": "Type 1 diabetes mellitus"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "identifier": "urn:uuid:diabetes-type-1-expansion",
+    "timestamp": "2026-03-21T00:00:00+10:00",
+    "total": 1,
+    "contains": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "46635009",
+        "display": "Type 1 diabetes mellitus"
+      }
+    ]
+  }
+}

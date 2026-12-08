@@ -1,0 +1,72 @@
+{
+  "resourceType": "ValueSet",
+  "id": "au-core-hysterectomy",
+  "url": "https://github.com/aehrc/fhir-au-qi/ValueSet/hysterectomy",
+  "version": "1.0.0",
+  "name": "Hysterectomy",
+  "title": "Hysterectomy procedure codes",
+  "status": "active",
+  "experimental": true,
+  "description": "SNOMED CT codes for hysterectomy procedures. Used by QIM 09 to identify patients with a complete hysterectomy who should be excluded from cervical screening. Patients with a sub-total hysterectomy are not excluded.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "236886002",
+            "display": "Hysterectomy"
+          },
+          {
+            "code": "116140006",
+            "display": "Total hysterectomy"
+          },
+          {
+            "code": "116141005",
+            "display": "Abdominal hysterectomy"
+          },
+          {
+            "code": "116142003",
+            "display": "Radical hysterectomy"
+          },
+          {
+            "code": "236887006",
+            "display": "Laparoscopic hysterectomy"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "identifier": "urn:uuid:hysterectomy-expansion",
+    "timestamp": "2026-03-21T00:00:00+10:00",
+    "total": 5,
+    "contains": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "236886002",
+        "display": "Hysterectomy"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "116140006",
+        "display": "Total hysterectomy"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "116141005",
+        "display": "Abdominal hysterectomy"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "116142003",
+        "display": "Radical hysterectomy"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "236887006",
+        "display": "Laparoscopic hysterectomy"
+      }
+    ]
+  }
+}

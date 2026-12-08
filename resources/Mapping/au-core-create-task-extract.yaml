@@ -1,0 +1,36 @@
+"resourceType": "Mapping"
+"id": "au-core-create-task-extract"
+"type": "FHIRPath"
+"body":
+  "{% assign %}":
+    - "patientId": "{{ %Patient.id }}"
+    - "chosen": "{{ %QuestionnaireResponse.answers('questionnaire') }}"
+  "resourceType": "Bundle"
+  "type": "transaction"
+  "entry":
+    - "request":
+        "method": "POST"
+        "url": "/Task"
+      "resource":
+        "resourceType": "Task"
+        "status": "requested"
+        "intent": "order"
+        "code":
+          "coding":
+            - "system": "http://hl7.org/fhir/uv/sdc/CodeSystem/temp"
+              "code": "complete-questionnaire"
+              "display": "Complete Questionnaire"
+        "description": "{{ 'Complete the ' + %chosen.display }}"
+        "authoredOn": "{{ %QuestionnaireResponse.authored }}"
+        "for":
+          "reference": "{{ 'Patient/' + %patientId }}"
+        "requester":
+          "reference": "Organization/verona-sands-pathology"
+        "input":
+          - "type":
+              "coding":
+                - "system": "http://hl7.org/fhir/uv/sdc/CodeSystem/temp"
+                  "code": "questionnaire"
+                  "display": "Questionnaire"
+            "valueCanonical": "{{ 'https://aidbox.emr.cloud.beda.software/fhir/' +
+              %chosen.reference }}"

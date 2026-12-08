@@ -1,0 +1,86 @@
+{
+  "resourceType": "ValueSet",
+  "id": "au-core-blood-pressure",
+  "url": "https://github.com/aehrc/fhir-au-qi/ValueSet/blood-pressure",
+  "version": "1.0.0",
+  "name": "BloodPressure",
+  "title": "Blood pressure observation codes",
+  "status": "active",
+  "experimental": true,
+  "description": "LOINC and SNOMED CT codes for blood pressure panel observations. Used by QIM 08 (systolic BP) and QIM 10 (blood pressure result) to identify blood pressure measurements.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://loinc.org",
+        "concept": [
+          {
+            "code": "85354-9",
+            "display": "Blood pressure panel with all children optional"
+          },
+          {
+            "code": "8480-6",
+            "display": "Systolic blood pressure"
+          },
+          {
+            "code": "8462-4",
+            "display": "Diastolic blood pressure"
+          }
+        ]
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "75367002",
+            "display": "Blood pressure"
+          },
+          {
+            "code": "271649006",
+            "display": "Systolic blood pressure"
+          },
+          {
+            "code": "271650006",
+            "display": "Diastolic blood pressure"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "identifier": "urn:uuid:blood-pressure-expansion",
+    "timestamp": "2026-03-21T00:00:00+10:00",
+    "total": 6,
+    "contains": [
+      {
+        "system": "http://loinc.org",
+        "code": "85354-9",
+        "display": "Blood pressure panel with all children optional"
+      },
+      {
+        "system": "http://loinc.org",
+        "code": "8480-6",
+        "display": "Systolic blood pressure"
+      },
+      {
+        "system": "http://loinc.org",
+        "code": "8462-4",
+        "display": "Diastolic blood pressure"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "75367002",
+        "display": "Blood pressure"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "271649006",
+        "display": "Systolic blood pressure"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "271650006",
+        "display": "Diastolic blood pressure"
+      }
+    ]
+  }
+}

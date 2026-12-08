@@ -1,0 +1,50 @@
+{
+  "resourceType": "ValueSet",
+  "id": "au-core-body-height",
+  "url": "https://github.com/aehrc/fhir-au-qi/ValueSet/body-height",
+  "version": "1.0.0",
+  "name": "BodyHeight",
+  "title": "Body height observation codes",
+  "status": "active",
+  "experimental": true,
+  "description": "LOINC and SNOMED CT codes for body height observations. Used by QIM 03b to verify height measurements are available for BMI classification.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://loinc.org",
+        "concept": [
+          {
+            "code": "8302-2",
+            "display": "Body height"
+          }
+        ]
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "50373000",
+            "display": "Body height measure"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "identifier": "urn:uuid:body-height-expansion",
+    "timestamp": "2026-03-21T00:00:00+10:00",
+    "total": 2,
+    "contains": [
+      {
+        "system": "http://loinc.org",
+        "code": "8302-2",
+        "display": "Body height"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "50373000",
+        "display": "Body height measure"
+      }
+    ]
+  }
+}

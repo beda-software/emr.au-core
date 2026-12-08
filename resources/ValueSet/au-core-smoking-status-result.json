@@ -1,0 +1,54 @@
+{
+  "resourceType": "ValueSet",
+  "id": "au-core-smoking-status-result",
+  "url": "https://github.com/aehrc/fhir-au-qi/ValueSet/smoking-status-result",
+  "version": "1.0.0",
+  "name": "SmokingStatusResult",
+  "title": "Smoking status result values",
+  "status": "active",
+  "experimental": true,
+  "description": "SNOMED CT codes representing smoking status result values (current smoker, ex-smoker, never smoked). Used by QIM 02b to classify patients into smoking status categories.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "77176002",
+            "display": "Smoker"
+          },
+          {
+            "code": "8517006",
+            "display": "Former smoker"
+          },
+          {
+            "code": "266919005",
+            "display": "Never smoked tobacco"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "identifier": "urn:uuid:smoking-status-result-expansion",
+    "timestamp": "2026-03-21T00:00:00+10:00",
+    "total": 3,
+    "contains": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "77176002",
+        "display": "Smoker"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "8517006",
+        "display": "Former smoker"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "266919005",
+        "display": "Never smoked tobacco"
+      }
+    ]
+  }
+}

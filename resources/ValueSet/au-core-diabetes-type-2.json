@@ -1,0 +1,36 @@
+{
+  "resourceType": "ValueSet",
+  "id": "au-core-diabetes-type-2",
+  "url": "https://github.com/aehrc/fhir-au-qi/ValueSet/diabetes-type-2",
+  "version": "1.0.0",
+  "name": "DiabetesType2",
+  "title": "Type 2 diabetes mellitus",
+  "status": "active",
+  "experimental": true,
+  "description": "SNOMED CT codes for Type 2 diabetes mellitus, used to identify patients with Type 2 diabetes for PIP QI measures.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "44054006",
+            "display": "Type 2 diabetes mellitus"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "identifier": "urn:uuid:diabetes-type-2-expansion",
+    "timestamp": "2026-03-21T00:00:00+10:00",
+    "total": 1,
+    "contains": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "44054006",
+        "display": "Type 2 diabetes mellitus"
+      }
+    ]
+  }
+}

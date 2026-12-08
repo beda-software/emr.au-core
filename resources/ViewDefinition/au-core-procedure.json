@@ -1,0 +1,42 @@
+{
+  "resourceType": "ViewDefinition",
+  "id": "au-core-procedure",
+  "url": "ViewDefinition/au-core-procedure",
+  "resource": "Procedure",
+  "status": "active",
+  "select": [
+    {
+      "column": [
+        {
+          "name": "id",
+          "path": "getResourceKey()"
+        },
+        {
+          "name": "patient_id",
+          "path": "subject.getReferenceKey(Patient)",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "path": "status",
+          "type": "code"
+        }
+      ]
+    },
+    {
+      "forEach": "code.coding",
+      "column": [
+        {
+          "name": "code_system",
+          "path": "system",
+          "type": "uri"
+        },
+        {
+          "name": "code",
+          "path": "code",
+          "type": "code"
+        }
+      ]
+    }
+  ]
+}

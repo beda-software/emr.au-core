@@ -1,0 +1,46 @@
+{
+  "resourceType": "Library",
+  "id": "au-core-qim03b-bmi",
+  "url": "Library/au-core-qim03b-bmi",
+  "name": "Qim03bBmi",
+  "title": "QIM 03b: BMI classification.",
+  "status": "active",
+  "type": {
+    "coding": [
+      {
+        "system": "https://sql-on-fhir.org/ig/CodeSystem/LibraryTypesCodes",
+        "code": "sql-query"
+      }
+    ]
+  },
+  "author": [
+    {
+      "name": "John Grimes"
+    }
+  ],
+  "description": "QIM 03b: BMI classification.\nDenominator: Base population aged 15+ with BMI recorded within 12 months.\nNumerator: Denominator patients whose most recent BMI maps to a WHO category.\nStratifiers: sex, age_group (adult), indigenous_status, bmi.",
+  "relatedArtifact": [
+    {
+      "type": "depends-on",
+      "label": "population_adult",
+      "resource": "Library/au-core-population-adult"
+    },
+    {
+      "type": "depends-on",
+      "label": "bmi_classified",
+      "resource": "Library/au-core-bmi-classified"
+    }
+  ],
+  "content": [
+    {
+      "extension": [
+        {
+          "url": "https://sql-on-fhir.org/ig/StructureDefinition/sql-text",
+          "valueString": "-- QIM 03b: BMI classification.\n-- Denominator: Base population aged 15+ with BMI recorded within 12 months.\n-- Numerator: Denominator patients whose most recent BMI maps to a WHO category.\n-- Stratifiers: sex, age_group (adult), indigenous_status, bmi.\n-- Author: John Grimes\n\nSELECT\n    pop.sex,\n    pop.age_group,\n    pop.indigenous_status,\n    c.bmi,\n    COUNT(*) AS denominator,\n    COUNT(*) AS numerator\nFROM population_adult pop\nJOIN bmi_classified c ON c.patient_id = pop.patient_id\nGROUP BY pop.sex, pop.age_group, pop.indigenous_status, c.bmi\n"
+        }
+      ],
+      "contentType": "application/sql",
+      "data": "LS0gUUlNIDAzYjogQk1JIGNsYXNzaWZpY2F0aW9uLgotLSBEZW5vbWluYXRvcjogQmFzZSBwb3B1bGF0aW9uIGFnZWQgMTUrIHdpdGggQk1JIHJlY29yZGVkIHdpdGhpbiAxMiBtb250aHMuCi0tIE51bWVyYXRvcjogRGVub21pbmF0b3IgcGF0aWVudHMgd2hvc2UgbW9zdCByZWNlbnQgQk1JIG1hcHMgdG8gYSBXSE8gY2F0ZWdvcnkuCi0tIFN0cmF0aWZpZXJzOiBzZXgsIGFnZV9ncm91cCAoYWR1bHQpLCBpbmRpZ2Vub3VzX3N0YXR1cywgYm1pLgotLSBBdXRob3I6IEpvaG4gR3JpbWVzCgpTRUxFQ1QKICAgIHBvcC5zZXgsCiAgICBwb3AuYWdlX2dyb3VwLAogICAgcG9wLmluZGlnZW5vdXNfc3RhdHVzLAogICAgYy5ibWksCiAgICBDT1VOVCgqKSBBUyBkZW5vbWluYXRvciwKICAgIENPVU5UKCopIEFTIG51bWVyYXRvcgpGUk9NIHBvcHVsYXRpb25fYWR1bHQgcG9wCkpPSU4gYm1pX2NsYXNzaWZpZWQgYyBPTiBjLnBhdGllbnRfaWQgPSBwb3AucGF0aWVudF9pZApHUk9VUCBCWSBwb3Auc2V4LCBwb3AuYWdlX2dyb3VwLCBwb3AuaW5kaWdlbm91c19zdGF0dXMsIGMuYm1pCg=="
+    }
+  ]
+}

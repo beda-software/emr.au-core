@@ -1,0 +1,70 @@
+{
+  "resourceType": "Library",
+  "id": "au-core-qim06-influenza-copd",
+  "url": "Library/au-core-qim06-influenza-copd",
+  "name": "Qim06InfluenzaCopd",
+  "title": "QIM 06: Influenza immunisation in COPD.",
+  "status": "active",
+  "type": {
+    "coding": [
+      {
+        "system": "https://sql-on-fhir.org/ig/CodeSystem/LibraryTypesCodes",
+        "code": "sql-query"
+      }
+    ]
+  },
+  "author": [
+    {
+      "name": "John Grimes"
+    }
+  ],
+  "description": "QIM 06: Influenza immunisation in COPD.\nDenominator: Base population aged 15+ with active COPD.\nNumerator: Denominator patients with a completed influenza immunisation\nwithin 15 months.\nStratifiers: sex, age_group (adult), indigenous_status.",
+  "relatedArtifact": [
+    {
+      "type": "depends-on",
+      "label": "population_adult",
+      "resource": "Library/au-core-population-adult"
+    },
+    {
+      "type": "depends-on",
+      "label": "immunization",
+      "resource": "ViewDefinition/au-core-immunization"
+    },
+    {
+      "type": "depends-on",
+      "label": "condition",
+      "resource": "ViewDefinition/au-core-condition"
+    },
+    {
+      "type": "depends-on",
+      "label": "valueset_member",
+      "resource": "ViewDefinition/au-core-valueset-member"
+    }
+  ],
+  "parameter": [
+    {
+      "name": "period_start",
+      "use": "in",
+      "documentation": "Start of the measurement period (ISO date).",
+      "type": "date"
+    },
+    {
+      "name": "period_end",
+      "use": "in",
+      "documentation": "End of the measurement period (ISO date).",
+      "type": "date"
+    }
+  ],
+  "content": [
+    {
+      "extension": [
+        {
+          "url": "https://sql-on-fhir.org/ig/StructureDefinition/sql-text",
+          "valueString": "-- QIM 06: Influenza immunisation in COPD.\n-- Denominator: Base population aged 15+ with active COPD.\n-- Numerator: Denominator patients with a completed influenza immunisation\n--   within 15 months.\n-- Stratifiers: sex, age_group (adult), indigenous_status.\n-- Author: John Grimes\n\nSELECT\n    pop.sex,\n    pop.age_group,\n    pop.indigenous_status,\n    COUNT(*) AS denominator,\n    SUM(CASE WHEN EXISTS (\n        SELECT 1 FROM immunization i\n        JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/influenza-vaccine'\n            AND vm.system = i.vaccine_code_system AND vm.code = i.vaccine_code\n        WHERE i.patient_id = pop.patient_id\n          AND i.status = 'completed'\n          AND CAST(i.occurrence_date_time AS DATE) >= CAST(:period_start AS DATE) - INTERVAL '15' MONTH\n          AND CAST(i.occurrence_date_time AS DATE) <= CAST(:period_end AS DATE)\n    ) THEN 1 ELSE 0 END) AS numerator\nFROM population_adult pop\nWHERE EXISTS (\n    SELECT 1 FROM condition c\n    JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/copd'\n        AND vm.system = c.code_system AND vm.code = c.code\n    WHERE c.patient_id = pop.patient_id\n      AND c.clinical_status = 'active'\n)\nGROUP BY pop.sex, pop.age_group, pop.indigenous_status\n"
+        }
+      ],
+      "contentType": "application/sql",
+      "data": "LS0gUUlNIDA2OiBJbmZsdWVuemEgaW1tdW5pc2F0aW9uIGluIENPUEQuCi0tIERlbm9taW5hdG9yOiBCYXNlIHBvcHVsYXRpb24gYWdlZCAxNSsgd2l0aCBhY3RpdmUgQ09QRC4KLS0gTnVtZXJhdG9yOiBEZW5vbWluYXRvciBwYXRpZW50cyB3aXRoIGEgY29tcGxldGVkIGluZmx1ZW56YSBpbW11bmlzYXRpb24KLS0gICB3aXRoaW4gMTUgbW9udGhzLgotLSBTdHJhdGlmaWVyczogc2V4LCBhZ2VfZ3JvdXAgKGFkdWx0KSwgaW5kaWdlbm91c19zdGF0dXMuCi0tIEF1dGhvcjogSm9obiBHcmltZXMKClNFTEVDVAogICAgcG9wLnNleCwKICAgIHBvcC5hZ2VfZ3JvdXAsCiAgICBwb3AuaW5kaWdlbm91c19zdGF0dXMsCiAgICBDT1VOVCgqKSBBUyBkZW5vbWluYXRvciwKICAgIFNVTShDQVNFIFdIRU4gRVhJU1RTICgKICAgICAgICBTRUxFQ1QgMSBGUk9NIGltbXVuaXphdGlvbiBpCiAgICAgICAgSk9JTiB2YWx1ZXNldF9tZW1iZXIgdm0gT04gdm0udmFsdWVzZXRfdXJsID0gJ2h0dHBzOi8vZ2l0aHViLmNvbS9hZWhyYy9maGlyLWF1LXFpL1ZhbHVlU2V0L2luZmx1ZW56YS12YWNjaW5lJwogICAgICAgICAgICBBTkQgdm0uc3lzdGVtID0gaS52YWNjaW5lX2NvZGVfc3lzdGVtIEFORCB2bS5jb2RlID0gaS52YWNjaW5lX2NvZGUKICAgICAgICBXSEVSRSBpLnBhdGllbnRfaWQgPSBwb3AucGF0aWVudF9pZAogICAgICAgICAgQU5EIGkuc3RhdHVzID0gJ2NvbXBsZXRlZCcKICAgICAgICAgIEFORCBDQVNUKGkub2NjdXJyZW5jZV9kYXRlX3RpbWUgQVMgREFURSkgPj0gQ0FTVCg6cGVyaW9kX3N0YXJ0IEFTIERBVEUpIC0gSU5URVJWQUwgJzE1JyBNT05USAogICAgICAgICAgQU5EIENBU1QoaS5vY2N1cnJlbmNlX2RhdGVfdGltZSBBUyBEQVRFKSA8PSBDQVNUKDpwZXJpb2RfZW5kIEFTIERBVEUpCiAgICApIFRIRU4gMSBFTFNFIDAgRU5EKSBBUyBudW1lcmF0b3IKRlJPTSBwb3B1bGF0aW9uX2FkdWx0IHBvcApXSEVSRSBFWElTVFMgKAogICAgU0VMRUNUIDEgRlJPTSBjb25kaXRpb24gYwogICAgSk9JTiB2YWx1ZXNldF9tZW1iZXIgdm0gT04gdm0udmFsdWVzZXRfdXJsID0gJ2h0dHBzOi8vZ2l0aHViLmNvbS9hZWhyYy9maGlyLWF1LXFpL1ZhbHVlU2V0L2NvcGQnCiAgICAgICAgQU5EIHZtLnN5c3RlbSA9IGMuY29kZV9zeXN0ZW0gQU5EIHZtLmNvZGUgPSBjLmNvZGUKICAgIFdIRVJFIGMucGF0aWVudF9pZCA9IHBvcC5wYXRpZW50X2lkCiAgICAgIEFORCBjLmNsaW5pY2FsX3N0YXR1cyA9ICdhY3RpdmUnCikKR1JPVVAgQlkgcG9wLnNleCwgcG9wLmFnZV9ncm91cCwgcG9wLmluZGlnZW5vdXNfc3RhdHVzCg=="
+    }
+  ]
+}

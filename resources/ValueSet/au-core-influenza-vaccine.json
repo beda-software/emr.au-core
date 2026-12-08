@@ -1,0 +1,154 @@
+{
+  "resourceType": "ValueSet",
+  "id": "au-core-influenza-vaccine",
+  "url": "https://github.com/aehrc/fhir-au-qi/ValueSet/influenza-vaccine",
+  "version": "1.0.0",
+  "name": "InfluenzaVaccine",
+  "title": "Influenza vaccine codes",
+  "status": "active",
+  "experimental": true,
+  "description": "CVX and SNOMED CT codes for influenza vaccines. Used by QIM 04, QIM 05, and QIM 06 to identify influenza immunisations. Includes CVX codes as used by Synthea and SNOMED CT Australian extension codes for common influenza vaccines.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://hl7.org/fhir/sid/cvx",
+        "concept": [
+          {
+            "code": "140",
+            "display": "Influenza, seasonal, injectable, preservative free"
+          },
+          {
+            "code": "141",
+            "display": "Influenza, seasonal, injectable"
+          },
+          {
+            "code": "150",
+            "display": "Influenza, injectable, quadrivalent, preservative free"
+          },
+          {
+            "code": "153",
+            "display": "Influenza, injectable, Madin Darby Canine Kidney, preservative free"
+          },
+          {
+            "code": "155",
+            "display": "Seasonal, trivalent, recombinant, injectable influenza vaccine, preservative free"
+          },
+          {
+            "code": "158",
+            "display": "Influenza, injectable, quadrivalent, contains preservative"
+          },
+          {
+            "code": "161",
+            "display": "Influenza, injectable, quadrivalent, preservative free, pediatric"
+          },
+          {
+            "code": "171",
+            "display": "Influenza, injectable, Madin Darby Canine Kidney, preservative free, quadrivalent"
+          },
+          {
+            "code": "185",
+            "display": "Seasonal, quadrivalent, recombinant, injectable influenza vaccine, preservative free"
+          },
+          {
+            "code": "186",
+            "display": "Influenza, injectable, Madin Darby Canine Kidney, quadrivalent with preservative"
+          },
+          {
+            "code": "197",
+            "display": "Influenza, high-dose seasonal, quadrivalent, 0.7 mL dose, preservative free"
+          },
+          {
+            "code": "205",
+            "display": "Influenza, seasonal vaccine, quadrivalent, adjuvanted, 0.5 mL dose, preservative free"
+          }
+        ]
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "1181000221105",
+            "display": "Influenza virus vaccine"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "identifier": "urn:uuid:influenza-vaccine-expansion",
+    "timestamp": "2026-03-21T00:00:00+10:00",
+    "total": 13,
+    "contains": [
+      {
+        "system": "http://hl7.org/fhir/sid/cvx",
+        "code": "140",
+        "display": "Influenza, seasonal, injectable, preservative free"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/cvx",
+        "code": "141",
+        "display": "Influenza, seasonal, injectable"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/cvx",
+        "code": "150",
+        "display": "Influenza, injectable, quadrivalent, preservative free"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/cvx",
+        "code": "153",
+        "display": "Influenza, injectable, Madin Darby Canine Kidney, preservative free"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/cvx",
+        "code": "155",
+        "display": "Seasonal, trivalent, recombinant, injectable influenza vaccine, preservative free"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/cvx",
+        "code": "158",
+        "display": "Influenza, injectable, quadrivalent, contains preservative"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/cvx",
+        "code": "161",
+        "display": "Influenza, injectable, quadrivalent, preservative free, pediatric"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/cvx",
+        "code": "171",
+        "display": "Influenza, injectable, Madin Darby Canine Kidney, preservative free, quadrivalent"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/cvx",
+        "code": "185",
+        "display": "Seasonal, quadrivalent, recombinant, injectable influenza vaccine, preservative free"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/cvx",
+        "code": "186",
+        "display": "Influenza, injectable, Madin Darby Canine Kidney, quadrivalent with preservative"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/cvx",
+        "code": "197",
+        "display": "Influenza, high-dose seasonal, quadrivalent, 0.7 mL dose, preservative free"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/cvx",
+        "code": "205",
+        "display": "Influenza, seasonal vaccine, quadrivalent, adjuvanted, 0.5 mL dose, preservative free"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "1181000221105",
+        "display": "Influenza virus vaccine"
+      },
+      {
+        "system": "https://www.humanservices.gov.au/organisations/health-professionals/enablers/air-vaccine-code-formats",
+        "code": "GNFLU",
+        "display": "Influenza"
+      }
+    ]
+  }
+}

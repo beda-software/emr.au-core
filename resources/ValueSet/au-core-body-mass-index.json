@@ -1,0 +1,36 @@
+{
+  "resourceType": "ValueSet",
+  "id": "au-core-body-mass-index",
+  "url": "https://github.com/aehrc/fhir-au-qi/ValueSet/body-mass-index",
+  "version": "1.0.0",
+  "name": "BodyMassIndex",
+  "title": "Body mass index observation codes",
+  "status": "active",
+  "experimental": true,
+  "description": "LOINC codes for body mass index (BMI) observations. Used by QIM 03a and QIM 03b to identify BMI measurements.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://loinc.org",
+        "concept": [
+          {
+            "code": "39156-5",
+            "display": "Body mass index (BMI) [Ratio]"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "identifier": "urn:uuid:body-mass-index-expansion",
+    "timestamp": "2026-03-21T00:00:00+10:00",
+    "total": 1,
+    "contains": [
+      {
+        "system": "http://loinc.org",
+        "code": "39156-5",
+        "display": "Body mass index (BMI) [Ratio]"
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "resourceType": "ValueSet",
+  "id": "au-core-total-cholesterol",
+  "url": "https://github.com/aehrc/fhir-au-qi/ValueSet/total-cholesterol",
+  "version": "1.0.0",
+  "name": "TotalCholesterol",
+  "title": "Total cholesterol observation codes",
+  "status": "active",
+  "experimental": true,
+  "description": "LOINC and SNOMED CT codes for total cholesterol measurement observations. Used by QIM 08 to identify total cholesterol results as a CVD risk factor.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://loinc.org",
+        "concept": [
+          {
+            "code": "2093-3",
+            "display": "Cholesterol [Mass/volume] in Serum or Plasma"
+          }
+        ]
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "121868005",
+            "display": "Total cholesterol measurement"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "identifier": "urn:uuid:total-cholesterol-expansion",
+    "timestamp": "2026-03-21T00:00:00+10:00",
+    "total": 2,
+    "contains": [
+      {
+        "system": "http://loinc.org",
+        "code": "2093-3",
+        "display": "Cholesterol [Mass/volume] in Serum or Plasma"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "121868005",
+        "display": "Total cholesterol measurement"
+      }
+    ]
+  }
+}

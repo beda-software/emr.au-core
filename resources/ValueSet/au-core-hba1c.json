@@ -1,0 +1,59 @@
+{
+  "resourceType": "ValueSet",
+  "id": "au-core-hba1c",
+  "url": "https://github.com/aehrc/fhir-au-qi/ValueSet/hba1c",
+  "version": "1.0.0",
+  "name": "HbA1c",
+  "title": "HbA1c measurement observation codes",
+  "status": "active",
+  "experimental": true,
+  "description": "LOINC and SNOMED CT codes for glycosylated haemoglobin (HbA1c) measurement observations. Used by QIM 01 and QIM 08 to identify HbA1c results.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://loinc.org",
+        "concept": [
+          {
+            "code": "4548-4",
+            "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+          }
+        ]
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "259689004",
+            "display": "Glycosylated haemoglobin"
+          },
+          {
+            "code": "408254005",
+            "display": "Total glycosylated haemoglobin level"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "identifier": "urn:uuid:hba1c-expansion",
+    "timestamp": "2026-03-21T00:00:00+10:00",
+    "total": 3,
+    "contains": [
+      {
+        "system": "http://loinc.org",
+        "code": "4548-4",
+        "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "259689004",
+        "display": "Glycosylated haemoglobin"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "408254005",
+        "display": "Total glycosylated haemoglobin level"
+      }
+    ]
+  }
+}

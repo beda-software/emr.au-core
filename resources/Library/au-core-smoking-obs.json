@@ -1,0 +1,60 @@
+{
+  "resourceType": "Library",
+  "id": "au-core-smoking-obs",
+  "url": "Library/au-core-smoking-obs",
+  "name": "SmokingObs",
+  "title": "Most recent smoking status observation per patient within 12 months.",
+  "status": "active",
+  "type": {
+    "coding": [
+      {
+        "system": "https://sql-on-fhir.org/ig/CodeSystem/LibraryTypesCodes",
+        "code": "sql-query"
+      }
+    ]
+  },
+  "author": [
+    {
+      "name": "John Grimes"
+    }
+  ],
+  "description": "Most recent smoking status observation per patient within 12 months.",
+  "relatedArtifact": [
+    {
+      "type": "depends-on",
+      "label": "observation",
+      "resource": "ViewDefinition/au-core-observation"
+    },
+    {
+      "type": "depends-on",
+      "label": "valueset_member",
+      "resource": "ViewDefinition/au-core-valueset-member"
+    }
+  ],
+  "parameter": [
+    {
+      "name": "period_start",
+      "use": "in",
+      "documentation": "Start of the measurement period (ISO date).",
+      "type": "date"
+    },
+    {
+      "name": "period_end",
+      "use": "in",
+      "documentation": "End of the measurement period (ISO date).",
+      "type": "date"
+    }
+  ],
+  "content": [
+    {
+      "extension": [
+        {
+          "url": "https://sql-on-fhir.org/ig/StructureDefinition/sql-text",
+          "valueString": "-- Most recent smoking status observation per patient within 12 months.\n-- Author: John Grimes\n\nSELECT\n    o.patient_id,\n    o.value_codeable_concept_code,\n    ROW_NUMBER() OVER (\n        PARTITION BY o.patient_id\n        ORDER BY COALESCE(o.effective_date_time, o.effective_period_start) DESC\n    ) AS rn\nFROM observation o\nJOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/smoking-status'\n    AND vm.system = o.code_system AND vm.code = o.code\nWHERE o.status IN ('final', 'amended', 'corrected')\n  AND CAST(COALESCE(o.effective_date_time, o.effective_period_start) AS DATE) >= CAST(:period_start AS DATE) - INTERVAL '12' MONTH\n  AND CAST(COALESCE(o.effective_date_time, o.effective_period_start) AS DATE) <= CAST(:period_end AS DATE)\n"
+        }
+      ],
+      "contentType": "application/sql",
+      "data": "LS0gTW9zdCByZWNlbnQgc21va2luZyBzdGF0dXMgb2JzZXJ2YXRpb24gcGVyIHBhdGllbnQgd2l0aGluIDEyIG1vbnRocy4KLS0gQXV0aG9yOiBKb2huIEdyaW1lcwoKU0VMRUNUCiAgICBvLnBhdGllbnRfaWQsCiAgICBvLnZhbHVlX2NvZGVhYmxlX2NvbmNlcHRfY29kZSwKICAgIFJPV19OVU1CRVIoKSBPVkVSICgKICAgICAgICBQQVJUSVRJT04gQlkgby5wYXRpZW50X2lkCiAgICAgICAgT1JERVIgQlkgQ09BTEVTQ0Uoby5lZmZlY3RpdmVfZGF0ZV90aW1lLCBvLmVmZmVjdGl2ZV9wZXJpb2Rfc3RhcnQpIERFU0MKICAgICkgQVMgcm4KRlJPTSBvYnNlcnZhdGlvbiBvCkpPSU4gdmFsdWVzZXRfbWVtYmVyIHZtIE9OIHZtLnZhbHVlc2V0X3VybCA9ICdodHRwczovL2dpdGh1Yi5jb20vYWVocmMvZmhpci1hdS1xaS9WYWx1ZVNldC9zbW9raW5nLXN0YXR1cycKICAgIEFORCB2bS5zeXN0ZW0gPSBvLmNvZGVfc3lzdGVtIEFORCB2bS5jb2RlID0gby5jb2RlCldIRVJFIG8uc3RhdHVzIElOICgnZmluYWwnLCAnYW1lbmRlZCcsICdjb3JyZWN0ZWQnKQogIEFORCBDQVNUKENPQUxFU0NFKG8uZWZmZWN0aXZlX2RhdGVfdGltZSwgby5lZmZlY3RpdmVfcGVyaW9kX3N0YXJ0KSBBUyBEQVRFKSA+PSBDQVNUKDpwZXJpb2Rfc3RhcnQgQVMgREFURSkgLSBJTlRFUlZBTCAnMTInIE1PTlRICiAgQU5EIENBU1QoQ09BTEVTQ0Uoby5lZmZlY3RpdmVfZGF0ZV90aW1lLCBvLmVmZmVjdGl2ZV9wZXJpb2Rfc3RhcnQpIEFTIERBVEUpIDw9IENBU1QoOnBlcmlvZF9lbmQgQVMgREFURSkK"
+    }
+  ]
+}

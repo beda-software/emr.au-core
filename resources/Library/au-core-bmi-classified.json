@@ -1,0 +1,41 @@
+{
+  "resourceType": "Library",
+  "id": "au-core-bmi-classified",
+  "url": "Library/au-core-bmi-classified",
+  "name": "BmiClassified",
+  "title": "Most recent BMI per patient, classified into WHO categories.",
+  "status": "active",
+  "type": {
+    "coding": [
+      {
+        "system": "https://sql-on-fhir.org/ig/CodeSystem/LibraryTypesCodes",
+        "code": "sql-query"
+      }
+    ]
+  },
+  "author": [
+    {
+      "name": "John Grimes"
+    }
+  ],
+  "description": "Most recent BMI per patient, classified into WHO categories.",
+  "relatedArtifact": [
+    {
+      "type": "depends-on",
+      "label": "bmi_obs",
+      "resource": "Library/au-core-bmi-obs"
+    }
+  ],
+  "content": [
+    {
+      "extension": [
+        {
+          "url": "https://sql-on-fhir.org/ig/StructureDefinition/sql-text",
+          "valueString": "-- Most recent BMI per patient, classified into WHO categories.\n-- Author: John Grimes\n\nSELECT\n    b.patient_id,\n    CASE\n        WHEN b.bmi_value >= 30 THEN 'OBESE'\n        WHEN b.bmi_value >= 25 THEN 'OVERWEIGHT'\n        WHEN b.bmi_value >= 18.5 THEN 'HEALTHY'\n        ELSE 'UNDERWEIGHT'\n    END AS bmi\nFROM bmi_obs b\nWHERE b.rn = 1\n"
+        }
+      ],
+      "contentType": "application/sql",
+      "data": "LS0gTW9zdCByZWNlbnQgQk1JIHBlciBwYXRpZW50LCBjbGFzc2lmaWVkIGludG8gV0hPIGNhdGVnb3JpZXMuCi0tIEF1dGhvcjogSm9obiBHcmltZXMKClNFTEVDVAogICAgYi5wYXRpZW50X2lkLAogICAgQ0FTRQogICAgICAgIFdIRU4gYi5ibWlfdmFsdWUgPj0gMzAgVEhFTiAnT0JFU0UnCiAgICAgICAgV0hFTiBiLmJtaV92YWx1ZSA+PSAyNSBUSEVOICdPVkVSV0VJR0hUJwogICAgICAgIFdIRU4gYi5ibWlfdmFsdWUgPj0gMTguNSBUSEVOICdIRUFMVEhZJwogICAgICAgIEVMU0UgJ1VOREVSV0VJR0hUJwogICAgRU5EIEFTIGJtaQpGUk9NIGJtaV9vYnMgYgpXSEVSRSBiLnJuID0gMQo="
+    }
+  ]
+}

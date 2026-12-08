@@ -1,0 +1,56 @@
+{
+  "resourceType": "Library",
+  "id": "au-core-qim08-cvd",
+  "url": "Library/au-core-qim08-cvd",
+  "name": "Qim08Cvd",
+  "title": "QIM 08: CVD risk assessment.",
+  "status": "active",
+  "type": {
+    "coding": [
+      {
+        "system": "https://sql-on-fhir.org/ig/CodeSystem/LibraryTypesCodes",
+        "code": "sql-query"
+      }
+    ]
+  },
+  "author": [
+    {
+      "name": "John Grimes"
+    }
+  ],
+  "description": "QIM 08: CVD risk assessment.\nDenominator: Base population aged 45-74 (or 35-74 for Indigenous) without\nactive CVD.\nNumerator: Denominator patients with all five risk factors recorded (no time\nconstraint): smoking status, diabetes status (diagnosis or fasting glucose\nor HbA1c), blood pressure, total cholesterol, HDL cholesterol.\nStratifiers: sex, age_group (CVD), indigenous_status.",
+  "relatedArtifact": [
+    {
+      "type": "depends-on",
+      "label": "population_cvd",
+      "resource": "Library/au-core-population-cvd"
+    },
+    {
+      "type": "depends-on",
+      "label": "condition",
+      "resource": "ViewDefinition/au-core-condition"
+    },
+    {
+      "type": "depends-on",
+      "label": "observation",
+      "resource": "ViewDefinition/au-core-observation"
+    },
+    {
+      "type": "depends-on",
+      "label": "valueset_member",
+      "resource": "ViewDefinition/au-core-valueset-member"
+    }
+  ],
+  "content": [
+    {
+      "extension": [
+        {
+          "url": "https://sql-on-fhir.org/ig/StructureDefinition/sql-text",
+          "valueString": "-- QIM 08: CVD risk assessment.\n-- Denominator: Base population aged 45-74 (or 35-74 for Indigenous) without\n--   active CVD.\n-- Numerator: Denominator patients with all five risk factors recorded (no time\n--   constraint): smoking status, diabetes status (diagnosis or fasting glucose\n--   or HbA1c), blood pressure, total cholesterol, HDL cholesterol.\n-- Stratifiers: sex, age_group (CVD), indigenous_status.\n-- Author: John Grimes\n\nSELECT\n    pop.sex,\n    pop.age_group,\n    pop.indigenous_status,\n    COUNT(*) AS denominator,\n    SUM(CASE WHEN\n        -- 1. Smoking status recorded.\n        EXISTS (\n            SELECT 1 FROM observation o\n            JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/smoking-status'\n                AND vm.system = o.code_system AND vm.code = o.code\n            WHERE o.patient_id = pop.patient_id\n              AND o.status IN ('final', 'amended', 'corrected')\n        )\n        -- 2. Diabetes status: diagnosis OR fasting glucose OR HbA1c.\n        AND (\n            EXISTS (\n                SELECT 1 FROM condition c\n                JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/diabetes-all-types'\n                    AND vm.system = c.code_system AND vm.code = c.code\n                WHERE c.patient_id = pop.patient_id\n                  AND c.clinical_status = 'active'\n            )\n            OR EXISTS (\n                SELECT 1 FROM observation o\n                JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/fasting-glucose'\n                    AND vm.system = o.code_system AND vm.code = o.code\n                WHERE o.patient_id = pop.patient_id\n                  AND o.status IN ('final', 'amended', 'corrected')\n            )\n            OR EXISTS (\n                SELECT 1 FROM observation o\n                JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/hba1c'\n                    AND vm.system = o.code_system AND vm.code = o.code\n                WHERE o.patient_id = pop.patient_id\n                  AND o.status IN ('final', 'amended', 'corrected')\n            )\n        )\n        -- 3. Blood pressure recorded.\n        AND EXISTS (\n            SELECT 1 FROM observation o\n            JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/blood-pressure'\n                AND vm.system = o.code_system AND vm.code = o.code\n            WHERE o.patient_id = pop.patient_id\n              AND o.status IN ('final', 'amended', 'corrected')\n        )\n        -- 4. Total cholesterol recorded.\n        AND EXISTS (\n            SELECT 1 FROM observation o\n            JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/total-cholesterol'\n                AND vm.system = o.code_system AND vm.code = o.code\n            WHERE o.patient_id = pop.patient_id\n              AND o.status IN ('final', 'amended', 'corrected')\n        )\n        -- 5. HDL cholesterol recorded.\n        AND EXISTS (\n            SELECT 1 FROM observation o\n            JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/hdl-cholesterol'\n                AND vm.system = o.code_system AND vm.code = o.code\n            WHERE o.patient_id = pop.patient_id\n              AND o.status IN ('final', 'amended', 'corrected')\n        )\n    THEN 1 ELSE 0 END) AS numerator\nFROM population_cvd pop\nWHERE NOT EXISTS (\n    -- Exclude patients with active CVD diagnosis.\n    SELECT 1 FROM condition c\n    JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/cardiovascular-disease'\n        AND vm.system = c.code_system AND vm.code = c.code\n    WHERE c.patient_id = pop.patient_id\n      AND c.clinical_status = 'active'\n)\nGROUP BY pop.sex, pop.age_group, pop.indigenous_status\n"
+        }
+      ],
+      "contentType": "application/sql",
+      "data": "LS0gUUlNIDA4OiBDVkQgcmlzayBhc3Nlc3NtZW50LgotLSBEZW5vbWluYXRvcjogQmFzZSBwb3B1bGF0aW9uIGFnZWQgNDUtNzQgKG9yIDM1LTc0IGZvciBJbmRpZ2Vub3VzKSB3aXRob3V0Ci0tICAgYWN0aXZlIENWRC4KLS0gTnVtZXJhdG9yOiBEZW5vbWluYXRvciBwYXRpZW50cyB3aXRoIGFsbCBmaXZlIHJpc2sgZmFjdG9ycyByZWNvcmRlZCAobm8gdGltZQotLSAgIGNvbnN0cmFpbnQpOiBzbW9raW5nIHN0YXR1cywgZGlhYmV0ZXMgc3RhdHVzIChkaWFnbm9zaXMgb3IgZmFzdGluZyBnbHVjb3NlCi0tICAgb3IgSGJBMWMpLCBibG9vZCBwcmVzc3VyZSwgdG90YWwgY2hvbGVzdGVyb2wsIEhETCBjaG9sZXN0ZXJvbC4KLS0gU3RyYXRpZmllcnM6IHNleCwgYWdlX2dyb3VwIChDVkQpLCBpbmRpZ2Vub3VzX3N0YXR1cy4KLS0gQXV0aG9yOiBKb2huIEdyaW1lcwoKU0VMRUNUCiAgICBwb3Auc2V4LAogICAgcG9wLmFnZV9ncm91cCwKICAgIHBvcC5pbmRpZ2Vub3VzX3N0YXR1cywKICAgIENPVU5UKCopIEFTIGRlbm9taW5hdG9yLAogICAgU1VNKENBU0UgV0hFTgogICAgICAgIC0tIDEuIFNtb2tpbmcgc3RhdHVzIHJlY29yZGVkLgogICAgICAgIEVYSVNUUyAoCiAgICAgICAgICAgIFNFTEVDVCAxIEZST00gb2JzZXJ2YXRpb24gbwogICAgICAgICAgICBKT0lOIHZhbHVlc2V0X21lbWJlciB2bSBPTiB2bS52YWx1ZXNldF91cmwgPSAnaHR0cHM6Ly9naXRodWIuY29tL2FlaHJjL2ZoaXItYXUtcWkvVmFsdWVTZXQvc21va2luZy1zdGF0dXMnCiAgICAgICAgICAgICAgICBBTkQgdm0uc3lzdGVtID0gby5jb2RlX3N5c3RlbSBBTkQgdm0uY29kZSA9IG8uY29kZQogICAgICAgICAgICBXSEVSRSBvLnBhdGllbnRfaWQgPSBwb3AucGF0aWVudF9pZAogICAgICAgICAgICAgIEFORCBvLnN0YXR1cyBJTiAoJ2ZpbmFsJywgJ2FtZW5kZWQnLCAnY29ycmVjdGVkJykKICAgICAgICApCiAgICAgICAgLS0gMi4gRGlhYmV0ZXMgc3RhdHVzOiBkaWFnbm9zaXMgT1IgZmFzdGluZyBnbHVjb3NlIE9SIEhiQTFjLgogICAgICAgIEFORCAoCiAgICAgICAgICAgIEVYSVNUUyAoCiAgICAgICAgICAgICAgICBTRUxFQ1QgMSBGUk9NIGNvbmRpdGlvbiBjCiAgICAgICAgICAgICAgICBKT0lOIHZhbHVlc2V0X21lbWJlciB2bSBPTiB2bS52YWx1ZXNldF91cmwgPSAnaHR0cHM6Ly9naXRodWIuY29tL2FlaHJjL2ZoaXItYXUtcWkvVmFsdWVTZXQvZGlhYmV0ZXMtYWxsLXR5cGVzJwogICAgICAgICAgICAgICAgICAgIEFORCB2bS5zeXN0ZW0gPSBjLmNvZGVfc3lzdGVtIEFORCB2bS5jb2RlID0gYy5jb2RlCiAgICAgICAgICAgICAgICBXSEVSRSBjLnBhdGllbnRfaWQgPSBwb3AucGF0aWVudF9pZAogICAgICAgICAgICAgICAgICBBTkQgYy5jbGluaWNhbF9zdGF0dXMgPSAnYWN0aXZlJwogICAgICAgICAgICApCiAgICAgICAgICAgIE9SIEVYSVNUUyAoCiAgICAgICAgICAgICAgICBTRUxFQ1QgMSBGUk9NIG9ic2VydmF0aW9uIG8KICAgICAgICAgICAgICAgIEpPSU4gdmFsdWVzZXRfbWVtYmVyIHZtIE9OIHZtLnZhbHVlc2V0X3VybCA9ICdodHRwczovL2dpdGh1Yi5jb20vYWVocmMvZmhpci1hdS1xaS9WYWx1ZVNldC9mYXN0aW5nLWdsdWNvc2UnCiAgICAgICAgICAgICAgICAgICAgQU5EIHZtLnN5c3RlbSA9IG8uY29kZV9zeXN0ZW0gQU5EIHZtLmNvZGUgPSBvLmNvZGUKICAgICAgICAgICAgICAgIFdIRVJFIG8ucGF0aWVudF9pZCA9IHBvcC5wYXRpZW50X2lkCiAgICAgICAgICAgICAgICAgIEFORCBvLnN0YXR1cyBJTiAoJ2ZpbmFsJywgJ2FtZW5kZWQnLCAnY29ycmVjdGVkJykKICAgICAgICAgICAgKQogICAgICAgICAgICBPUiBFWElTVFMgKAogICAgICAgICAgICAgICAgU0VMRUNUIDEgRlJPTSBvYnNlcnZhdGlvbiBvCiAgICAgICAgICAgICAgICBKT0lOIHZhbHVlc2V0X21lbWJlciB2bSBPTiB2bS52YWx1ZXNldF91cmwgPSAnaHR0cHM6Ly9naXRodWIuY29tL2FlaHJjL2ZoaXItYXUtcWkvVmFsdWVTZXQvaGJhMWMnCiAgICAgICAgICAgICAgICAgICAgQU5EIHZtLnN5c3RlbSA9IG8uY29kZV9zeXN0ZW0gQU5EIHZtLmNvZGUgPSBvLmNvZGUKICAgICAgICAgICAgICAgIFdIRVJFIG8ucGF0aWVudF9pZCA9IHBvcC5wYXRpZW50X2lkCiAgICAgICAgICAgICAgICAgIEFORCBvLnN0YXR1cyBJTiAoJ2ZpbmFsJywgJ2FtZW5kZWQnLCAnY29ycmVjdGVkJykKICAgICAgICAgICAgKQogICAgICAgICkKICAgICAgICAtLSAzLiBCbG9vZCBwcmVzc3VyZSByZWNvcmRlZC4KICAgICAgICBBTkQgRVhJU1RTICgKICAgICAgICAgICAgU0VMRUNUIDEgRlJPTSBvYnNlcnZhdGlvbiBvCiAgICAgICAgICAgIEpPSU4gdmFsdWVzZXRfbWVtYmVyIHZtIE9OIHZtLnZhbHVlc2V0X3VybCA9ICdodHRwczovL2dpdGh1Yi5jb20vYWVocmMvZmhpci1hdS1xaS9WYWx1ZVNldC9ibG9vZC1wcmVzc3VyZScKICAgICAgICAgICAgICAgIEFORCB2bS5zeXN0ZW0gPSBvLmNvZGVfc3lzdGVtIEFORCB2bS5jb2RlID0gby5jb2RlCiAgICAgICAgICAgIFdIRVJFIG8ucGF0aWVudF9pZCA9IHBvcC5wYXRpZW50X2lkCiAgICAgICAgICAgICAgQU5EIG8uc3RhdHVzIElOICgnZmluYWwnLCAnYW1lbmRlZCcsICdjb3JyZWN0ZWQnKQogICAgICAgICkKICAgICAgICAtLSA0LiBUb3RhbCBjaG9sZXN0ZXJvbCByZWNvcmRlZC4KICAgICAgICBBTkQgRVhJU1RTICgKICAgICAgICAgICAgU0VMRUNUIDEgRlJPTSBvYnNlcnZhdGlvbiBvCiAgICAgICAgICAgIEpPSU4gdmFsdWVzZXRfbWVtYmVyIHZtIE9OIHZtLnZhbHVlc2V0X3VybCA9ICdodHRwczovL2dpdGh1Yi5jb20vYWVocmMvZmhpci1hdS1xaS9WYWx1ZVNldC90b3RhbC1jaG9sZXN0ZXJvbCcKICAgICAgICAgICAgICAgIEFORCB2bS5zeXN0ZW0gPSBvLmNvZGVfc3lzdGVtIEFORCB2bS5jb2RlID0gby5jb2RlCiAgICAgICAgICAgIFdIRVJFIG8ucGF0aWVudF9pZCA9IHBvcC5wYXRpZW50X2lkCiAgICAgICAgICAgICAgQU5EIG8uc3RhdHVzIElOICgnZmluYWwnLCAnYW1lbmRlZCcsICdjb3JyZWN0ZWQnKQogICAgICAgICkKICAgICAgICAtLSA1LiBIREwgY2hvbGVzdGVyb2wgcmVjb3JkZWQuCiAgICAgICAgQU5EIEVYSVNUUyAoCiAgICAgICAgICAgIFNFTEVDVCAxIEZST00gb2JzZXJ2YXRpb24gbwogICAgICAgICAgICBKT0lOIHZhbHVlc2V0X21lbWJlciB2bSBPTiB2bS52YWx1ZXNldF91cmwgPSAnaHR0cHM6Ly9naXRodWIuY29tL2FlaHJjL2ZoaXItYXUtcWkvVmFsdWVTZXQvaGRsLWNob2xlc3Rlcm9sJwogICAgICAgICAgICAgICAgQU5EIHZtLnN5c3RlbSA9IG8uY29kZV9zeXN0ZW0gQU5EIHZtLmNvZGUgPSBvLmNvZGUKICAgICAgICAgICAgV0hFUkUgby5wYXRpZW50X2lkID0gcG9wLnBhdGllbnRfaWQKICAgICAgICAgICAgICBBTkQgby5zdGF0dXMgSU4gKCdmaW5hbCcsICdhbWVuZGVkJywgJ2NvcnJlY3RlZCcpCiAgICAgICAgKQogICAgVEhFTiAxIEVMU0UgMCBFTkQpIEFTIG51bWVyYXRvcgpGUk9NIHBvcHVsYXRpb25fY3ZkIHBvcApXSEVSRSBOT1QgRVhJU1RTICgKICAgIC0tIEV4Y2x1ZGUgcGF0aWVudHMgd2l0aCBhY3RpdmUgQ1ZEIGRpYWdub3Npcy4KICAgIFNFTEVDVCAxIEZST00gY29uZGl0aW9uIGMKICAgIEpPSU4gdmFsdWVzZXRfbWVtYmVyIHZtIE9OIHZtLnZhbHVlc2V0X3VybCA9ICdodHRwczovL2dpdGh1Yi5jb20vYWVocmMvZmhpci1hdS1xaS9WYWx1ZVNldC9jYXJkaW92YXNjdWxhci1kaXNlYXNlJwogICAgICAgIEFORCB2bS5zeXN0ZW0gPSBjLmNvZGVfc3lzdGVtIEFORCB2bS5jb2RlID0gYy5jb2RlCiAgICBXSEVSRSBjLnBhdGllbnRfaWQgPSBwb3AucGF0aWVudF9pZAogICAgICBBTkQgYy5jbGluaWNhbF9zdGF0dXMgPSAnYWN0aXZlJwopCkdST1VQIEJZIHBvcC5zZXgsIHBvcC5hZ2VfZ3JvdXAsIHBvcC5pbmRpZ2Vub3VzX3N0YXR1cwo="
+    }
+  ]
+}

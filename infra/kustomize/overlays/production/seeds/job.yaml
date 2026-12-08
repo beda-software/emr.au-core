@@ -1,0 +1,88 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: au-core-emr-seeds
+  annotations:
+    kustomize.toolkit.fluxcd.io/force: enabled
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 900
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: au-core-registry
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: bundle
+          emptyDir:
+            medium: Memory
+            sizeLimit: 32Mi
+      initContainers:
+        - name: questionnaire-converter
+          image: bedasoftware/questionnaire-fce-fhir-converter@sha256:97e53224f93431b8f276f7ef92c55f07298670d1f91450e7200879f7ac20e24f
+          restartPolicy: Always
+          command: ["node", "src/index.js"]
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            periodSeconds: 2
+            failureThreshold: 30
+          securityContext: &restricted
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: {cpu: 25m, memory: 96Mi}
+            limits: {memory: 384Mi}
+        - name: export-seeds
+          image: au-core-seeds
+          args:
+            - export
+            - --input
+            - /app/resources/init-seeds
+            - --external-questionnaire-fce-fhir-converter-url
+            - http://127.0.0.1:3000/to-fhir
+            - --output
+            - /bundle/seeds.json
+          env:
+            - name: FHIR_EMR_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: au-core-emr-admin
+                  key: FHIR_EMR_ADMIN_PASSWORD
+            - name: FHIR_EMR_AUTH_URL
+              value: https://emr.au-core.cloud.beda.software/auth-aidbox
+          volumeMounts:
+            - {name: bundle, mountPath: /bundle}
+          securityContext: *restricted
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}
+      containers:
+        - name: upload-seeds
+          image: au-core-seeds
+          command: ["python3", "/app/upload.py"]
+          env:
+            - name: AIDBOX_HOST
+              value: ${aidbox_hostname}
+            - name: UPLOAD_SEEDS_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: aidbox-upload-seeds
+                  key: UPLOAD_SEEDS_CLIENT_SECRET
+          volumeMounts:
+            - {name: bundle, mountPath: /bundle, readOnly: true}
+          securityContext: *restricted
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 128Mi}

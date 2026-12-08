@@ -1,0 +1,68 @@
+{
+  "resourceType": "ValueSet",
+  "id": "au-core-cervical-screening",
+  "url": "https://github.com/aehrc/fhir-au-qi/ValueSet/cervical-screening",
+  "version": "1.0.0",
+  "name": "CervicalScreening",
+  "title": "Cervical screening (HPV test) observation codes",
+  "status": "active",
+  "experimental": true,
+  "description": "LOINC and SNOMED CT codes for cervical screening HPV tests. Used by QIM 09 to identify cervical screening results. Includes codes for HPV DNA detection tests as used by Synthea, plus Australian extension codes.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://loinc.org",
+        "concept": [
+          {
+            "code": "21440-3",
+            "display": "Human papilloma virus 16+18+31+33+35+45+51+52+56 DNA [Presence] in Cervix by Probe"
+          },
+          {
+            "code": "77377-0",
+            "display": "Human papilloma virus 16 and 18 and 31+33+35+39+45+51+52+56+58+59+66+68 DNA [Interpretation] in Cervix"
+          },
+          {
+            "code": "71431-1",
+            "display": "Human papilloma virus 31+33+35+39+45+51+52+56+58+59+66+68 DNA [Presence] in Cervix by NAA with probe detection"
+          }
+        ]
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "1257411000168100",
+            "display": "Cervical screening test for human papillomavirus"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "identifier": "urn:uuid:cervical-screening-expansion",
+    "timestamp": "2026-03-21T00:00:00+10:00",
+    "total": 4,
+    "contains": [
+      {
+        "system": "http://loinc.org",
+        "code": "21440-3",
+        "display": "Human papilloma virus 16+18+31+33+35+45+51+52+56 DNA [Presence] in Cervix by Probe"
+      },
+      {
+        "system": "http://loinc.org",
+        "code": "77377-0",
+        "display": "Human papilloma virus 16 and 18 and 31+33+35+39+45+51+52+56+58+59+66+68 DNA [Interpretation] in Cervix"
+      },
+      {
+        "system": "http://loinc.org",
+        "code": "71431-1",
+        "display": "Human papilloma virus 31+33+35+39+45+51+52+56+58+59+66+68 DNA [Presence] in Cervix by NAA with probe detection"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "1257411000168100",
+        "display": "Cervical screening test for human papillomavirus"
+      }
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "resourceType": "Library",
+  "id": "au-core-smoking-classified",
+  "url": "Library/au-core-smoking-classified",
+  "name": "SmokingClassified",
+  "title": "Most recent smoking status per patient, classified into PIP QI categories.",
+  "status": "active",
+  "type": {
+    "coding": [
+      {
+        "system": "https://sql-on-fhir.org/ig/CodeSystem/LibraryTypesCodes",
+        "code": "sql-query"
+      }
+    ]
+  },
+  "author": [
+    {
+      "name": "John Grimes"
+    }
+  ],
+  "description": "Most recent smoking status per patient, classified into PIP QI categories.",
+  "relatedArtifact": [
+    {
+      "type": "depends-on",
+      "label": "smoking_obs",
+      "resource": "Library/au-core-smoking-obs"
+    },
+    {
+      "type": "depends-on",
+      "label": "valueset_member",
+      "resource": "ViewDefinition/au-core-valueset-member"
+    }
+  ],
+  "content": [
+    {
+      "extension": [
+        {
+          "url": "https://sql-on-fhir.org/ig/StructureDefinition/sql-text",
+          "valueString": "-- Most recent smoking status per patient, classified into PIP QI categories.\n-- Author: John Grimes\n\nSELECT\n    s.patient_id,\n    CASE\n        WHEN s.value_codeable_concept_code = '77176002' THEN 'CURRENT'\n        WHEN s.value_codeable_concept_code = '8517006' THEN 'EX'\n        WHEN s.value_codeable_concept_code = '266919005' THEN 'NEVER'\n    END AS smoking_status\nFROM smoking_obs s\nWHERE s.rn = 1\n  AND EXISTS (\n      SELECT 1 FROM valueset_member vm\n      WHERE vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/smoking-status-result'\n        AND vm.code = s.value_codeable_concept_code\n  )\n"
+        }
+      ],
+      "contentType": "application/sql",
+      "data": "LS0gTW9zdCByZWNlbnQgc21va2luZyBzdGF0dXMgcGVyIHBhdGllbnQsIGNsYXNzaWZpZWQgaW50byBQSVAgUUkgY2F0ZWdvcmllcy4KLS0gQXV0aG9yOiBKb2huIEdyaW1lcwoKU0VMRUNUCiAgICBzLnBhdGllbnRfaWQsCiAgICBDQVNFCiAgICAgICAgV0hFTiBzLnZhbHVlX2NvZGVhYmxlX2NvbmNlcHRfY29kZSA9ICc3NzE3NjAwMicgVEhFTiAnQ1VSUkVOVCcKICAgICAgICBXSEVOIHMudmFsdWVfY29kZWFibGVfY29uY2VwdF9jb2RlID0gJzg1MTcwMDYnIFRIRU4gJ0VYJwogICAgICAgIFdIRU4gcy52YWx1ZV9jb2RlYWJsZV9jb25jZXB0X2NvZGUgPSAnMjY2OTE5MDA1JyBUSEVOICdORVZFUicKICAgIEVORCBBUyBzbW9raW5nX3N0YXR1cwpGUk9NIHNtb2tpbmdfb2JzIHMKV0hFUkUgcy5ybiA9IDEKICBBTkQgRVhJU1RTICgKICAgICAgU0VMRUNUIDEgRlJPTSB2YWx1ZXNldF9tZW1iZXIgdm0KICAgICAgV0hFUkUgdm0udmFsdWVzZXRfdXJsID0gJ2h0dHBzOi8vZ2l0aHViLmNvbS9hZWhyYy9maGlyLWF1LXFpL1ZhbHVlU2V0L3Ntb2tpbmctc3RhdHVzLXJlc3VsdCcKICAgICAgICBBTkQgdm0uY29kZSA9IHMudmFsdWVfY29kZWFibGVfY29uY2VwdF9jb2RlCiAgKQo="
+    }
+  ]
+}

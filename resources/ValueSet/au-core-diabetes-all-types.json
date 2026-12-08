@@ -1,0 +1,54 @@
+{
+  "resourceType": "ValueSet",
+  "id": "au-core-diabetes-all-types",
+  "url": "https://github.com/aehrc/fhir-au-qi/ValueSet/diabetes-all-types",
+  "version": "1.0.0",
+  "name": "DiabetesAllTypes",
+  "title": "Diabetes mellitus (all types)",
+  "status": "active",
+  "experimental": true,
+  "description": "All SNOMED CT codes for diabetes mellitus (Type 1, Type 2, and unspecified), used to identify the full diabetes population for PIP QI measures. Excludes secondary diabetes, gestational diabetes, previous GDM, impaired fasting glucose, and impaired glucose tolerance.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "46635009",
+            "display": "Type 1 diabetes mellitus"
+          },
+          {
+            "code": "44054006",
+            "display": "Type 2 diabetes mellitus"
+          },
+          {
+            "code": "73211009",
+            "display": "Diabetes mellitus"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "identifier": "urn:uuid:diabetes-all-types-expansion",
+    "timestamp": "2026-03-21T00:00:00+10:00",
+    "total": 3,
+    "contains": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "46635009",
+        "display": "Type 1 diabetes mellitus"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "44054006",
+        "display": "Type 2 diabetes mellitus"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "73211009",
+        "display": "Diabetes mellitus"
+      }
+    ]
+  }
+}

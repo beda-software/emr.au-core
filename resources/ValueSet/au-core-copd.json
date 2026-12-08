@@ -1,0 +1,45 @@
+{
+  "resourceType": "ValueSet",
+  "id": "au-core-copd",
+  "url": "https://github.com/aehrc/fhir-au-qi/ValueSet/copd",
+  "version": "1.0.0",
+  "name": "COPD",
+  "title": "Chronic obstructive pulmonary disease",
+  "status": "active",
+  "experimental": true,
+  "description": "SNOMED CT codes for chronic obstructive pulmonary disease (COPD), used to identify patients with COPD for PIP QI influenza immunisation measures.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "13645005",
+            "display": "Chronic obstructive pulmonary disease"
+          },
+          {
+            "code": "185086009",
+            "display": "Chronic obstructive bronchitis"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "identifier": "urn:uuid:copd-expansion",
+    "timestamp": "2026-03-21T00:00:00+10:00",
+    "total": 2,
+    "contains": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "13645005",
+        "display": "Chronic obstructive pulmonary disease"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "185086009",
+        "display": "Chronic obstructive bronchitis"
+      }
+    ]
+  }
+}

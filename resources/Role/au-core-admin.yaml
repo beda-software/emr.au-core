@@ -1,0 +1,8 @@
+"name": "admin"
+"user":
+  "reference": "urn:uuid:User:au-core-admin"
+"links":
+  "organization":
+    "reference": "urn:uuid:Organization:au-core-beda-emr"
+"id": "au-core-admin"
+"resourceType": "Role"

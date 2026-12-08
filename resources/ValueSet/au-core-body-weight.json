@@ -1,0 +1,50 @@
+{
+  "resourceType": "ValueSet",
+  "id": "au-core-body-weight",
+  "url": "https://github.com/aehrc/fhir-au-qi/ValueSet/body-weight",
+  "version": "1.0.0",
+  "name": "BodyWeight",
+  "title": "Body weight observation codes",
+  "status": "active",
+  "experimental": true,
+  "description": "LOINC and SNOMED CT codes for body weight observations. Used by QIM 03b to verify weight measurements are available for BMI classification.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://loinc.org",
+        "concept": [
+          {
+            "code": "29463-7",
+            "display": "Body weight"
+          }
+        ]
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "27113001",
+            "display": "Body weight"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "identifier": "urn:uuid:body-weight-expansion",
+    "timestamp": "2026-03-21T00:00:00+10:00",
+    "total": 2,
+    "contains": [
+      {
+        "system": "http://loinc.org",
+        "code": "29463-7",
+        "display": "Body weight"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "27113001",
+        "display": "Body weight"
+      }
+    ]
+  }
+}

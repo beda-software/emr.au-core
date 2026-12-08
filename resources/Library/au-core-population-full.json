@@ -1,0 +1,41 @@
+{
+  "resourceType": "Library",
+  "id": "au-core-population-full",
+  "url": "Library/au-core-population-full",
+  "name": "PopulationFull",
+  "title": "Full age group assignment (used by QIM 01, 05, 10).",
+  "status": "active",
+  "type": {
+    "coding": [
+      {
+        "system": "https://sql-on-fhir.org/ig/CodeSystem/LibraryTypesCodes",
+        "code": "sql-query"
+      }
+    ]
+  },
+  "author": [
+    {
+      "name": "John Grimes"
+    }
+  ],
+  "description": "Full age group assignment (used by QIM 01, 05, 10).",
+  "relatedArtifact": [
+    {
+      "type": "depends-on",
+      "label": "base_population",
+      "resource": "Library/au-core-base-population"
+    }
+  ],
+  "content": [
+    {
+      "extension": [
+        {
+          "url": "https://sql-on-fhir.org/ig/StructureDefinition/sql-text",
+          "valueString": "-- Full age group assignment (used by QIM 01, 05, 10).\n-- Author: John Grimes\n\nSELECT\n    bp.*,\n    CASE\n        WHEN bp.age BETWEEN 0 AND 4 THEN '0-4YR'\n        WHEN bp.age BETWEEN 5 AND 14 THEN '5-14YR'\n        WHEN bp.age BETWEEN 15 AND 24 THEN '15-24YR'\n        WHEN bp.age BETWEEN 25 AND 34 THEN '25-34YR'\n        WHEN bp.age BETWEEN 35 AND 44 THEN '35-44YR'\n        WHEN bp.age BETWEEN 45 AND 54 THEN '45-54YR'\n        WHEN bp.age BETWEEN 55 AND 64 THEN '55-64YR'\n        ELSE '65ANDOVER'\n    END AS age_group\nFROM base_population bp\n"
+        }
+      ],
+      "contentType": "application/sql",
+      "data": "LS0gRnVsbCBhZ2UgZ3JvdXAgYXNzaWdubWVudCAodXNlZCBieSBRSU0gMDEsIDA1LCAxMCkuCi0tIEF1dGhvcjogSm9obiBHcmltZXMKClNFTEVDVAogICAgYnAuKiwKICAgIENBU0UKICAgICAgICBXSEVOIGJwLmFnZSBCRVRXRUVOIDAgQU5EIDQgVEhFTiAnMC00WVInCiAgICAgICAgV0hFTiBicC5hZ2UgQkVUV0VFTiA1IEFORCAxNCBUSEVOICc1LTE0WVInCiAgICAgICAgV0hFTiBicC5hZ2UgQkVUV0VFTiAxNSBBTkQgMjQgVEhFTiAnMTUtMjRZUicKICAgICAgICBXSEVOIGJwLmFnZSBCRVRXRUVOIDI1IEFORCAzNCBUSEVOICcyNS0zNFlSJwogICAgICAgIFdIRU4gYnAuYWdlIEJFVFdFRU4gMzUgQU5EIDQ0IFRIRU4gJzM1LTQ0WVInCiAgICAgICAgV0hFTiBicC5hZ2UgQkVUV0VFTiA0NSBBTkQgNTQgVEhFTiAnNDUtNTRZUicKICAgICAgICBXSEVOIGJwLmFnZSBCRVRXRUVOIDU1IEFORCA2NCBUSEVOICc1NS02NFlSJwogICAgICAgIEVMU0UgJzY1QU5ET1ZFUicKICAgIEVORCBBUyBhZ2VfZ3JvdXAKRlJPTSBiYXNlX3BvcHVsYXRpb24gYnAK"
+    }
+  ]
+}

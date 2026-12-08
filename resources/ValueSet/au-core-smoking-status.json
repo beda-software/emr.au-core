@@ -1,0 +1,50 @@
+{
+  "resourceType": "ValueSet",
+  "id": "au-core-smoking-status",
+  "url": "https://github.com/aehrc/fhir-au-qi/ValueSet/smoking-status",
+  "version": "1.0.0",
+  "name": "SmokingStatus",
+  "title": "Smoking status observation codes",
+  "status": "active",
+  "experimental": true,
+  "description": "LOINC and SNOMED CT codes used to identify smoking status observations. Includes both international LOINC codes and Australian SNOMED CT extension codes as used by Synthea AU Core.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://loinc.org",
+        "concept": [
+          {
+            "code": "72166-2",
+            "display": "Tobacco smoking status"
+          }
+        ]
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "1747861000168109",
+            "display": "Smoking status"
+          }
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "identifier": "urn:uuid:smoking-status-expansion",
+    "timestamp": "2026-03-21T00:00:00+10:00",
+    "total": 2,
+    "contains": [
+      {
+        "system": "http://loinc.org",
+        "code": "72166-2",
+        "display": "Tobacco smoking status"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "1747861000168109",
+        "display": "Smoking status"
+      }
+    ]
+  }
+}

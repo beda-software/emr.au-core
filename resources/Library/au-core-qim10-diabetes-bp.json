@@ -1,0 +1,64 @@
+{
+  "resourceType": "Library",
+  "id": "au-core-qim10-diabetes-bp",
+  "url": "Library/au-core-qim10-diabetes-bp",
+  "name": "Qim10DiabetesBp",
+  "title": "QIM 10: Blood pressure recording in diabetes.",
+  "status": "active",
+  "type": {
+    "coding": [
+      {
+        "system": "https://sql-on-fhir.org/ig/CodeSystem/LibraryTypesCodes",
+        "code": "sql-query"
+      }
+    ]
+  },
+  "author": [
+    {
+      "name": "John Grimes"
+    }
+  ],
+  "description": "QIM 10: Blood pressure recording in diabetes.\nDenominator: Base population with active diabetes.\nNumerator: Denominator patients with a blood pressure observation within\n6 months of the measurement period end.\nStratifiers: sex, age_group (full), indigenous_status.",
+  "relatedArtifact": [
+    {
+      "type": "depends-on",
+      "label": "population_full",
+      "resource": "Library/au-core-population-full"
+    },
+    {
+      "type": "depends-on",
+      "label": "condition",
+      "resource": "ViewDefinition/au-core-condition"
+    },
+    {
+      "type": "depends-on",
+      "label": "observation",
+      "resource": "ViewDefinition/au-core-observation"
+    },
+    {
+      "type": "depends-on",
+      "label": "valueset_member",
+      "resource": "ViewDefinition/au-core-valueset-member"
+    }
+  ],
+  "parameter": [
+    {
+      "name": "period_end",
+      "use": "in",
+      "documentation": "End of the measurement period (ISO date).",
+      "type": "date"
+    }
+  ],
+  "content": [
+    {
+      "extension": [
+        {
+          "url": "https://sql-on-fhir.org/ig/StructureDefinition/sql-text",
+          "valueString": "-- QIM 10: Blood pressure recording in diabetes.\n-- Denominator: Base population with active diabetes.\n-- Numerator: Denominator patients with a blood pressure observation within\n--   6 months of the measurement period end.\n-- Stratifiers: sex, age_group (full), indigenous_status.\n-- Author: John Grimes\n\nSELECT\n    pop.sex,\n    pop.age_group,\n    pop.indigenous_status,\n    COUNT(*) AS denominator,\n    SUM(CASE WHEN EXISTS (\n        SELECT 1 FROM observation o\n        JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/blood-pressure'\n            AND vm.system = o.code_system AND vm.code = o.code\n        WHERE o.patient_id = pop.patient_id\n          AND o.status IN ('final', 'amended', 'corrected')\n          AND CAST(COALESCE(o.effective_date_time, o.effective_period_start) AS DATE) >= CAST(:period_end AS DATE) - INTERVAL '6' MONTH\n          AND CAST(COALESCE(o.effective_date_time, o.effective_period_start) AS DATE) <= CAST(:period_end AS DATE)\n    ) THEN 1 ELSE 0 END) AS numerator\nFROM population_full pop\nWHERE EXISTS (\n    SELECT 1 FROM condition c\n    JOIN valueset_member vm ON vm.valueset_url = 'https://github.com/aehrc/fhir-au-qi/ValueSet/diabetes-all-types'\n        AND vm.system = c.code_system AND vm.code = c.code\n    WHERE c.patient_id = pop.patient_id\n      AND c.clinical_status = 'active'\n)\nGROUP BY pop.sex, pop.age_group, pop.indigenous_status\n"
+        }
+      ],
+      "contentType": "application/sql",
+      "data": "LS0gUUlNIDEwOiBCbG9vZCBwcmVzc3VyZSByZWNvcmRpbmcgaW4gZGlhYmV0ZXMuCi0tIERlbm9taW5hdG9yOiBCYXNlIHBvcHVsYXRpb24gd2l0aCBhY3RpdmUgZGlhYmV0ZXMuCi0tIE51bWVyYXRvcjogRGVub21pbmF0b3IgcGF0aWVudHMgd2l0aCBhIGJsb29kIHByZXNzdXJlIG9ic2VydmF0aW9uIHdpdGhpbgotLSAgIDYgbW9udGhzIG9mIHRoZSBtZWFzdXJlbWVudCBwZXJpb2QgZW5kLgotLSBTdHJhdGlmaWVyczogc2V4LCBhZ2VfZ3JvdXAgKGZ1bGwpLCBpbmRpZ2Vub3VzX3N0YXR1cy4KLS0gQXV0aG9yOiBKb2huIEdyaW1lcwoKU0VMRUNUCiAgICBwb3Auc2V4LAogICAgcG9wLmFnZV9ncm91cCwKICAgIHBvcC5pbmRpZ2Vub3VzX3N0YXR1cywKICAgIENPVU5UKCopIEFTIGRlbm9taW5hdG9yLAogICAgU1VNKENBU0UgV0hFTiBFWElTVFMgKAogICAgICAgIFNFTEVDVCAxIEZST00gb2JzZXJ2YXRpb24gbwogICAgICAgIEpPSU4gdmFsdWVzZXRfbWVtYmVyIHZtIE9OIHZtLnZhbHVlc2V0X3VybCA9ICdodHRwczovL2dpdGh1Yi5jb20vYWVocmMvZmhpci1hdS1xaS9WYWx1ZVNldC9ibG9vZC1wcmVzc3VyZScKICAgICAgICAgICAgQU5EIHZtLnN5c3RlbSA9IG8uY29kZV9zeXN0ZW0gQU5EIHZtLmNvZGUgPSBvLmNvZGUKICAgICAgICBXSEVSRSBvLnBhdGllbnRfaWQgPSBwb3AucGF0aWVudF9pZAogICAgICAgICAgQU5EIG8uc3RhdHVzIElOICgnZmluYWwnLCAnYW1lbmRlZCcsICdjb3JyZWN0ZWQnKQogICAgICAgICAgQU5EIENBU1QoQ09BTEVTQ0Uoby5lZmZlY3RpdmVfZGF0ZV90aW1lLCBvLmVmZmVjdGl2ZV9wZXJpb2Rfc3RhcnQpIEFTIERBVEUpID49IENBU1QoOnBlcmlvZF9lbmQgQVMgREFURSkgLSBJTlRFUlZBTCAnNicgTU9OVEgKICAgICAgICAgIEFORCBDQVNUKENPQUxFU0NFKG8uZWZmZWN0aXZlX2RhdGVfdGltZSwgby5lZmZlY3RpdmVfcGVyaW9kX3N0YXJ0KSBBUyBEQVRFKSA8PSBDQVNUKDpwZXJpb2RfZW5kIEFTIERBVEUpCiAgICApIFRIRU4gMSBFTFNFIDAgRU5EKSBBUyBudW1lcmF0b3IKRlJPTSBwb3B1bGF0aW9uX2Z1bGwgcG9wCldIRVJFIEVYSVNUUyAoCiAgICBTRUxFQ1QgMSBGUk9NIGNvbmRpdGlvbiBjCiAgICBKT0lOIHZhbHVlc2V0X21lbWJlciB2bSBPTiB2bS52YWx1ZXNldF91cmwgPSAnaHR0cHM6Ly9naXRodWIuY29tL2FlaHJjL2ZoaXItYXUtcWkvVmFsdWVTZXQvZGlhYmV0ZXMtYWxsLXR5cGVzJwogICAgICAgIEFORCB2bS5zeXN0ZW0gPSBjLmNvZGVfc3lzdGVtIEFORCB2bS5jb2RlID0gYy5jb2RlCiAgICBXSEVSRSBjLnBhdGllbnRfaWQgPSBwb3AucGF0aWVudF9pZAogICAgICBBTkQgYy5jbGluaWNhbF9zdGF0dXMgPSAnYWN0aXZlJwopCkdST1VQIEJZIHBvcC5zZXgsIHBvcC5hZ2VfZ3JvdXAsIHBvcC5pbmRpZ2Vub3VzX3N0YXR1cwo="
+    }
+  ]
+}

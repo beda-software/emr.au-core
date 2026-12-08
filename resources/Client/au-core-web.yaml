@@ -1,0 +1,8 @@
+"resourceType": "Client"
+"id": "au-core-web"
+"auth":
+  "implicit":
+    "redirect_uri": "https://emr.au-core.cloud.beda.software/auth-aidbox"
+"first_party": true
+"grant_types":
+  - "implicit"

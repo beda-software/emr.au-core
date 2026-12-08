@@ -5,9 +5,11 @@ import {
     OAuthState,
     setAuthClientRedirectURL,
     setAuthTokenURLpath,
+    removeToken,
+    resetInstanceToken,
 } from '@beda.software/emr/services';
 import { authProvidersConfig } from './authProvidersConfig';
-import { AuthProvider, saveAuthProviderToStorage } from 'src/services/auth';
+import { AuthProvider, getAuthProviderFromStorage, saveAuthProviderToStorage } from 'src/services/auth';
 import { setBaseUrl, setClientId, setFhirBaseUrl } from 'src/services/storage';
 
 export interface SignInProps {
@@ -21,6 +23,10 @@ export function useSignIn(props: SignInProps) {
     const authClientConfig = providerConfig.client;
 
     useEffect(() => {
+        if (getAuthProviderFromStorage() !== activeAuthProvider) {
+            removeToken();
+            resetInstanceToken();
+        }
         setBaseUrl(providerConfig.baseUrl);
         setFhirBaseUrl(providerConfig.fhirBaseUrl);
         setClientId(authClientConfig.clientId);

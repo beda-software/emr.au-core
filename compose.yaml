@@ -1,6 +1,8 @@
 services:
   build-resources:
-    image: bedasoftware/fhirsnake:latest
+    image: bedasoftware/fhirsnake@sha256:e9dd64536b9b31501b0314c5c81caa16de354680b666fb3ce614d93767840f33
+    environment:
+      FHIR_EMR_ADMIN_PASSWORD: ${FHIR_EMR_ADMIN_PASSWORD:?Set FHIR_EMR_ADMIN_PASSWORD for seed export}
     command:
       - export
       - --output
@@ -15,7 +17,7 @@ services:
       - ./bundles:/app/bundles
 
   questionnaire-fce-fhir-converter:
-    image: bedasoftware/questionnaire-fce-fhir-converter:latest
+    image: bedasoftware/questionnaire-fce-fhir-converter@sha256:97e53224f93431b8f276f7ef92c55f07298670d1f91450e7200879f7ac20e24f
     healthcheck:
       test: curl --fail http://localhost:3000/health || exit 1
       interval: 5s

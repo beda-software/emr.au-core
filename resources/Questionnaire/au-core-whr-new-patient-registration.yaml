@@ -1,0 +1,423 @@
+"id": "au-core-whr-new-patient-registration"
+"resourceType": "Questionnaire"
+"name": "whr-new-patient-registration"
+"title": "New Patient Registration Form"
+"status": "active"
+"subjectType":
+  - "Patient"
+"description": "Women's Health Road new patient registration form (2025),
+  transcribed from the paper form."
+"mapping":
+  - "reference": "urn:uuid:Mapping:au-core-complete-questionnaire-task-extract"
+"launchContext":
+  - "name":
+      "code": "patient"
+    "type":
+      - "Patient"
+"item":
+  - "text": "This practice is committed to providing patients with the best care. To
+      do this it is essential that your health record is kept up to date and
+      accurate."
+    "type": "display"
+    "linkId": "intro"
+  - "text": "Personal details"
+    "type": "group"
+    "linkId": "personal-details"
+    "item":
+      - "text": "Title"
+        "type": "open-choice"
+        "linkId": "title"
+        "answerOption":
+          - "valueString": "Mrs"
+          - "valueString": "Ms"
+          - "valueString": "Miss"
+          - "valueString": "Dr"
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.name.first().prefix.first()"
+      - "text": "Pronouns"
+        "type": "choice"
+        "linkId": "pronouns"
+        "answerOption":
+          - "valueString": "she/her"
+          - "valueString": "he/him"
+          - "valueString": "they/them"
+      - "text": "First Name"
+        "type": "string"
+        "linkId": "first-name"
+        "required": true
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.name.first().given.first()"
+      - "text": "Surname"
+        "type": "string"
+        "linkId": "surname"
+        "required": true
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.name.first().family"
+      - "text": "Preferred Name"
+        "type": "string"
+        "linkId": "preferred-name"
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.name.where(use='usual').given.first()"
+      - "text": "Date of Birth"
+        "type": "date"
+        "linkId": "date-of-birth"
+        "required": true
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.birthDate"
+      - "text": "Gender"
+        "type": "string"
+        "linkId": "gender"
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.gender"
+  - "text": "Address"
+    "type": "group"
+    "linkId": "address"
+    "item":
+      - "text": "Street Address"
+        "type": "string"
+        "linkId": "street-address"
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.address.first().line.first()"
+      - "text": "City/Suburb"
+        "type": "string"
+        "linkId": "city-suburb"
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.address.first().city"
+      - "text": "State"
+        "type": "string"
+        "linkId": "state"
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.address.first().state"
+      - "text": "Postcode"
+        "type": "string"
+        "linkId": "postcode"
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.address.first().postalCode"
+  - "text": "Contact"
+    "type": "group"
+    "linkId": "contact"
+    "item":
+      - "text": "Mobile Phone"
+        "type": "string"
+        "linkId": "mobile-phone"
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.telecom.where(system='phone' and
+            use='mobile').value.first()"
+      - "text": "Home Phone"
+        "type": "string"
+        "linkId": "home-phone"
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.telecom.where(system='phone' and use='home').value.first()"
+      - "text": "Consent for SMS appointment reminders"
+        "type": "boolean"
+        "linkId": "sms-reminders-consent"
+      - "text": "Email"
+        "type": "string"
+        "linkId": "email"
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.telecom.where(system='email').value.first()"
+  - "text": "Medicare & identifiers"
+    "type": "group"
+    "linkId": "medicare-identifiers"
+    "item":
+      - "text": "Medicare Number"
+        "type": "string"
+        "linkId": "medicare-number"
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.identifier.where(system='http://ns.electronichealth.net\
+            .au/id/medicare-number').value.first()"
+      - "text": "Ref No"
+        "type": "string"
+        "linkId": "medicare-ref-no"
+      - "text": "Expiry Date (MM / YYYY)"
+        "type": "string"
+        "linkId": "medicare-expiry"
+      - "text": "IHI Number (if known)"
+        "type": "string"
+        "linkId": "ihi-number"
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.identifier.where(system='http://ns.electronichealth.net\
+            .au/id/hi/ihi/1.0').value.first()"
+  - "text": "Private insurance"
+    "type": "group"
+    "linkId": "private-insurance-group"
+    "item":
+      - "text": "Private Insurance"
+        "type": "choice"
+        "linkId": "private-insurance"
+        "answerOption":
+          - "valueString": "Yes"
+          - "valueString": "No"
+      - "text": "Health Fund Name"
+        "type": "string"
+        "linkId": "health-fund-name"
+        "enableWhen":
+          - "question": "private-insurance"
+            "operator": "="
+            "answerString": "Yes"
+      - "text": "Membership number"
+        "type": "string"
+        "linkId": "membership-number"
+        "enableWhen":
+          - "question": "private-insurance"
+            "operator": "="
+            "answerString": "Yes"
+      - "text": "IRN (ref no)"
+        "type": "string"
+        "linkId": "irn"
+        "enableWhen":
+          - "question": "private-insurance"
+            "operator": "="
+            "answerString": "Yes"
+  - "text": "Emergency contact"
+    "type": "group"
+    "linkId": "emergency-contact"
+    "item":
+      - "text": "Emergency contact full name"
+        "type": "string"
+        "linkId": "emergency-contact-name"
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.contact.first().name.given.first() + ' ' +
+            %patient.contact.first().name.family"
+      - "text": "Phone Number"
+        "type": "string"
+        "linkId": "emergency-contact-phone"
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.contact.first().telecom.where(system='phone').value.fir\
+            st()"
+      - "text": "Email"
+        "type": "string"
+        "linkId": "emergency-contact-email"
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.contact.first().telecom.where(system='email').value.fir\
+            st()"
+      - "text": "Relationship to patient"
+        "type": "string"
+        "linkId": "emergency-contact-relationship"
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.contact.first().relationship.first().coding.first().dis\
+            play"
+  - "text": "Patient History"
+    "type": "group"
+    "linkId": "patient-history"
+    "item":
+      - "text": "Current health problems"
+        "type": "text"
+        "linkId": "current-health-problems"
+      - "text": "Past medical problems and/or procedures"
+        "type": "text"
+        "linkId": "past-medical-problems"
+      - "text": "Family history of any health conditions (and outcomes)"
+        "type": "text"
+        "linkId": "family-history"
+      - "text": "Current medications"
+        "type": "group"
+        "linkId": "current-medications"
+        "repeats": true
+        "item":
+          - "text": "Name of medication"
+            "type": "string"
+            "linkId": "medication-name"
+          - "text": "Dosage"
+            "type": "string"
+            "linkId": "medication-dosage"
+          - "text": "Time taken (frequency)"
+            "type": "string"
+            "linkId": "medication-frequency"
+          - "text": "Date Started"
+            "type": "string"
+            "linkId": "medication-date-started"
+          - "text": "Reason medication taken"
+            "type": "string"
+            "linkId": "medication-reason"
+  - "text": "Allergies (include any adverse drug reactions)"
+    "type": "group"
+    "linkId": "allergies"
+    "repeats": true
+    "item":
+      - "text": "Allergen"
+        "type": "string"
+        "linkId": "allergen"
+      - "text": "Nature of Reaction"
+        "type": "string"
+        "linkId": "allergy-reaction"
+      - "text": "Severity"
+        "type": "string"
+        "linkId": "allergy-severity"
+  - "text": "Social & Lifestyle"
+    "type": "group"
+    "linkId": "social-lifestyle"
+    "item":
+      - "text": "Are you currently working?"
+        "type": "choice"
+        "linkId": "working"
+        "answerOption":
+          - "valueString": "Yes"
+          - "valueString": "No"
+      - "text": "Details (e.g., full- or part-time, occupation)"
+        "type": "string"
+        "linkId": "working-details"
+        "enableWhen":
+          - "question": "working"
+            "operator": "="
+            "answerString": "Yes"
+      - "text": "Are you currently studying?"
+        "type": "choice"
+        "linkId": "studying"
+        "answerOption":
+          - "valueString": "Yes"
+          - "valueString": "No"
+      - "text": "Details (e.g., level of study, area of study, institution)"
+        "type": "string"
+        "linkId": "studying-details"
+        "enableWhen":
+          - "question": "studying"
+            "operator": "="
+            "answerString": "Yes"
+      - "text": "Do you currently smoke?"
+        "type": "choice"
+        "linkId": "smoking"
+        "repeats": true
+        "answerOption":
+          - "valueString": "Yes"
+          - "valueString": "In Past"
+          - "valueString": "No"
+          - "valueString": "Vape"
+      - "text": "Do you take any recreational drugs?"
+        "type": "choice"
+        "linkId": "recreational-drugs"
+        "answerOption":
+          - "valueString": "Yes"
+          - "valueString": "No"
+      - "text": "If YES, please list if comfortable"
+        "type": "string"
+        "linkId": "recreational-drugs-details"
+        "enableWhen":
+          - "question": "recreational-drugs"
+            "operator": "="
+            "answerString": "Yes"
+      - "text": "How often do you drink Alcohol?"
+        "type": "choice"
+        "linkId": "alcohol-frequency"
+        "answerOption":
+          - "valueString": "Never"
+          - "valueString": "< Monthly"
+          - "valueString": "1-2 days per month"
+          - "valueString": "1-2 days a week"
+          - "valueString": "3-4 days a week"
+          - "valueString": "5-6 days a week"
+          - "valueString": "Everyday"
+      - "text": "On each occasion, how much do you normally drink?"
+        "type": "choice"
+        "linkId": "alcohol-quantity"
+        "helpText": "1 drink = 1 can of beer, 1 glass of wine, or 1 shot of spirits"
+        "answerOption":
+          - "valueString": "1-3"
+          - "valueString": "3-5"
+          - "valueString": "5-7"
+          - "valueString": "7+"
+      - "text": "How many hours of physical activity do you do on an average week?"
+        "type": "integer"
+        "linkId": "physical-activity-hours"
+        "helpText": "hours"
+      - "text": "Exercise Frequency"
+        "type": "string"
+        "linkId": "exercise-frequency"
+      - "text": "Intensity"
+        "type": "string"
+        "linkId": "exercise-intensity"
+      - "text": "Do you identify as Aboriginal?"
+        "type": "choice"
+        "linkId": "aboriginal"
+        "answerOption":
+          - "valueString": "Yes"
+          - "valueString": "No"
+      - "text": "Torres Strait Islander?"
+        "type": "choice"
+        "linkId": "torres-strait-islander"
+        "answerOption":
+          - "valueString": "Yes"
+          - "valueString": "No"
+      - "text": "Other"
+        "type": "string"
+        "linkId": "identification-other"
+      - "text": "Primary language spoken at home (if not English)"
+        "type": "string"
+        "linkId": "primary-language"
+        "initialExpression":
+          "language": "text/fhirpath"
+          "expression": "%patient.communication.first().language.coding.first().display"
+  - "text": "Consent"
+    "type": "group"
+    "linkId": "consent"
+    "item":
+      - "text": "In order to comply with the Health Records and Information Privacy Act
+          2002 (NSW), your consent is required to collect and use personal and
+          health information for the purposes below:"
+        "type": "display"
+        "linkId": "consent-intro"
+      - "text": "• Administrative purposes
+
+          • Billing purposes (including compliance with Medicare and
+          Health Insurance Commission requirements)
+
+          • Disclosure to others involved in your healthcare, e.g.
+          your GP/referring doctor, other relevant specialists.
+
+          • To comply with any legislative or regulatory requirements,
+          such as notifiable diseases.
+
+          • For reminders and recalls which may be sent to you
+          regarding your health care and management."
+        "type": "display"
+        "linkId": "consent-purposes"
+      - "text": "We use an automated medical note-taking transcription software, Heidi
+          Health, to assist in improving the quality and accuracy of clinical
+          notes. All your data is encrypted and stored securely in Australia."
+        "type": "display"
+        "linkId": "consent-heidi"
+      - "text": "You can decline to have your health information used in all or some of
+          the way outlined above but it may influence our ability to manage your
+          health care to provide the best outcome for you. Please be assured
+          that your information will be stored securely as per the Australian
+          Privacy Principles."
+        "type": "display"
+        "linkId": "consent-decline"
+      - "text": "By signing this form, you acknowledge that this is a private practice
+          and agree to pay all consultation and/or procedure fees as required,
+          either immediately after your consultation or upon completion of your
+          procedure."
+        "type": "display"
+        "linkId": "consent-fees"
+      - "text": "I, (full name), consent to Women's Health Road clinicians and practice
+          staff to use my information for the purposes and terms listed above"
+        "type": "string"
+        "linkId": "consent-name"
+        "required": true
+      - "text": "Date"
+        "type": "date"
+        "linkId": "consent-date"
+"meta":
+  "profile":
+    - "https://emr-core.beda.software/StructureDefinition/fhir-emr-questionnaire"
+"url": "https://aidbox.emr.cloud.beda.software/fhir/Questionnaire/au-core-whr-n\
+  ew-patient-registration"
