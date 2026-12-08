@@ -1,5 +1,3 @@
-import { resourceIdAliases } from './resource-aliases.js';
-
 const config = {
     clientId: window.localStorage.getItem('ClientId') || 'au-core-web',
     authTokenPath: window.localStorage.getItem('auth_token_path') || 'auth/token',
@@ -19,9 +17,6 @@ const config = {
     jitsiMeetServer: null,
     wearablesDataStreamService: null,
     metriportIdentifierSystem: null,
-    get resourceIdAliases() {
-        return window.localStorage.getItem('auth_provider') === 'au-core-aidbox' ? resourceIdAliases : undefined;
-    },
     get aiAssistantServiceUrl() {
         const sharedProvider = window.localStorage.getItem('auth_provider') === 'au-core-aidbox';
         const sharedBackend = window.localStorage.getItem('baseURL') === 'https://aidbox.emr.cloud.beda.software';

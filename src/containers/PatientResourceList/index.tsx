@@ -7,7 +7,6 @@ import { SearchBarColumnType } from '@beda.software/emr/dist/components/SearchBa
 import { ResourceListPage, navigationAction, questionnaireAction } from '@beda.software/emr/uberComponents';
 import { renderHumanName, formatHumanDate } from '@beda.software/emr/utils';
 
-import { resolveResourceId } from '@beda.software/emr/services';
 import { renderIdentifier } from 'src/utils';
 
 export function PatientResourceList() {
@@ -107,10 +106,10 @@ export function PatientResourceList() {
             ]}
             getRecordActions={(record) => [
                 navigationAction('Open', `/patients/${record.resource.id}`),
-                questionnaireAction('Edit', resolveResourceId('Questionnaire', 'patient-edit')),
+                questionnaireAction('Edit', 'au-core-patient-edit'),
             ]}
             getHeaderActions={() => [
-                questionnaireAction(<Trans>Add patient</Trans>, resolveResourceId('Questionnaire', 'patient-create'), {
+                questionnaireAction(<Trans>Add patient</Trans>, 'au-core-patient-create', {
                     icon: <PlusOutlined />,
                 }),
             ]}

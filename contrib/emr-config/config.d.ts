@@ -11,7 +11,6 @@ export type LocalesConfig = Record<string, LocaleData>;
 
 declare const config: {
     clientId: string;
-    resourceIdAliases?: Record<string, string>;
     authTokenPath?: string;
     authClientRedirectURL?: string;
 

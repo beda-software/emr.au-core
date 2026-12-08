@@ -9,7 +9,6 @@ import { matchCurrentUserRole, Role } from '@beda.software/emr/dist/utils/role';
 import { questionnaireAction } from '@beda.software/emr/uberComponents';
 import config from '@beda.software/emr-config';
 
-import { resolveResourceId } from '@beda.software/emr/services';
 import { AuthProvider, authProvidersConfig } from 'src/services/auth.ts';
 
 const MEDICATIONREQUEST_STATUS_SYSTEM = 'http://hl7.org/fhir/CodeSystem/medicationrequest-status';
@@ -157,12 +156,7 @@ export function PatientMedicationRequest({ patient }: { patient: Patient }) {
             ]}
             getRecordActions={
                 canManage
-                    ? () => [
-                          questionnaireAction(
-                              <Trans>Edit</Trans>,
-                              resolveResourceId('Questionnaire', 'medication-request-edit'),
-                          ),
-                      ]
+                    ? () => [questionnaireAction(<Trans>Edit</Trans>, 'au-core-medication-request-edit')]
                     : undefined
             }
             getHeaderActions={
@@ -170,7 +164,7 @@ export function PatientMedicationRequest({ patient }: { patient: Patient }) {
                     ? () => [
                           questionnaireAction(
                               <Trans>Create medication request</Trans>,
-                              resolveResourceId('Questionnaire', 'medication-request-create'),
+                              'au-core-medication-request-create',
                               { icon: <PlusOutlined /> },
                           ),
                       ]

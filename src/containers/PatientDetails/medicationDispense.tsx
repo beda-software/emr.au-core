@@ -6,7 +6,6 @@ import { compileAsArray, formatHumanDate } from '@beda.software/emr/dist/utils/i
 import { matchCurrentUserRole, Role } from '@beda.software/emr/dist/utils/role';
 import { questionnaireAction } from '@beda.software/emr/uberComponents';
 
-import { resolveResourceId } from '@beda.software/emr/services';
 import { getMedicationDisplay, getRequesterDisplay } from './medicationRequests';
 
 const pendingMedicationRequests = compileAsArray<Bundle, MedicationRequest>(`
@@ -71,12 +70,7 @@ export function PatientMedicationDispense({ patient }: { patient: Patient }) {
             ]}
             getRecordActions={
                 canManage
-                    ? () => [
-                          questionnaireAction(
-                              <Trans>Dispense</Trans>,
-                              resolveResourceId('Questionnaire', 'medication-dispense-create'),
-                          ),
-                      ]
+                    ? () => [questionnaireAction(<Trans>Dispense</Trans>, 'au-core-medication-dispense-create')]
                     : undefined
             }
             defaultLaunchContext={[{ name: 'Patient', resource: patient }]}
