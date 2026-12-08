@@ -87,15 +87,13 @@ if (
     });
 }
 
-if (config.baseURL === authProvidersConfig[AuthProvider.SmartOnFhirAidbox].baseUrl) {
-    tabs.push({
-        path: 'smart',
-        label: 'Smart Apps',
-        component: ({ resource }) => <PatientApps patient={resource} />,
-    });
-}
-
-if (config.baseURL === authProvidersConfig[AuthProvider.AuCoreAidbox].baseUrl) {
+if (
+    [
+        authProvidersConfig[AuthProvider.SmartOnFhirAidbox].baseUrl,
+        authProvidersConfig[AuthProvider.AuCoreAidbox].baseUrl,
+        authProvidersConfig[AuthProvider.ErequestingAidbox].baseUrl,
+    ].includes(config.baseURL)
+) {
     tabs.push({
         path: 'smart',
         label: 'Smart Apps',
