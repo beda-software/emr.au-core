@@ -42,6 +42,12 @@ export function useLaunchApp({ app, patient, encounter }: SmartAppProps) {
                 case 'dd133f3b-4937-4575-b51f-419340a7d2dc':
                     window.location.href = launchURI.result.uri + '&con=f1c3c1d4-ed0e-4eaf-8929-c8a3a689fe55';
                     break;
+                case 'healthviewer-beda-emr-419340a7d2dc':
+                    window.location.href =
+                        launchURI.result.uri +
+                        '&mrn=000000666&facility_code=SP1&user_id=belger-remedios' +
+                        '&user_display_name=Remedios%20BELGER&user_family_name=BELGER&user_given_names=Remedios';
+                    break;
                 default:
                     window.location.href = launchURI.result.uri;
                     break;
