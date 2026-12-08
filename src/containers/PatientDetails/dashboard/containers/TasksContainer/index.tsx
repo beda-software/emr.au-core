@@ -13,6 +13,7 @@ import { questionnaireAction } from '@beda.software/emr/uberComponents';
 import { formatError, getReference, parseFHIRReference, RenderRemoteData } from '@beda.software/fhir-react';
 import { isSuccess } from '@beda.software/remote-data';
 
+import { resolveResourceId } from '@beda.software/emr/services';
 import { taskQuestionnaire, taskQuestionnaireCanonical } from 'src/containers/PatientDetails/resourceDataGetters';
 import { prepareTasks } from 'src/containers/PatientDetails/utils';
 
@@ -80,9 +81,7 @@ export function TasksContainer(props: ContainerProps) {
                                             <S.LinkButton
                                                 type="link"
                                                 size="small"
-                                                onClick={() =>
-                                                    navigate(`/patients/${patient.id}/documents/${qrId}`)
-                                                }
+                                                onClick={() => navigate(`/patients/${patient.id}/documents/${qrId}`)}
                                             >
                                                 <Trans>View</Trans>
                                             </S.LinkButton>
@@ -125,9 +124,13 @@ export function TasksContainer(props: ContainerProps) {
                         patient={patient}
                         reload={manager.reload}
                         seeAllThreshold={7}
-                        action={questionnaireAction(<Trans>Create task</Trans>, 'create-task', {
-                            extra: { qrfProps: initialQrfProps },
-                        })}
+                        action={questionnaireAction(
+                            <Trans>Create task</Trans>,
+                            resolveResourceId('Questionnaire', 'create-task'),
+                            {
+                                extra: { qrfProps: initialQrfProps },
+                            },
+                        )}
                     />
                 );
             }}

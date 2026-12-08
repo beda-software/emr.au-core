@@ -20,7 +20,7 @@ The first release may create private GHCR packages. Ensure the configured read t
 
 ## Shared environment behavior
 
-AU-owned resource IDs and references use `au-core-`. Standard profile/terminology canonicals, clinical IDs, SQL aliases and `Role.name=admin` retain their meaning. The configured resource aliases resolve legacy form and Library callers only for the shared-Aidbox provider. The document picker is unchanged and displays all resources returned by Aidbox.
+AU-owned resource IDs and references use `au-core-`. Standard profile/terminology canonicals, clinical IDs, SQL aliases and `Role.name=admin` retain their meaning. Configured aliases resolve only built-in workflow defaults and the GP QI catalog for the shared-Aidbox provider. Forms selected from the shared picker retain their actual IDs; ordinary FHIR requests and payloads are unchanged. The document picker is unchanged and displays all resources returned by Aidbox.
 
 External provider definitions and login strategies are retained. Their owners may need to allowlist `https://emr.au-core.cloud.beda.software/auth` or `/auth-aidbox` and the new browser origin. Restoring legacy endpoints or expired demo credentials is outside this rollout.
 

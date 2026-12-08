@@ -6,6 +6,7 @@ import { SearchBarColumnType } from '@beda.software/emr/dist/components/SearchBa
 import { ResourceListPageContent } from '@beda.software/emr/dist/uberComponents/ResourceListPageContent/index';
 import { formatPeriodDateTime } from '@beda.software/emr/dist/utils/index';
 import { navigationAction, questionnaireAction } from '@beda.software/emr/uberComponents';
+import { resolveResourceId } from '@beda.software/emr/services';
 
 export function PatientEncounter({ patient }: { patient: Patient }) {
     return (
@@ -77,7 +78,11 @@ export function PatientEncounter({ patient }: { patient: Patient }) {
             ]}
             getRecordActions={(record) => [navigationAction('Open', `${record.resource.id}`)]}
             getHeaderActions={() => [
-                questionnaireAction(<Trans>Create encounter</Trans>, 'encounter-create', { icon: <PlusOutlined /> }),
+                questionnaireAction(
+                    <Trans>Create encounter</Trans>,
+                    resolveResourceId('Questionnaire', 'encounter-create'),
+                    { icon: <PlusOutlined /> },
+                ),
             ]}
             getReportColumns={(bundle) => [
                 {
@@ -85,7 +90,7 @@ export function PatientEncounter({ patient }: { patient: Patient }) {
                     value: bundle.total,
                 },
             ]}
-            defaultLaunchContext={[{"name": "Patient", resource: patient}]}
+            defaultLaunchContext={[{ name: 'Patient', resource: patient }]}
         />
     );
 }

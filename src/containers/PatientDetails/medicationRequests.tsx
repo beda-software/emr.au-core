@@ -9,6 +9,7 @@ import { matchCurrentUserRole, Role } from '@beda.software/emr/dist/utils/role';
 import { questionnaireAction } from '@beda.software/emr/uberComponents';
 import config from '@beda.software/emr-config';
 
+import { resolveResourceId } from '@beda.software/emr/services';
 import { AuthProvider, authProvidersConfig } from 'src/services/auth.ts';
 
 const MEDICATIONREQUEST_STATUS_SYSTEM = 'http://hl7.org/fhir/CodeSystem/medicationrequest-status';
@@ -55,7 +56,9 @@ export function getRequesterDisplay(resource: MedicationRequest, bundle: Bundle)
 
 export function getMedicationDisplay(resource: MedicationRequest, bundle: Bundle): string {
     if (resource.medicationCodeableConcept) {
-        return resource.medicationCodeableConcept.coding?.[0]?.display ?? resource.medicationCodeableConcept.text ?? 'N/A';
+        return (
+            resource.medicationCodeableConcept.coding?.[0]?.display ?? resource.medicationCodeableConcept.text ?? 'N/A'
+        );
     }
     if (resource.medicationReference) {
         if (resource.medicationReference.display) {
@@ -153,14 +156,21 @@ export function PatientMedicationRequest({ patient }: { patient: Patient }) {
                 },
             ]}
             getRecordActions={
-                canManage ? () => [questionnaireAction(<Trans>Edit</Trans>, 'medication-request-edit')] : undefined
+                canManage
+                    ? () => [
+                          questionnaireAction(
+                              <Trans>Edit</Trans>,
+                              resolveResourceId('Questionnaire', 'medication-request-edit'),
+                          ),
+                      ]
+                    : undefined
             }
             getHeaderActions={
                 canManage
                     ? () => [
                           questionnaireAction(
                               <Trans>Create medication request</Trans>,
-                              'medication-request-create',
+                              resolveResourceId('Questionnaire', 'medication-request-create'),
                               { icon: <PlusOutlined /> },
                           ),
                       ]
