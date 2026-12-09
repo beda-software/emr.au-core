@@ -1,0 +1,474 @@
+resourceType: Mapping
+id: curated-aups-extract
+type: FHIRPath
+body:
+  type: transaction
+  entry:
+    - request:
+        url: /Composition
+        method: POST
+      resource:
+        date: '{{ now() }}'
+        meta:
+          profile:
+            - http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-composition
+        section:
+          - code:
+              coding:
+                - code: 11450-4
+                  system: http://loinc.org
+                  display: Problem list - Reported
+            text:
+              status: generated
+              '{% else %}':
+                div: <div xmlns="http://www.w3.org/1999/xhtml">No summary provided</div>
+              '{% if %problemsSummary.exists() %}':
+                div: <div xmlns="http://www.w3.org/1999/xhtml">{{ %problemsSummary.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;') }}</div>
+            title: Problems
+            '{% else %}':
+              emptyReason:
+                coding:
+                  - code: unavailable
+                    system: http://terminology.hl7.org/CodeSystem/list-empty-reason
+                    display: Unavailable
+            '{% if %problemItems.count() > 0 %}':
+              entry:
+                '{% for index, problemItem in %problemItems %}':
+                  '{% else %}':
+                    reference: '{{ ''urn:uuid:Condition-'' + %index.toString() }}'
+                  '{% assign %}':
+                    - problemId: '{{ %problemItem.item.where(linkId=''condition-id'').answer.valueString }}'
+                  '{% if %problemId.exists() %}':
+                    reference: Condition/{{ %problemId }}
+          - code:
+              coding:
+                - code: 48765-2
+                  system: http://loinc.org
+            text:
+              status: generated
+              '{% else %}':
+                div: <div xmlns="http://www.w3.org/1999/xhtml">No summary provided</div>
+              '{% if %allergiesSummary.exists() %}':
+                div: <div xmlns="http://www.w3.org/1999/xhtml">{{ %allergiesSummary.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;') }}</div>
+            title: Allergies and Intolerances
+            '{% else %}':
+              emptyReason:
+                coding:
+                  - code: unavailable
+                    system: http://terminology.hl7.org/CodeSystem/list-empty-reason
+                    display: Unavailable
+            '{% if %allergiesItems.count() > 0 %}':
+              entry:
+                '{% for index, allergyItem in %allergiesItems %}':
+                  '{% else %}':
+                    reference: '{{ ''urn:uuid:AllergyIntolerance-'' + %index.toString() }}'
+                  '{% assign %}':
+                    - allergyId: '{{ %allergyItem.item.where(linkId=''allergy-id'').answer.valueString }}'
+                  '{% if %allergyId.exists() %}':
+                    reference: AllergyIntolerance/{{ %allergyId }}
+          - code:
+              coding:
+                - code: 10160-0
+                  system: http://loinc.org
+            text:
+              status: generated
+              '{% else %}':
+                div: <div xmlns="http://www.w3.org/1999/xhtml">No summary provided</div>
+              '{% if %medicationsSummary.exists() %}':
+                div: <div xmlns="http://www.w3.org/1999/xhtml">{{ %medicationsSummary.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;') }}</div>
+            title: Medications
+            '{% else %}':
+              emptyReason:
+                coding:
+                  - code: unavailable
+                    system: http://terminology.hl7.org/CodeSystem/list-empty-reason
+                    display: Unavailable
+            '{% if %medicationsItems.count() > 0 %}':
+              entry:
+                '{% for index, medicationItem in %medicationsItems %}':
+                  '{% assign %}':
+                    - medicationId: '{{ %medicationItem.item.where(linkId=''medication-statement-id'').answer.valueString }}'
+                    - medicationReference: '{{ %medicationItem.item.where(linkId=''medication-medication'').answer.valueReference }}'
+                    - medicationPbsCode: '{{ %medicationItem.item.where(linkId=''medication-pbs-code'').answer.valueCoding }}'
+                    - medicationAmtCode: '{{ %medicationItem.item.where(linkId=''medication-amt-code'').answer.valueCoding }}'
+                  '{% if %medicationReference.exists() or %medicationPbsCode.exists() or %medicationAmtCode.exists() %}':
+                    '{% else %}':
+                      reference: '{{ ''urn:uuid:MedicationStatement-'' + %index.toString() }}'
+                    '{% if %medicationId.exists() %}':
+                      reference: MedicationStatement/{{ %medicationId }}
+          - code:
+              coding:
+                - code: 11369-6
+                  system: http://loinc.org
+                  display: History of Immunization note
+            text:
+              status: generated
+              '{% else %}':
+                div: <div xmlns="http://www.w3.org/1999/xhtml">No summary provided</div>
+              '{% if %immunizationsSummary.exists() %}':
+                div: <div xmlns="http://www.w3.org/1999/xhtml">{{ %immunizationsSummary.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;') }}</div>
+            title: Immunizations
+            '{% else %}':
+              emptyReason:
+                coding:
+                  - code: unavailable
+                    system: http://terminology.hl7.org/CodeSystem/list-empty-reason
+                    display: Unavailable
+            '{% if %immunizationsItems.count() > 0 %}':
+              entry:
+                '{% for index, immunizationItem in %immunizationsItems %}':
+                  '{% else %}':
+                    reference: '{{ ''urn:uuid:Immunization-'' + %index.toString() }}'
+                  '{% assign %}':
+                    - immunizationId: '{{ %immunizationItem.item.where(linkId=''immunization-id'').answer.valueString }}'
+                  '{% if %immunizationId.exists() %}':
+                    reference: Immunization/{{ %immunizationId }}
+          - code:
+              coding:
+                - code: 29554-3
+                  system: http://loinc.org
+            text:
+              status: generated
+              '{% else %}':
+                div: <div xmlns="http://www.w3.org/1999/xhtml">No summary provided</div>
+              '{% if %proceduresSummary.exists() %}':
+                div: <div xmlns="http://www.w3.org/1999/xhtml">{{ %proceduresSummary.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;') }}</div>
+            title: Procedures
+            '{% else %}':
+              emptyReason:
+                coding:
+                  - code: unavailable
+                    system: http://terminology.hl7.org/CodeSystem/list-empty-reason
+                    display: Unavailable
+            '{% if %proceduresItems.count() > 0 %}':
+              entry:
+                '{% for index, procedureItem in %proceduresItems %}':
+                  '{% else %}':
+                    reference: '{{ ''urn:uuid:Procedure-'' + %index.toString() }}'
+                  '{% assign %}':
+                    - procedureId: '{{ %procedureItem.item.where(linkId=''procedure-id'').answer.valueString }}'
+                  '{% if %procedureId.exists() %}':
+                    reference: Procedure/{{ %procedureId }}
+          - code:
+              coding:
+                - system: http://loinc.org
+                  code: 30954-2
+                  display: Relevant diagnostic tests/laboratory data note
+            title: Results
+            text:
+              status: generated
+              '{% if %resultsSummary.exists() %}':
+                div: <div xmlns="http://www.w3.org/1999/xhtml">{{ %resultsSummary.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;') }}</div>
+              '{% else %}':
+                div: <div xmlns="http://www.w3.org/1999/xhtml">No information available</div>
+            '{% if %resultsItems.count() > 0 %}':
+              entry:
+                '{% for resultItem in %resultsItems %}':
+                  reference: Observation/{{ %resultItem.item.where(linkId='result-id').answer.valueString }}
+            '{% else %}':
+              emptyReason:
+                coding:
+                  - system: http://terminology.hl7.org/CodeSystem/list-empty-reason
+                    code: unavailable
+                    display: Unavailable
+          - code:
+              coding:
+                - system: http://loinc.org
+                  code: 46264-8
+                  display: History of medical device use
+            title: Medical Devices
+            text:
+              status: generated
+              '{% if %devicesSummary.exists() %}':
+                div: <div xmlns="http://www.w3.org/1999/xhtml">{{ %devicesSummary.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;') }}</div>
+              '{% else %}':
+                div: <div xmlns="http://www.w3.org/1999/xhtml">No information available</div>
+            '{% if %devicesItems.count() > 0 %}':
+              entry:
+                '{% for deviceItem in %devicesItems %}':
+                  reference: DeviceUseStatement/{{ %deviceItem.item.where(linkId='device-statement-id').answer.valueString }}
+            '{% else %}':
+              emptyReason:
+                coding:
+                  - system: http://terminology.hl7.org/CodeSystem/list-empty-reason
+                    code: unavailable
+                    display: Unavailable
+        type:
+          coding:
+            - code: 60591-5
+              system: http://loinc.org
+              display: Patient summary Document
+        resourceType: Composition
+        title: '{{ iif(%documentTitle.exists(), %documentTitle, ''Patient summary'') }}'
+        author:
+          - reference: '{{ %authorResourceType + ''/'' + %authorId }}'
+        event:
+          - code:
+              - coding:
+                  - code: PCPR
+                    system: http://terminology.hl7.org/CodeSystem/v3-ActClass
+            period:
+              end: '{{ now() }}'
+        status: final
+        subject:
+          display: '{{ %patientName }}'
+          reference: Patient/{{ %patientId }}
+    - '{% for index, problemItem in %problemItems %}':
+        '{% assign %}':
+          - problemId: '{{ %problemItem.item.where(linkId=''condition-id'').answer.valueString }}'
+          - problemCodeAnswer: '{{ %problemItem.item.where(linkId=''condition-code'').answer }}'
+          - problemCode: '{{ %problemCodeAnswer.valueCoding | %problemCodeAnswer.valueString }}'
+          - problemClinicalStatus: '{{ %problemItem.item.where(linkId.startsWith(''condition-clinical-status'')).answer.valueCoding }}'
+          - problemVerificationStatus: '{{ %problemItem.item.where(linkId.startsWith(''condition-verification-status'')).answer.valueCoding }}'
+          - problemCategory: '{[ %problemItem.item.where(linkId.startsWith(''condition-category'')).answer.valueCoding ]}'
+          - problemSeverity: '{{ %problemItem.item.where(linkId.startsWith(''condition-severity'')).answer.valueCoding }}'
+          - problemOnsetDateTime: '{{ %problemItem.item.where(linkId.startsWith(''condition-onset-datetime'')).answer.valueDateTime }}'
+          - problemAbatementDateTime: '{{ %problemItem.item.where(linkId.startsWith(''condition-abatement-datetime'')).answer.valueDateTime }}'
+          - problemNotes: '{{ %problemItem.item.where(linkId=''condition-notes'').answer.valueString }}'
+        '{% if %problemCode.exists() %}':
+          fullUrl: '{{ ''urn:uuid:Condition-'' + %index.toString() }}'
+          request:
+            '{% else %}':
+              url: /Condition
+              method: POST
+            '{% if %problemId.exists() %}':
+              url: /Condition/{{ %problemId }}
+              method: PUT
+          resource:
+            category:
+              - '{% for problemCategoryItem in %problemCategory %}':
+                  coding:
+                    - '{{ %problemCategoryItem }}'
+            clinicalStatus:
+              coding:
+                - '{{ %problemClinicalStatus }}'
+            meta:
+              profile:
+                - http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-condition
+            resourceType: Condition
+            note:
+              - '{% if %problemNotes.exists() %}':
+                  text: '{{ %problemNotes }}'
+            severity:
+              '{% if %problemSeverity.exists() %}':
+                coding:
+                  - '{{ %problemSeverity }}'
+            code:
+              '{% else %}':
+                coding:
+                  - '{{ %problemCode }}'
+              '{% if %problemCode is String %}':
+                text: '{{ %problemCode }}'
+            onsetDateTime: '{{ %problemOnsetDateTime }}'
+            abatementDateTime: '{{ %problemAbatementDateTime }}'
+            verificationStatus:
+              coding:
+                - '{{ %problemVerificationStatus }}'
+            subject:
+              reference: Patient/{{ %patientId }}
+    - '{% for index, allergyItem in %allergiesItems %}':
+        '{% assign %}':
+          - allergyId: '{{ %allergyItem.item.where(linkId=''allergy-id'').answer.valueString }}'
+          - allergyCodeAnswer: '{{ %allergyItem.item.where(linkId=''allergy-code'').answer }}'
+          - allergyCode: '{{ %allergyCodeAnswer.valueCoding | %allergyCodeAnswer.valueString }}'
+          - allergyType: '{{ %allergyItem.item.where(linkId=''allergy-type'').answer.valueCoding }}'
+          - allergyOnsetDateTime: '{{ %allergyItem.item.where(linkId=''allergy-onset-datetime'').answer.valueDateTime }}'
+          - allergyClinicalStatus: '{{ %allergyItem.item.where(linkId.startsWith(''allergy-clinical-status'')).answer.valueCoding }}'
+          - allergyVerificationStatus: '{{ %allergyItem.item.where(linkId.startsWith(''allergy-verification-status'')).answer.valueCoding }}'
+          - allergyCategory: '{[ %allergyItem.item.where(linkId.startsWith(''allergy-category'')).answer.valueCoding.code ]}'
+          - allergyNotes: '{{ %allergyItem.item.where(linkId=''allergy-notes'').answer.valueString }}'
+          - allergyReactionItems: '{[ %allergyItem.item.where(linkId.startsWith(''allergy-reaction-group'')) ]}'
+        '{% if %allergyCode.exists() %}':
+          fullUrl: '{{''urn:uuid:AllergyIntolerance-'' + %index.toString()}}'
+          request:
+            '{% else %}':
+              url: /AllergyIntolerance
+              method: POST
+            '{% if %allergyId.exists() %}':
+              url: /AllergyIntolerance/{{ %allergyId }}
+              method: PUT
+          resource:
+            patient:
+              reference: Patient/{{ %patientId }}
+            category:
+              '{% if %allergyCategory.count() > 0 %}': '{[ %allergyCategory ]}'
+            clinicalStatus:
+              '{% if %allergyVerificationStatus.code != ''entered-in-error'' %}':
+                coding:
+                  - '{{ %allergyClinicalStatus }}'
+            meta:
+              profile:
+                - http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-allergyintolerance
+            type: '{{ %allergyType.code }}'
+            resourceType: AllergyIntolerance
+            note:
+              '{% if %allergyNotes.exists() %}':
+                - text: '{{ %allergyNotes }}'
+            code:
+              '{% else %}':
+                coding:
+                  - '{{ %allergyCode }}'
+              '{% if %allergyCode is String %}':
+                text: '{{ %allergyCode }}'
+            onsetDateTime: '{{ %allergyOnsetDateTime }}'
+            verificationStatus:
+              coding:
+                - '{{ %allergyVerificationStatus }}'
+            reaction:
+              - '{% for allergyReactionItem in %allergyReactionItems %}':
+                  severity:
+                    '{% if %allergyReactionSeverity.exists() %}': '{{ %allergyReactionSeverity }}'
+                  '{% assign %}':
+                    - allergyReactionManifestationAnswer: '{{ %allergyReactionItem.item.where(linkId=''allergy-manifestation'').answer }}'
+                    - allergyReactionManifestation: '{{ %allergyReactionManifestationAnswer.valueCoding | %allergyReactionManifestationAnswer.valueString }}'
+                    - allergyReactionSeverity: '{{ %allergyReactionItem.item.where(linkId=''allergy-severity'').answer.valueCoding.code }}'
+                  manifestation:
+                    '{% if %allergyReactionManifestation.exists() %}':
+                      - '{% else %}':
+                          coding:
+                            - '{{ %allergyReactionManifestation }}'
+                        '{% if %allergyReactionManifestation is String %}':
+                          text: '{{ %allergyReactionManifestation }}'
+    - '{% for index, medicationItem in %medicationsItems %}':
+        '{% assign %}':
+          - medicationStatementId: '{{ %medicationItem.item.where(linkId=''medication-statement-id'').answer.valueString }}'
+          - medicationReference: '{{ %medicationItem.item.where(linkId=''medication-medication'').answer.valueReference }}'
+          - medicationStatus: '{{ %medicationItem.item.where(linkId=''medication-status'').answer.valueCoding.code }}'
+          - medicationEffectiveDateTime: '{{ %medicationItem.item.where(linkId=''medication-effective-datetime'').answer.valueDateTime }}'
+          - medicationReasonCode: '{{ %medicationItem.item.where(linkId=''medication-reason'').answer.valueCoding }}'
+          - medicationAssertedDateTime: '{{ %medicationItem.item.where(linkId=''medication-asserted-datetime'').answer.valueDateTime }}'
+          - medicationDosageItems: '{[ %medicationItem.item.where(linkId=''medication-dosage'') ]}'
+          - medicationPbsCode: '{{ %medicationItem.item.where(linkId=''medication-pbs-code'').answer.valueCoding }}'
+          - medicationAmtCode: '{{ %medicationItem.item.where(linkId=''medication-amt-code'').answer.valueCoding }}'
+        '{% if %medicationReference.exists() or %medicationPbsCode.exists() or %medicationAmtCode.exists() %}':
+          fullUrl: '{{''urn:uuid:MedicationStatement-'' + %index.toString()}}'
+          request:
+            '{% else %}':
+              url: /MedicationStatement
+              method: POST
+            '{% if %medicationStatementId.exists() %}':
+              url: /MedicationStatement/{{ %medicationStatementId }}
+              method: PUT
+          resource:
+            meta:
+              profile:
+                - http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-medicationstatement
+            dosage:
+              - '{% for dosageItem in %medicationDosageItems %}':
+                  text: '{{ %dosageItem.item.where(linkId=''medication-dosage-amount'').answer.valueString }}'
+            reasonCode:
+              - '{% if %medicationReasonCode.exists() %}':
+                  coding:
+                    - '{{ %medicationReasonCode }}'
+            resourceType: MedicationStatement
+            effectiveDateTime: '{{ %medicationEffectiveDateTime }}'
+            status: '{{ %medicationStatus }}'
+            '{% if %medicationReference.exists() %}':
+              medicationReference: '{{ %medicationReference }}'
+            '{% else %}':
+              medicationCodeableConcept:
+                coding:
+                  - '{% if %medicationPbsCode.exists() %}': '{{ %medicationPbsCode }}'
+                  - '{% if %medicationAmtCode.exists() %}': '{{ %medicationAmtCode }}'
+            dateAsserted: '{{ %medicationAssertedDateTime }}'
+            subject:
+              reference: Patient/{{ %patientId }}
+    - '{% for index, immunizationItem in %immunizationsItems %}':
+        '{% assign %}':
+          - immunizationId: '{{ %immunizationItem.item.where(linkId=''immunization-id'').answer.valueString }}'
+          - immunizationVaccineAmtCode: '{{ %immunizationItem.item.where(linkId=''immunization-vaccine-amt-code'').answer.valueCoding }}'
+          - immunizationVaccineAirCode: '{{ %immunizationItem.item.where(linkId=''immunization-vaccine-air-code'').answer.valueCoding }}'
+          - immunizationStatus: '{{ %immunizationItem.item.where(linkId.startsWith(''immunization-status'')).answer.valueCoding.code }}'
+          - immunizationDate: '{{ %immunizationItem.item.where(linkId.startsWith(''immunization-occurrence-datetime'')).answer.valueDateTime }}'
+          - immunizationPrimarySource: '{{ %immunizationItem.item.where(linkId=''immunization-primary-source'').answer.valueBoolean }}'
+          - immunizationLotNumber: '{{ %immunizationItem.item.where(linkId=''immunization-lot-number'').answer.valueString }}'
+          - immunizationNotes: '{{ %immunizationItem.item.where(linkId=''immunization-notes'').answer.valueString }}'
+          - immunizationVaccineDisplay: '{{ %immunizationVaccineAmtCode.display | %immunizationVaccineAirCode.display }}'
+        '{% if %immunizationVaccineAmtCode.exists() or %immunizationVaccineAirCode.exists() %}':
+          fullUrl: '{{''urn:uuid:Immunization-'' + %index.toString()}}'
+          request:
+            url:
+              '{% else %}': /Immunization
+              '{% if %immunizationId.exists() %}': /Immunization/{{ %immunizationId }}
+            method:
+              '{% else %}': POST
+              '{% if %immunizationId.exists() %}': PUT
+          resource:
+            patient:
+              reference: Patient/{{ %patientId }}
+            meta:
+              profile:
+                - http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-immunization
+            vaccineCode:
+              coding:
+                - '{% if %immunizationVaccineAmtCode.exists() %}': '{{ %immunizationVaccineAmtCode }}'
+                - '{% if %immunizationVaccineAirCode.exists() %}': '{{ %immunizationVaccineAirCode }}'
+            resourceType: Immunization
+            note:
+              - '{% if %immunizationNotes.exists() %}':
+                  text: '{{ %immunizationNotes }}'
+            primarySource:
+              '{% if %immunizationPrimarySource.exists() %}': '{{ %immunizationPrimarySource }}'
+            status: '{{ %immunizationStatus | ''completed'' }}'
+            lotNumber:
+              '{% if %immunizationLotNumber.exists() %}': '{{ %immunizationLotNumber }}'
+            occurrenceString:
+              '{% if %immunizationDate.empty() %}': unknown
+            occurrenceDateTime:
+              '{% if %immunizationDate.exists() %}': '{{ %immunizationDate }}'
+    - '{% for index, procedureItem in %proceduresItems %}':
+        '{% assign %}':
+          - procedureId: '{{ %procedureItem.item.where(linkId=''procedure-id'').answer.valueString }}'
+          - procedureCode: '{{ %procedureItem.item.where(linkId=''procedure-code'').answer.valueCoding }}'
+          - procedureStatus: '{{ %procedureItem.item.where(linkId=''procedure-status'').answer.valueCoding.code }}'
+          - procedureReasonCode: '{{ %procedureItem.item.where(linkId=''procedure-reason'').answer.valueCoding }}'
+          - procedurePerformedDateTime: '{{ %procedureItem.item.where(linkId.startsWith(''procedure-performed-datetime'')).answer.valueDateTime }}'
+          - procedureEncounter: '{{ %procedureItem.item.where(linkId=''procedure-encounter'').answer.valueReference }}'
+        '{% if %procedureCode.exists() %}':
+          fullUrl: '{{''urn:uuid:Procedure-'' + %index.toString()}}'
+          request:
+            '{% else %}':
+              url: /Procedure
+              method: POST
+            '{% if %procedureId.exists() %}':
+              url: /Procedure/{{ %procedureId }}
+              method: PUT
+          resource:
+            code:
+              coding:
+                - '{{ %procedureCode }}'
+            meta:
+              profile:
+                - http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-procedure
+            status: '{{ %procedureStatus }}'
+            subject:
+              reference: Patient/{{ %patientId }}
+            encounter:
+              '{% if %procedureEncounter.exists() %}': '{{ %procedureEncounter }}'
+            reasonCode:
+              - '{% if %procedureReasonCode.exists() %}':
+                  coding:
+                    - '{{ %procedureReasonCode }}'
+            resourceType: Procedure
+            performedDateTime: '{{ %procedurePerformedDateTime }}'
+  resourceType: Bundle
+  '{% assign %}':
+    - documentTitle: '{{ %QuestionnaireResponse.answers(''composition-title'') }}'
+    - authorId: '{{ %QuestionnaireResponse.answers(''author-id'') }}'
+    - authorResourceType: '{{ %QuestionnaireResponse.answers(''author-resource-type'') }}'
+    - patientId: '{{ %QuestionnaireResponse.answers(''patient-id'') }}'
+    - patientName: '{{ %QuestionnaireResponse.answers(''patient-name'') }}'
+    - allergiesSummary: '{{ %QuestionnaireResponse.answers(''allergies-summary'') }}'
+    - medicationsSummary: '{{ %QuestionnaireResponse.answers(''medications-summary'') }}'
+    - immunizationsSummary: '{{ %QuestionnaireResponse.answers(''immunizations-summary'') }}'
+    - proceduresSummary: '{{ %QuestionnaireResponse.answers(''procedures-summary'') }}'
+    - problemsSummary: '{{ %QuestionnaireResponse.answers(''problems-summary'') }}'
+    - problemItems: '{[ %QuestionnaireResponse.repeat(item).where(linkId=''problems'') ]}'
+    - allergiesItems: '{[ %QuestionnaireResponse.repeat(item).where(linkId=''allergies'') ]}'
+    - medicationsItems: '{[ %QuestionnaireResponse.repeat(item).where(linkId=''medications'') ]}'
+    - immunizationsItems: '{[ %QuestionnaireResponse.repeat(item).where(linkId=''immunizations'') ]}'
+    - proceduresItems: '{[ %QuestionnaireResponse.repeat(item).where(linkId=''procedures'') ]}'
+    - resultsSummary: '{{ %QuestionnaireResponse.answers(''results-summary'') }}'
+    - devicesSummary: '{{ %QuestionnaireResponse.answers(''devices-summary'') }}'
+    - resultsItems: '{[ %QuestionnaireResponse.repeat(item).where(linkId=''results'').where(item.where(linkId=''result-id'').answer.exists()) ]}'
+    - devicesItems: '{[ %QuestionnaireResponse.repeat(item).where(linkId=''devices'').where(item.where(linkId=''device-statement-id'').answer.exists()) ]}'

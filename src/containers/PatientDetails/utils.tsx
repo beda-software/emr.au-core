@@ -37,7 +37,6 @@ import { v4 as uuid4 } from 'uuid';
 
 import type { OverviewCard } from '@beda.software/emr/dist/containers/PatientDetails/PatientOverviewDynamic/components/StandardCard/types';
 import { formatHumanDateTime } from '@beda.software/emr/utils';
-import { extractBundleResources } from '@beda.software/fhir-react';
 import { isSuccess } from '@beda.software/remote-data';
 
 import {
@@ -406,83 +405,54 @@ function getUuid(map: Map<string, string>, key: string) {
     return map.get(key);
 }
 
-export function prepareIPSBundle(
-    composition: Composition,
-    relatedResourcesBundle: Bundle<
-        | Composition
-        | Patient
-        | Condition
-        | AllergyIntolerance
-        | MedicationStatement
-        | Immunization
-        | Procedure
-        | Practitioner
-    >,
-): Bundle {
-    const uuidStorage = new Map();
-    const resources = extractBundleResources(relatedResourcesBundle);
-    const patient = resources.Patient[0]!;
-    const practitioner = resources.Practitioner[0]!;
-    const initialBundle: Bundle = {
+const AU_PS_COMPOSITION_PROFILE = 'http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-composition';
+const AU_PS_BUNDLE_PROFILE = 'http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-bundle';
+const IPS_BUNDLE_PROFILE = 'http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips';
+
+function collectSectionReferences(sections: Composition['section']): string[] {
+    return (sections ?? []).flatMap((section) => [
+        ...(section.entry ?? []).map((entry) => entry.reference).filter((ref): ref is string => !!ref),
+        ...collectSectionReferences(section.section),
+    ]);
+}
+
+// Builds a FHIR document Bundle for one Composition: the Composition first, then its subject,
+// authors and section entries, all taken from the card's search bundle (which also holds the
+// resources of the patient's other Compositions, so only the referenced ones are kept).
+export function prepareIPSBundle(composition: Composition, relatedResourcesBundle: Bundle): Bundle {
+    const uuidStorage = new Map<string, string>();
+    const resourcesByReference = new Map<string, Resource>();
+    for (const entry of relatedResourcesBundle.entry ?? []) {
+        if (entry.resource?.id) {
+            resourcesByReference.set(`${entry.resource.resourceType}/${entry.resource.id}`, entry.resource);
+        }
+    }
+    const references = [
+        composition.subject?.reference,
+        ...(composition.author ?? []).map((author) => author.reference),
+        ...collectSectionReferences(composition.section),
+    ].filter((ref): ref is string => !!ref);
+    const referencedResources = [...new Set(references)]
+        .map((reference) => resourcesByReference.get(reference))
+        .filter((resource): resource is Resource => !!resource);
+    const isAuPS = composition.meta?.profile?.includes(AU_PS_COMPOSITION_PROFILE) ?? false;
+
+    return {
         resourceType: 'Bundle',
         type: 'document',
         meta: {
-            profile: ['http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips'],
+            profile: [isAuPS ? AU_PS_BUNDLE_PROFILE : IPS_BUNDLE_PROFILE],
         },
         identifier: {
-            system: 'http://hl7.org/fhir/uv/ips/ImplementationGuide/hl7.fhir.uv.ips',
-            value: uuid4(),
+            system: 'urn:ietf:rfc:3986',
+            value: `urn:uuid:${uuid4()}`,
         },
         timestamp: new Date().toISOString(),
-        entry: [
-            {
-                fullUrl: `urn:uuid:${getUuid(uuidStorage, 'Composition/' + composition.id)}`,
-                resource: assign_urn_uuid_to_references(uuidStorage, composition),
-            },
-            {
-                fullUrl: `urn:uuid:${getUuid(uuidStorage, 'Patient/' + patient.id)}`,
-                resource: assign_urn_uuid_to_references(uuidStorage, patient),
-            },
-            {
-                fullUrl: `urn:uuid:${getUuid(uuidStorage, 'Practitioner/' + practitioner.id)}`,
-                resource: assign_urn_uuid_to_references(uuidStorage, practitioner),
-            },
-        ],
+        entry: [composition, ...referencedResources].map((resource) => ({
+            fullUrl: `urn:uuid:${getUuid(uuidStorage, `${resource.resourceType}/${resource.id}`)}`,
+            resource: assign_urn_uuid_to_references(uuidStorage, resource),
+        })),
     };
-
-    const conditions = resources.Condition ?? [];
-    const allergies = resources.AllergyIntolerance ?? [];
-    const medicationStatements = resources.MedicationStatement ?? [];
-    const immunizations = resources.Immunization ?? [];
-    const procedures = resources.Procedure ?? [];
-    const resultBundle: Bundle = {
-        ...initialBundle,
-        entry: [
-            ...(initialBundle.entry ?? []),
-            ...conditions.map((condition) => ({
-                fullUrl: `urn:uuid:${getUuid(uuidStorage, 'Condition/' + condition.id)}`,
-                resource: assign_urn_uuid_to_references(uuidStorage, condition),
-            })),
-            ...allergies.map((allergy) => ({
-                fullUrl: `urn:uuid:${getUuid(uuidStorage, 'AllergyIntolerance/' + allergy.id)}`,
-                resource: assign_urn_uuid_to_references(uuidStorage, allergy),
-            })),
-            ...medicationStatements.map((medicationStatement) => ({
-                fullUrl: `urn:uuid:${getUuid(uuidStorage, 'MedicationStatement/' + medicationStatement.id)}`,
-                resource: assign_urn_uuid_to_references(uuidStorage, medicationStatement),
-            })),
-            ...immunizations.map((immunization) => ({
-                fullUrl: `urn:uuid:${getUuid(uuidStorage, 'Immunization/' + immunization.id)}`,
-                resource: assign_urn_uuid_to_references(uuidStorage, immunization),
-            })),
-            ...procedures.map((procedure) => ({
-                fullUrl: `urn:uuid:${getUuid(uuidStorage, 'Procedure/' + procedure.id)}`,
-                resource: assign_urn_uuid_to_references(uuidStorage, procedure),
-            })),
-        ],
-    };
-
-    return resultBundle;
 }
 
 export function prepareComposition(

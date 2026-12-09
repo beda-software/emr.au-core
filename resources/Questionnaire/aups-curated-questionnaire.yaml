@@ -1,0 +1,1423 @@
+id: aups-curated-questionnaire
+resourceType: Questionnaire
+name: aups-curated-questionnaire
+title: Australian Patient Summary (AUPS)
+status: active
+url: aups-curated-questionnaire
+meta:
+  profile:
+    - https://emr-core.beda.software/StructureDefinition/fhir-emr-questionnaire
+subjectType:
+  - Patient
+mapping:
+  - reference: urn:uuid:Mapping:curated-aups-extract
+launchContext:
+  - name:
+      code: Patient
+    type:
+      - Patient
+  - name:
+      code: Author
+    type:
+      - Practitioner
+      - Organization
+sourceQueries:
+  - reference: '#PatientConditionsBundle'
+  - reference: '#PatientAllergiesBundle'
+  - reference: '#PatientMedicationStatementsBundle'
+  - reference: '#PatientImmunizationsBundle'
+  - reference: '#PatientProceduresBundle'
+  - reference: '#PatientResultsBundle'
+  - reference: '#PatientDeviceUseStatementsBundle'
+contained:
+  - id: PatientConditionsBundle
+    type: transaction
+    entry:
+      - request:
+          url: /Condition?patient={{%Patient.id}}
+          method: GET
+    resourceType: Bundle
+  - id: PatientAllergiesBundle
+    type: transaction
+    entry:
+      - request:
+          url: /AllergyIntolerance?patient={{%Patient.id}}
+          method: GET
+    resourceType: Bundle
+  - id: PatientMedicationStatementsBundle
+    type: transaction
+    entry:
+      - request:
+          url: /MedicationStatement?subject={{%Patient.id}}
+          method: GET
+    resourceType: Bundle
+  - id: PatientImmunizationsBundle
+    type: transaction
+    entry:
+      - request:
+          url: /Immunization?patient={{%Patient.id}}
+          method: GET
+    resourceType: Bundle
+  - id: PatientProceduresBundle
+    type: transaction
+    entry:
+      - request:
+          url: /Procedure?patient={{%Patient.id}}
+          method: GET
+    resourceType: Bundle
+  - resourceType: Bundle
+    id: PatientResultsBundle
+    type: transaction
+    entry:
+      - request:
+          method: GET
+          url: /Observation?subject={{%Patient.id}}&category=laboratory
+  - resourceType: Bundle
+    id: PatientDeviceUseStatementsBundle
+    type: transaction
+    entry:
+      - request:
+          method: GET
+          url: /DeviceUseStatement?subject={{%Patient.id}}
+item:
+  - text: Author ID
+    type: string
+    linkId: author-id
+    hidden: true
+    initialExpression:
+      language: text/fhirpath
+      expression: '%Author.id'
+  - text: Author Resource Type
+    type: string
+    linkId: author-resource-type
+    hidden: true
+    initialExpression:
+      language: text/fhirpath
+      expression: '%Author.resourceType'
+  - type: group
+    linkId: sections-vertical-wizard-group
+    itemControl:
+      coding:
+        - code: wizard-vertical
+    item:
+      - text: Problems
+        type: group
+        linkId: problems-section
+        item:
+          - type: group
+            linkId: problems-voice-group
+            itemControl:
+              coding:
+                - code: group-voice
+            item:
+              - text: Problem
+                type: group
+                linkId: problems
+                repeats: true
+                itemControl:
+                  coding:
+                    - code: group-table
+                itemPopulationContext:
+                  name: condition
+                  language: text/fhirpath
+                  expression: '%PatientConditionsBundle.entry[0].resource.entry.resource'
+                item:
+                  - text: Condition ID
+                    type: string
+                    linkId: condition-id
+                    required: false
+                    hidden: true
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.id'
+                  - text: Problem or diagnosis
+                    type: choice
+                    linkId: condition-code
+                    required: true
+                    answerValueSet: https://healthterminologies.gov.au/fhir/ValueSet/clinical-condition-1
+                    entryFormat: Select problem or diagnosis
+                    preferredTerminologyServer: https://tx.ontoserver.csiro.au/fhir
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.code.coding'
+                  - text: Onset Date/Time
+                    type: dateTime
+                    linkId: condition-onset-datetime
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.onsetDateTime'
+                    helpText: When the problem or diagnosis was first diagnosed?
+                  - text: Clinical Status
+                    type: choice
+                    linkId: condition-clinical-status
+                    answerValueSet: http://hl7.org/fhir/ValueSet/condition-clinical
+                    entryFormat: Select clinical status
+                    preferredTerminologyServer: https://tx.ontoserver.csiro.au/fhir
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.clinicalStatus.coding'
+                  - text: Abatement Date/Time
+                    type: dateTime
+                    linkId: condition-abatement-datetime
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.abatementDateTime'
+                    enableWhenExpression:
+                      language: text/fhirpath
+                      expression: |-
+                        iif((%context.item.where(linkId='condition-clinical-status').answer.valueCoding.code.first() = 'inactive') or
+                        (%context.item.where(linkId='condition-clinical-status').answer.valueCoding.code.first() = 'resolved') or
+                        (%context.item.where(linkId='condition-clinical-status').answer.valueCoding.code.first() = 'remission'),
+                        true, false)
+                    helpText: When the problem or diagnosis was resolved?
+                  - text: Verification Status
+                    type: choice
+                    linkId: condition-verification-status
+                    answerValueSet: http://hl7.org/fhir/ValueSet/condition-ver-status
+                    entryFormat: Select verification status
+                    preferredTerminologyServer: https://tx.ontoserver.csiro.au/fhir
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.verificationStatus.coding'
+                  - text: Category
+                    type: choice
+                    linkId: condition-category
+                    repeats: false
+                    required: true
+                    answerValueSet: http://hl7.org/fhir/ValueSet/condition-category
+                    entryFormat: Select category
+                    preferredTerminologyServer: https://tx.ontoserver.csiro.au/fhir
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.category.coding'
+                  - text: Severity
+                    type: choice
+                    linkId: condition-severity
+                    answerValueSet: http://hl7.org/fhir/ValueSet/condition-severity
+                    entryFormat: Select severity
+                    preferredTerminologyServer: https://tx.ontoserver.csiro.au/fhir
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.severity.coding'
+                  - text: Notes
+                    type: text
+                    linkId: condition-notes
+                    entryFormat: Write here
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.note.text'
+              - text: Summary
+                type: text
+                linkId: problems-summary
+                readOnly: true
+                calculatedExpression:
+                  language: text/fhirpath
+                  expression: |-
+                    %resource.repeat(item)
+                      .where(linkId='problems')
+                      .select(
+                        iif(
+                          repeat(item)
+                            .where(linkId='condition-code')
+                            .answer.valueCoding.exists(),
+                          'Problem: '
+                            & repeat(item)
+                              .where(linkId='condition-code')
+                              .answer.valueCoding.display.first()
+                          & iif(
+                            repeat(item)
+                              .where(linkId='condition-category')
+                              .answer.valueCoding.exists(),
+                            '  \nCategory: '
+                              & repeat(item)
+                                .where(linkId='condition-category')
+                                .answer.valueCoding.display.first(),
+                            ''
+                          )
+                          & iif(
+                            repeat(item)
+                              .where(linkId='condition-clinical-status')
+                              .answer.valueCoding.exists(),
+                            '  \nClinical status: '
+                              & repeat(item)
+                                .where(linkId='condition-clinical-status')
+                                .answer.valueCoding.display.first(),
+                            ''
+                          )
+                          & iif(
+                            repeat(item)
+                              .where(linkId='condition-verification-status')
+                              .answer.valueCoding.exists(),
+                            '  \nVerification status: '
+                              & repeat(item)
+                                .where(linkId='condition-verification-status')
+                                .answer.valueCoding.display.first(),
+                            ''
+                          )
+                          & iif(
+                            repeat(item)
+                              .where(linkId='condition-severity')
+                              .answer.valueCoding.exists(),
+                            '  \nSeverity: '
+                              & repeat(item)
+                                .where(linkId='condition-severity')
+                                .answer.valueCoding.display.first(),
+                            ''
+                          )
+                          & iif(
+                            repeat(item)
+                              .where(linkId='condition-onset-datetime')
+                              .answer.valueDateTime.exists(),
+                            '  \nOnset: '
+                              & repeat(item)
+                                .where(linkId='condition-onset-datetime')
+                                .answer.valueDateTime.first().toString(),
+                            ''
+                          )
+                          & iif(
+                            repeat(item)
+                              .where(linkId='condition-abatement-datetime')
+                              .answer.valueDateTime.exists(),
+                            '\nAbatement: '
+                              & repeat(item)
+                                .where(linkId='condition-abatement-datetime')
+                                .answer.valueDateTime.first().toString(),
+                            ''
+                          )
+                          & iif(
+                            repeat(item)
+                              .where(linkId='condition-notes')
+                              .answer.valueString.exists(),
+                            '  \n\nNotes: '
+                              & repeat(item)
+                                .where(linkId='condition-notes')
+                                .answer.valueString.first(),
+                            ''
+                          ),
+                          ''
+                        )
+                      )
+                      .where($this != '')
+                      .join('\n\n\n')
+      - text: Allergies & Intolerances
+        type: group
+        linkId: allergies-section
+        item:
+          - type: group
+            linkId: allergies-voice-group
+            itemControl:
+              coding:
+                - code: group-voice
+            item:
+              - text: Allergy/Intolerance
+                type: group
+                linkId: allergies
+                repeats: true
+                itemControl:
+                  coding:
+                    - code: group-table
+                itemPopulationContext:
+                  name: allergy
+                  language: text/fhirpath
+                  expression: '%PatientAllergiesBundle.entry[0].resource.entry.resource'
+                item:
+                  - text: Allergy ID
+                    type: string
+                    linkId: allergy-id
+                    hidden: true
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.id'
+                  - text: Allergy or Intolerance
+                    type: choice
+                    linkId: allergy-code
+                    required: true
+                    answerValueSet: https://healthterminologies.gov.au/fhir/ValueSet/indicator-hypersensitivity-intolerance-to-substance-2
+                    entryFormat: Select allergy or intolerance
+                    preferredTerminologyServer: https://tx.ontoserver.csiro.au/fhir
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.code.coding'
+                  - text: Type
+                    type: choice
+                    linkId: allergy-type
+                    answerOption:
+                      - valueCoding:
+                          code: allergy
+                          system: http://hl7.org/fhir/allergy-intolerance-type
+                          display: Allergy
+                      - valueCoding:
+                          code: intolerance
+                          system: http://hl7.org/fhir/allergy-intolerance-type
+                          display: Intolerance
+                    entryFormat: Select type
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%Questionnaire.repeat(item).where(linkId=''allergy-type'').answerOption.valueCoding.where(code=%context.type)'
+                  - text: Onset Date/Time
+                    type: dateTime
+                    linkId: allergy-onset-datetime
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.onsetDateTime'
+                    helpText: When the allergy or intolerance was first diagnosed?
+                  - text: Clinical Status
+                    type: choice
+                    linkId: allergy-clinical-status
+                    answerValueSet: http://hl7.org/fhir/ValueSet/allergyintolerance-clinical
+                    entryFormat: Select clinical status
+                    preferredTerminologyServer: https://tx.ontoserver.csiro.au/fhir
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.clinicalStatus.coding'
+                  - text: Verification Status
+                    type: choice
+                    linkId: allergy-verification-status
+                    answerValueSet: http://hl7.org/fhir/ValueSet/allergyintolerance-verification
+                    entryFormat: Select verification status
+                    preferredTerminologyServer: https://tx.ontoserver.csiro.au/fhir
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.verificationStatus.coding'
+                  - text: Notes
+                    type: text
+                    linkId: allergy-notes
+                    entryFormat: Write here
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.note.text'
+                  - text: Reaction
+                    type: group
+                    linkId: allergy-reaction-group
+                    repeats: true
+                    itemPopulationContext:
+                      language: text/fhirpath
+                      expression: '%context.reaction'
+                    item:
+                      - text: Manifestation
+                        type: choice
+                        linkId: allergy-manifestation
+                        required: true
+                        answerValueSet: https://healthterminologies.gov.au/fhir/ValueSet/adverse-reaction-clinical-manifestation-1
+                        entryFormat: Select manifestation
+                        preferredTerminologyServer: https://tx.ontoserver.csiro.au/fhir
+                        initialExpression:
+                          language: text/fhirpath
+                          expression: '%context.manifestation.coding'
+                      - text: Severity
+                        type: choice
+                        linkId: allergy-severity
+                        answerOption:
+                          - valueCoding:
+                              code: mild
+                              system: http://hl7.org/fhir/reaction-event-severity
+                              display: Mild
+                          - valueCoding:
+                              code: moderate
+                              system: http://hl7.org/fhir/reaction-event-severity
+                              display: Moderate
+                          - valueCoding:
+                              code: severe
+                              system: http://hl7.org/fhir/reaction-event-severity
+                              display: Severe
+                        entryFormat: Select severity
+                        initialExpression:
+                          language: text/fhirpath
+                          expression: '%Questionnaire.repeat(item).where(linkId=''allergy-severity'').answerOption.valueCoding.where(code=%context.severity)'
+              - text: Summary
+                type: text
+                linkId: allergies-summary
+                readOnly: true
+                calculatedExpression:
+                  language: text/fhirpath
+                  expression: |-
+                    %resource.repeat(item)
+                      .where(linkId='allergies')
+                      .select(
+                        iif(
+                          repeat(item)
+                            .where(linkId='allergy-code')
+                            .answer.valueCoding.exists(),
+                          'Allergy: '
+                            & repeat(item)
+                              .where(linkId='allergy-code')
+                              .answer.valueCoding.display.first()
+                          & iif(
+                            repeat(item)
+                              .where(linkId='allergy-type')
+                              .answer.valueCoding.exists(),
+                            '  \nType: '
+                              & repeat(item)
+                                .where(linkId='allergy-type')
+                                .answer.valueCoding.display.first(),
+                            ''
+                          )
+                          & iif(
+                            repeat(item)
+                              .where(linkId='allergy-clinical-status')
+                              .answer.valueCoding.exists(),
+                            '  \nClinical status: '
+                              & repeat(item)
+                                .where(linkId='allergy-clinical-status')
+                                .answer.valueCoding.display.first(),
+                            ''
+                          )
+                          & iif(
+                            repeat(item)
+                              .where(linkId='allergy-verification-status')
+                              .answer.valueCoding.exists(),
+                            '  \nVerification status: '
+                              & repeat(item)
+                                .where(linkId='allergy-verification-status')
+                                .answer.valueCoding.display.first(),
+                            ''
+                          )
+                          & iif(
+                            repeat(item)
+                              .where(linkId='allergy-onset-datetime')
+                              .answer.valueDateTime.exists(),
+                            '  \nOnset: '
+                              & repeat(item)
+                                .where(linkId='allergy-onset-datetime')
+                                .answer.valueDateTime.first().toString(),
+                            ''
+                          )
+                          & iif(
+                            repeat(item)
+                              .where(linkId='allergy-reaction-group')
+                              .answer.exists(),
+                            '  \nReactions: '
+                              & repeat(item)
+                                .where(linkId='allergy-reaction-group')
+                                .select(
+                                  repeat(item)
+                                    .where(linkId='allergy-manifestation')
+                                    .answer.valueCoding.display.first()
+                                  & iif(
+                                    repeat(item)
+                                      .where(linkId='allergy-severity')
+                                      .answer.valueCoding.exists(),
+                                    ' ('
+                                      & repeat(item)
+                                        .where(linkId='allergy-severity')
+                                        .answer.valueCoding.display.first()
+                                      & ')',
+                                    ''
+                                  )
+                                )
+                                .where($this.exists())
+                                .join(', '),
+                            ''
+                          )
+                          & iif(
+                            repeat(item)
+                              .where(linkId='allergy-notes')
+                              .answer.valueString.exists(),
+                            '  \n\nNotes: '
+                              & repeat(item)
+                                .where(linkId='allergy-notes')
+                                .answer.valueString.first(),
+                            ''
+                          ),
+                          ''
+                        )
+                      )
+                      .where($this != '')
+                      .join('\n\n\n')
+      - text: Medications
+        type: group
+        linkId: medications-section
+        item:
+          - type: group
+            linkId: medications-voice-group
+            itemControl:
+              coding:
+                - code: group-voice
+            item:
+              - text: Medication
+                type: group
+                linkId: medications
+                repeats: true
+                itemControl:
+                  coding:
+                    - code: group-table
+                itemPopulationContext:
+                  name: medication
+                  language: text/fhirpath
+                  expression: '%PatientMedicationStatementsBundle.entry[0].resource.entry.resource'
+                item:
+                  - text: Medication Statement ID
+                    type: string
+                    linkId: medication-statement-id
+                    hidden: true
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.id'
+                  - text: AMT Code
+                    type: choice
+                    linkId: medication-amt-code
+                    answerValueSet: https://healthterminologies.gov.au/fhir/ValueSet/australian-medication-1
+                    entryFormat: Select AMT code
+                    preferredTerminologyServer: https://tx.ontoserver.csiro.au/fhir
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: |-
+                        %context.medicationCodeableConcept.coding
+                          .where(system = 'http://snomed.info/sct')
+                    choiceColumn:
+                      - forDisplay: true
+                        path: code + ' - ' + display
+                  - text: Effective Date/Time
+                    type: dateTime
+                    linkId: medication-effective-datetime
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.effectiveDateTime'
+                    helpText: When the medication is/was/will be taken?
+                  - text: Status
+                    type: choice
+                    linkId: medication-status
+                    answerOption:
+                      - valueCoding:
+                          code: active
+                          system: http://hl7.org/fhir/CodeSystem/medication-statement-status
+                          display: Active
+                      - valueCoding:
+                          code: completed
+                          system: http://hl7.org/fhir/CodeSystem/medication-statement-status
+                          display: Completed
+                      - valueCoding:
+                          code: entered-in-error
+                          system: http://hl7.org/fhir/CodeSystem/medication-statement-status
+                          display: Entered in Error
+                      - valueCoding:
+                          code: intended
+                          system: http://hl7.org/fhir/CodeSystem/medication-statement-status
+                          display: Intended
+                      - valueCoding:
+                          code: stopped
+                          system: http://hl7.org/fhir/CodeSystem/medication-statement-status
+                          display: Stopped
+                      - valueCoding:
+                          code: on-hold
+                          system: http://hl7.org/fhir/CodeSystem/medication-statement-status
+                          display: On Hold
+                      - valueCoding:
+                          code: unknown
+                          system: http://hl7.org/fhir/CodeSystem/medication-statement-status
+                          display: Unknown
+                      - valueCoding:
+                          code: not-taken
+                          system: http://hl7.org/fhir/CodeSystem/medication-statement-status
+                          display: Not Taken
+                    entryFormat: Select status
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%Questionnaire.repeat(item).where(linkId=''medication-status'').answerOption.valueCoding.where(code=%context.status)'
+                  - text: Asserted Date/Time
+                    type: dateTime
+                    linkId: medication-asserted-datetime
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.dateAsserted'
+                    helpText: When the statement was asserted?
+                  - text: Reason
+                    type: choice
+                    linkId: medication-reason
+                    answerValueSet: https://healthterminologies.gov.au/fhir/ValueSet/medication-reason-taken-1|1.1.0
+                    entryFormat: Select reason
+                    preferredTerminologyServer: https://tx.ontoserver.csiro.au/fhir
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.reasonCode.coding'
+                  - text: Dosage
+                    type: group
+                    linkId: medication-dosage
+                    repeats: true
+                    itemPopulationContext:
+                      language: text/fhirpath
+                      expression: '%context.dosage'
+                    item:
+                      - text: Amount
+                        type: string
+                        linkId: medication-dosage-amount
+                        entryFormat: Enter amount
+                        initialExpression:
+                          language: text/fhirpath
+                          expression: '%context.text'
+              - text: Summary
+                type: text
+                linkId: medications-summary
+                readOnly: true
+                calculatedExpression:
+                  language: text/fhirpath
+                  expression: |-
+                    %resource.repeat(item)
+                      .where(linkId='medications')
+                      .select(
+                        iif(
+                          repeat(item)
+                            .where(linkId='medication-amt-code')
+                            .answer.valueCoding.exists()
+                          or
+                          repeat(item)
+                            .where(linkId='medication-pbs-code')
+                            .answer.valueCoding.exists(),
+                          'Medication: '
+                            &
+                            iif(
+                              repeat(item)
+                                .where(linkId='medication-amt-code')
+                                .answer.valueCoding.exists(),
+                              repeat(item)
+                                .where(linkId='medication-amt-code')
+                                .answer.valueCoding.display.first(),
+                              ''
+                            )
+                            &
+                            iif(
+                              repeat(item)
+                                .where(linkId='medication-amt-code')
+                                .answer.valueCoding.exists()
+                              and
+                              repeat(item)
+                                .where(linkId='medication-pbs-code')
+                                .answer.valueCoding.exists(),
+                              ' • ',
+                              ''
+                            )
+                            &
+                            iif(
+                              repeat(item)
+                                .where(linkId='medication-pbs-code')
+                                .answer.valueCoding.exists(),
+                              repeat(item)
+                                .where(linkId='medication-pbs-code')
+                                .answer.valueCoding.display.first(),
+                              ''
+                            )
+                            & iif(
+                              repeat(item)
+                                .where(linkId='medication-amt-code')
+                                .answer.valueCoding.exists()
+                              or
+                              repeat(item)
+                                .where(linkId='medication-pbs-code')
+                                .answer.valueCoding.exists(),
+                              '  \nCodes: '
+                                &
+                                iif(
+                                  repeat(item)
+                                    .where(linkId='medication-amt-code')
+                                    .answer.valueCoding.exists(),
+                                  'AMT '
+                                    &
+                                    repeat(item)
+                                      .where(linkId='medication-amt-code')
+                                      .answer.valueCoding.code.first(),
+                                  ''
+                                )
+                                &
+                                iif(
+                                  repeat(item)
+                                    .where(linkId='medication-amt-code')
+                                    .answer.valueCoding.exists()
+                                  and
+                                  repeat(item)
+                                    .where(linkId='medication-pbs-code')
+                                    .answer.valueCoding.exists(),
+                                  ' • ',
+                                  ''
+                                )
+                                &
+                                iif(
+                                  repeat(item)
+                                    .where(linkId='medication-pbs-code')
+                                    .answer.valueCoding.exists(),
+                                  'PBS '
+                                    &
+                                    repeat(item)
+                                      .where(linkId='medication-pbs-code')
+                                      .answer.valueCoding.code.first()
+                                    & ' ('
+                                    & repeat(item)
+                                      .where(linkId='medication-pbs-code')
+                                      .answer.valueCoding.display.first()
+                                    & ')',
+                                  ''
+                                ),
+                              ''
+                            )
+                            & iif(
+                              repeat(item)
+                                .where(linkId='medication-status')
+                                .answer.valueCoding.exists(),
+                              '  \nStatus: '
+                                &
+                                repeat(item)
+                                  .where(linkId='medication-status')
+                                  .answer.valueCoding.display.first(),
+                              ''
+                            )
+                            & '  \nEffective: '
+                            &
+                            repeat(item)
+                              .where(linkId='medication-effective-datetime')
+                              .answer.valueDateTime.first()
+                              .toString()
+                            & '  \nAsserted: '
+                            &
+                            repeat(item)
+                              .where(linkId='medication-asserted-datetime')
+                              .answer.valueDateTime.first()
+                              .toString()
+                            & iif(
+                              repeat(item)
+                                .where(linkId='medication-reason')
+                                .answer.valueCoding.exists(),
+                              '  \nReason: '
+                                &
+                                repeat(item)
+                                  .where(linkId='medication-reason')
+                                  .answer.valueCoding.display.first(),
+                              ''
+                            )
+                            &
+                            iif(
+                              repeat(item)
+                                .where(linkId='medication-dosage')
+                                .select(
+                                  repeat(item)
+                                    .where(linkId='medication-dosage-amount')
+                                    .answer.valueString
+                                )
+                                .where($this != '')
+                                .exists(),
+                              '  \nDosage: '
+                                &
+                                repeat(item)
+                                  .where(linkId='medication-dosage')
+                                  .select(
+                                    repeat(item)
+                                      .where(linkId='medication-dosage-amount')
+                                      .answer.valueString
+                                  )
+                                  .where($this != '')
+                                  .join('; '),
+                              ''
+                            ),
+                          ''
+                        )
+                      )
+                      .where($this != '')
+                      .join('\n\n\n')
+      - text: Immunizations
+        type: group
+        linkId: immunizations-section
+        item:
+          - type: group
+            linkId: immunizations-voice-group
+            itemControl:
+              coding:
+                - code: group-voice
+            item:
+              - text: Immunization
+                type: group
+                linkId: immunizations
+                repeats: true
+                itemControl:
+                  coding:
+                    - code: group-table
+                itemPopulationContext:
+                  name: immunization
+                  language: text/fhirpath
+                  expression: '%PatientImmunizationsBundle.entry[0].resource.entry.resource'
+                item:
+                  - text: Immunization ID
+                    type: string
+                    linkId: immunization-id
+                    hidden: true
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.id'
+                  - text: AMT Code
+                    type: choice
+                    linkId: immunization-vaccine-amt-code
+                    answerValueSet: https://healthterminologies.gov.au/fhir/ValueSet/amt-vaccine-1
+                    entryFormat: Select AMT code
+                    preferredTerminologyServer: https://tx.ontoserver.csiro.au/fhir
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.vaccineCode.coding.where(system=''http://snomed.info/sct'').first()'
+                  - text: AIR Code
+                    type: choice
+                    linkId: immunization-vaccine-air-code
+                    answerValueSet: https://healthterminologies.gov.au/fhir/ValueSet/australian-immunisation-register-vaccine-1
+                    entryFormat: Select AIR code
+                    preferredTerminologyServer: https://tx.ontoserver.csiro.au/fhir
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.vaccineCode.coding.where(system=''https://www.humanservices.gov.au/organisations/health-professionals/enablers/air-vaccine-code-formats'').first()'
+                  - text: Occurrence Date/Time
+                    type: dateTime
+                    linkId: immunization-occurrence-datetime
+                    required: true
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.occurrenceDateTime'
+                    helpText: The date/time when the immunization is/was/will be administered
+                  - text: Status
+                    type: choice
+                    linkId: immunization-status
+                    required: true
+                    answerOption:
+                      - valueCoding:
+                          code: completed
+                          system: http://hl7.org/fhir/event-status
+                          display: Completed
+                      - valueCoding:
+                          code: entered-in-error
+                          system: http://hl7.org/fhir/event-status
+                          display: Entered in Error
+                      - valueCoding:
+                          code: not-done
+                          system: http://hl7.org/fhir/event-status
+                          display: Not Done
+                    entryFormat: Select status
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%Questionnaire.repeat(item).where(linkId=''immunization-status'').answerOption.valueCoding.where(code=%context.status).first()'
+                  - text: Primary Source
+                    type: boolean
+                    linkId: immunization-primary-source
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.primarySource'
+                    helpText: Indicates whether the data was recorded by the provider who administered the vaccine
+                  - text: Vaccine Lot Number
+                    type: string
+                    linkId: immunization-lot-number
+                    entryFormat: Enter lot number
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.lotNumber'
+                  - text: Notes
+                    type: text
+                    linkId: immunization-notes
+                    entryFormat: Write here
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.note.first().text'
+              - text: Summary
+                type: text
+                linkId: immunizations-summary
+                readOnly: true
+                calculatedExpression:
+                  language: text/fhirpath
+                  expression: |-
+                    %resource.repeat(item)
+                      .where(linkId='immunizations')
+                      .select(
+                        iif(
+                          repeat(item)
+                            .where(linkId='immunization-vaccine-amt-code')
+                            .answer.valueCoding.exists()
+                          or
+                          repeat(item)
+                            .where(linkId='immunization-vaccine-air-code')
+                            .answer.valueCoding.exists()
+                          or
+                          repeat(item)
+                            .where(linkId='immunization-status')
+                            .answer.valueCoding.exists()
+                          or
+                          repeat(item)
+                            .where(linkId='immunization-occurrence-datetime')
+                            .answer.valueDateTime.exists()
+                          or
+                          repeat(item)
+                            .where(linkId='immunization-primary-source')
+                            .answer.valueBoolean.exists()
+                          or
+                          repeat(item)
+                            .where(linkId='immunization-lot-number')
+                            .answer.valueString.exists()
+                          or
+                          repeat(item)
+                            .where(linkId='immunization-notes')
+                            .answer.valueString.exists(),
+                          iif(
+                            repeat(item)
+                              .where(linkId='immunization-vaccine-amt-code')
+                              .answer.valueCoding.exists(),
+                            'AMT Code: '
+                              & repeat(item)
+                                .where(linkId='immunization-vaccine-amt-code')
+                                .answer.valueCoding.display.first()
+                              & '  \n',
+                            ''
+                          )
+                          & iif(
+                            repeat(item)
+                              .where(linkId='immunization-vaccine-air-code')
+                              .answer.valueCoding.exists(),
+                            'AIR Code: '
+                              & repeat(item)
+                                .where(linkId='immunization-vaccine-air-code')
+                                .answer.valueCoding.display.first()
+                              & '  \n',
+                            ''
+                          )
+                          & iif(
+                            repeat(item)
+                              .where(linkId='immunization-status')
+                              .answer.valueCoding.exists(),
+                            'Status: '
+                              & repeat(item)
+                                .where(linkId='immunization-status')
+                                .answer.valueCoding.display.first()
+                              & '  \n',
+                            ''
+                          )
+                          & iif(
+                            repeat(item)
+                              .where(linkId='immunization-occurrence-datetime')
+                              .answer.valueDateTime.exists(),
+                            'Occurred: '
+                              & repeat(item)
+                                .where(linkId='immunization-occurrence-datetime')
+                                .answer.valueDateTime.first()
+                                .toString()
+                              & '  \n',
+                            ''
+                          )
+                          & iif(
+                            repeat(item)
+                              .where(linkId='immunization-primary-source')
+                              .answer.valueBoolean.exists(),
+                            'Source: '
+                              & iif(
+                                repeat(item)
+                                  .where(linkId='immunization-primary-source')
+                                  .answer.valueBoolean.first(),
+                                'Primary',
+                                'Not primary'
+                              )
+                              & '  \n',
+                            ''
+                          )
+                          & iif(
+                            repeat(item)
+                              .where(linkId='immunization-lot-number')
+                              .answer.valueString.exists(),
+                            'Lot: '
+                              & repeat(item)
+                                .where(linkId='immunization-lot-number')
+                                .answer.valueString.first()
+                              & '  \n',
+                            ''
+                          )
+                          & iif(
+                            repeat(item)
+                              .where(linkId='immunization-notes')
+                              .answer.valueString.exists(),
+                            '\nNotes: '
+                              & repeat(item)
+                                .where(linkId='immunization-notes')
+                                .answer.valueString.first(),
+                            ''
+                          ),
+                          ''
+                        )
+                      )
+                      .where($this != '')
+                      .join('\n\n')                  
+      - text: Procedures
+        type: group
+        linkId: procedures-section
+        item:
+          - type: group
+            linkId: procedures-voice-group
+            itemControl:
+              coding:
+                - code: group-voice
+            item:
+              - text: Procedure
+                type: group
+                linkId: procedures
+                repeats: true
+                itemControl:
+                  coding:
+                    - code: group-table
+                itemPopulationContext:
+                  name: procedure
+                  language: text/fhirpath
+                  expression: '%PatientProceduresBundle.entry[0].resource.entry.resource'
+                item:
+                  - text: Procedure ID
+                    type: string
+                    linkId: procedure-id
+                    hidden: true
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.id'
+                  - text: Procedure
+                    type: choice
+                    linkId: procedure-code
+                    required: true
+                    answerValueSet: https://healthterminologies.gov.au/fhir/ValueSet/procedure-1
+                    entryFormat: Select procedure
+                    preferredTerminologyServer: https://tx.ontoserver.csiro.au/fhir
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.code.coding'
+                  - text: Performed Date/Time
+                    type: dateTime
+                    linkId: procedure-performed-datetime
+                    required: true
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.performedDateTime | %context.performedPeriod.start'
+                    helpText: The date/time when the procedure is/was/will be performed
+                  - text: Status
+                    type: choice
+                    linkId: procedure-status
+                    required: true
+                    answerOption:
+                      - valueCoding:
+                          code: preparation
+                          system: http://hl7.org/fhir/event-status
+                          display: Preparation
+                      - valueCoding:
+                          code: in-progress
+                          system: http://hl7.org/fhir/event-status
+                          display: In Progress
+                      - valueCoding:
+                          code: not-done
+                          system: http://hl7.org/fhir/event-status
+                          display: Not Done
+                      - valueCoding:
+                          code: on-hold
+                          system: http://hl7.org/fhir/event-status
+                          display: On Hold
+                      - valueCoding:
+                          code: stopped
+                          system: http://hl7.org/fhir/event-status
+                          display: Stopped
+                      - valueCoding:
+                          code: completed
+                          system: http://hl7.org/fhir/event-status
+                          display: Completed
+                      - valueCoding:
+                          code: entered-in-error
+                          system: http://hl7.org/fhir/event-status
+                          display: Entered in Error
+                      - valueCoding:
+                          code: unknown
+                          system: http://hl7.org/fhir/event-status
+                          display: Unknown
+                    entryFormat: Select status
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%Questionnaire.repeat(item).where(linkId=''procedure-status'').answerOption.valueCoding.where(code=%context.status)'
+                  - text: Reason for procedure
+                    type: choice
+                    linkId: procedure-reason
+                    answerValueSet: http://hl7.org/fhir/ValueSet/procedure-reason
+                    preferredTerminologyServer: https://tx.ontoserver.csiro.au/fhir
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.reasonCode.coding'
+              - text: Summary
+                type: text
+                linkId: procedures-summary
+                readOnly: true
+                calculatedExpression:
+                  language: text/fhirpath
+                  expression: |-
+                    %resource.repeat(item)
+                      .where(linkId='procedures')
+                      .select(
+                        iif(
+                          repeat(item)
+                            .where(linkId='procedure-code')
+                            .answer.valueCoding.exists(),
+                          'Procedure: '
+                            & repeat(item)
+                              .where(linkId='procedure-code')
+                              .answer.valueCoding.display.first()
+                          & iif(
+                            repeat(item)
+                              .where(linkId='procedure-status')
+                              .answer.valueCoding.exists(),
+                            '  \nStatus: '
+                              & repeat(item)
+                                .where(linkId='procedure-status')
+                                .answer.valueCoding.display.first(),
+                            ''
+                          )
+                          & iif(
+                            repeat(item)
+                              .where(linkId='procedure-performed-datetime')
+                              .answer.valueDateTime.exists(),
+                            '  \nPerformed: '
+                              & repeat(item)
+                                .where(linkId='procedure-performed-datetime')
+                                .answer.valueDateTime.first().toString(),
+                            ''
+                          )
+                          & iif(
+                            repeat(item)
+                              .where(linkId='procedure-reason')
+                              .answer.valueCoding.exists(),
+                            '  \n\nReason:  \n'
+                              & repeat(item)
+                                .where(linkId='procedure-reason')
+                                .answer.valueCoding.display.first(),
+                            ''
+                          ),
+                          ''
+                        )
+                      )
+                      .where($this != '')
+                      .join('\n\n\n')
+      - linkId: results-section
+        text: Results
+        type: group
+        item:
+          - linkId: results-voice-group
+            type: group
+            itemControl:
+              coding:
+                - code: group-voice
+            item:
+              - linkId: results
+                text: Result
+                type: group
+                repeats: true
+                itemControl:
+                  coding:
+                    - code: group-table
+                itemPopulationContext:
+                  name: result
+                  language: text/fhirpath
+                  expression: '%PatientResultsBundle.entry[0].resource.entry.resource'
+                item:
+                  - linkId: result-id
+                    text: Observation ID
+                    type: string
+                    readOnly: true
+                    hidden: true
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.id'
+                  - linkId: result-name
+                    text: Test
+                    type: string
+                    readOnly: true
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: iif(%context.code.text.exists(), %context.code.text, %context.code.coding.display.first())
+                  - linkId: result-value
+                    text: Result
+                    type: string
+                    readOnly: true
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: iif(%context.valueQuantity.exists(), %context.valueQuantity.value.toString() + ' ' + %context.valueQuantity.unit, iif(%context.valueCodeableConcept.exists(), iif(%context.valueCodeableConcept.text.exists(), %context.valueCodeableConcept.text, %context.valueCodeableConcept.coding.display.first()), iif(%context.valueString.exists(), %context.valueString, iif(%context.hasMember.exists(), 'Panel', %context.dataAbsentReason.coding.display.first()))))
+                  - linkId: result-date
+                    text: Date/Time
+                    type: dateTime
+                    readOnly: true
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.effectiveDateTime'
+                  - linkId: result-status
+                    text: Status
+                    type: string
+                    readOnly: true
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.status'
+              - linkId: results-summary
+                text: Summary
+                type: text
+                readOnly: true
+                calculatedExpression:
+                  language: text/fhirpath
+                  expression: '%resource.repeat(item).where(linkId=''results'').select(iif(repeat(item).where(linkId=''result-name'').answer.exists(), ''Test: '' & repeat(item).where(linkId=''result-name'').answer.valueString.first().toString() & ''  \n'', '''') & iif(repeat(item).where(linkId=''result-value'').answer.exists(), ''Result: '' & repeat(item).where(linkId=''result-value'').answer.valueString.first().toString() & ''  \n'', '''') & iif(repeat(item).where(linkId=''result-date'').answer.exists(), ''Date: '' & repeat(item).where(linkId=''result-date'').answer.valueDateTime.first().toString() & ''  \n'', '''')).where($this != '''').join(''\n\n'')'
+      - linkId: devices-section
+        text: Medical Devices
+        type: group
+        item:
+          - linkId: devices-voice-group
+            type: group
+            itemControl:
+              coding:
+                - code: group-voice
+            item:
+              - linkId: devices
+                text: Device
+                type: group
+                repeats: true
+                itemControl:
+                  coding:
+                    - code: group-table
+                itemPopulationContext:
+                  name: device
+                  language: text/fhirpath
+                  expression: '%PatientDeviceUseStatementsBundle.entry[0].resource.entry.resource'
+                item:
+                  - linkId: device-statement-id
+                    text: Device Use Statement ID
+                    type: string
+                    readOnly: true
+                    hidden: true
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.id'
+                  - linkId: device-name
+                    text: Device
+                    type: string
+                    readOnly: true
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.device.display'
+                  - linkId: device-status
+                    text: Status
+                    type: string
+                    readOnly: true
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.status'
+                  - linkId: device-recorded-on
+                    text: Recorded On
+                    type: dateTime
+                    readOnly: true
+                    initialExpression:
+                      language: text/fhirpath
+                      expression: '%context.recordedOn'
+              - linkId: devices-summary
+                text: Summary
+                type: text
+                readOnly: true
+                calculatedExpression:
+                  language: text/fhirpath
+                  expression: '%resource.repeat(item).where(linkId=''devices'').select(iif(repeat(item).where(linkId=''device-name'').answer.exists(), ''Device: '' & repeat(item).where(linkId=''device-name'').answer.valueString.first().toString() & ''  \n'', '''') & iif(repeat(item).where(linkId=''device-status'').answer.exists(), ''Status: '' & repeat(item).where(linkId=''device-status'').answer.valueString.first().toString() & ''  \n'', '''')).where($this != '''').join(''\n\n'')'
+      - text: Document
+        type: group
+        linkId: document-section
+        item:
+          - text: Document Title
+            type: string
+            linkId: composition-title
+            initialExpression:
+              language: text/fhirpath
+              expression: '%Patient.name.first().given.first() + '' '' + %Patient.name.first().family + '' AUPS document'''
+          - text: Patient Information
+            type: group
+            linkId: patient-information
+            item:
+              - text: Patient ID
+                type: string
+                linkId: patient-id
+                hidden: true
+                initialExpression:
+                  language: text/fhirpath
+                  expression: '%Patient.id'
+              - text: Name
+                type: string
+                linkId: patient-name
+                readOnly: true
+                initialExpression:
+                  language: text/fhirpath
+                  expression: '%Patient.name.first().given.first() + '' '' + %Patient.name.first().family'
+              - text: Medicare Number
+                type: string
+                linkId: patient-medicare-number
+                readOnly: true
+                initialExpression:
+                  language: text/fhirpath
+                  expression: '%Patient.identifier.where(system=''http://ns.electronichealth.net.au/id/medicare-number'').first().value'
+              - text: Gender
+                type: string
+                linkId: patient-gender
+                readOnly: true
+                initialExpression:
+                  language: text/fhirpath
+                  expression: '%Patient.gender'
+              - text: Birth Date
+                type: date
+                linkId: patient-birthDate
+                readOnly: true
+                initialExpression:
+                  language: text/fhirpath
+                  expression: '%Patient.birthDate'
+              - type: display
+                _text:
+                  cqfExpression:
+                    language: text/fhirpath
+                    expression: |-
+                      iif(
+                        (
+                          %resource.repeat(item).where(linkId='problems-summary').first().answer.valueString.exists()
+                          or %resource.repeat(item).where(linkId='allergies-summary').first().answer.valueString.exists()
+                          or %resource.repeat(item).where(linkId='social-history-summary').first().answer.valueString.exists()
+                          or %resource.repeat(item).where(linkId='procedures-summary').first().answer.valueString.exists()
+                          or %resource.repeat(item).where(linkId='medications-summary').first().answer.valueString.exists()
+                          or %resource.repeat(item).where(linkId='immunizations-summary').first().answer.valueString.exists()
+                          or %resource.repeat(item).where(linkId='vital-signs-summary').first().answer.valueString.exists()
+                        ),
+                        (
+                          iif(
+                            %resource.repeat(item).where(linkId='problems-summary').first().answer.valueString.exists(),
+                            '### Problems' & '\n\n' & %resource.repeat(item).where(linkId='problems-summary').first().answer.valueString.first(),
+                            ''
+                          )
+                          |
+                          iif(
+                            %resource.repeat(item).where(linkId='allergies-summary').first().answer.valueString.exists(),
+                            '### Allergies & Intolerances' & '\n\n' & %resource.repeat(item).where(linkId='allergies-summary').first().answer.valueString.first(),
+                            ''
+                          )
+                          |
+                          iif(
+                            %resource.repeat(item).where(linkId='social-history-summary').first().answer.valueString.exists(),
+                            '### Social History' & '\n\n' & %resource.repeat(item).where(linkId='social-history-summary').first().answer.valueString.first(),
+                            ''
+                          )
+                          |
+                          iif(
+                            %resource.repeat(item).where(linkId='procedures-summary').first().answer.valueString.exists(),
+                            '### Procedures' & '\n\n' & %resource.repeat(item).where(linkId='procedures-summary').first().answer.valueString.first(),
+                            ''
+                          )
+                          |
+                          iif(
+                            %resource.repeat(item).where(linkId='medications-summary').first().answer.valueString.exists(),
+                            '### Medications' & '\n\n' & %resource.repeat(item).where(linkId='medications-summary').first().answer.valueString.first(),
+                            ''
+                          )
+                          |
+                          iif(
+                            %resource.repeat(item).where(linkId='immunizations-summary').first().answer.valueString.exists(),
+                            '### Immunizations' & '\n\n' & %resource.repeat(item).where(linkId='immunizations-summary').first().answer.valueString.first(),
+                            ''
+                          )
+                          |
+                          iif(
+                            %resource.repeat(item).where(linkId='vital-signs-summary').first().answer.valueString.exists(),
+                            '### Vital Signs' & '\n\n' & %resource.repeat(item).where(linkId='vital-signs-summary').first().answer.valueString.first(),
+                            ''
+                          )
+                        ).where($this != '').join('\n\n\n'),
+                        'No summary sections completed yet.'
+                      )
+                linkId: encounter-summary
+                itemControl:
+                  coding:
+                    - code: markdown
+          - text: Document Date
+            type: dateTime
+            linkId: composition-date
+            required: true
