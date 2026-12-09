@@ -64,18 +64,18 @@ export function useLaunchApp({ app, patient, encounter }: SmartAppProps) {
     const launchApp = async () => {
         const clientId = app.id!;
         const windowKey = `${clientId}-${patient.id}`;
-        let appWindow: Window | null = null;
-        if (POPUP_APP_IDS.has(clientId)) {
+        const isPopupApp = POPUP_APP_IDS.has(clientId);
+        if (isPopupApp) {
             const openWindow = openAppWindows.get(windowKey);
             if (openWindow && !openWindow.closed) {
                 openWindow.focus();
                 return;
             }
-            // Open before any await: browsers only allow pop-ups opened as part of the click.
-            appWindow = window.open('', '_blank', popupWindowFeatures());
-            if (appWindow) {
-                openAppWindows.set(windowKey, appWindow);
-            }
+        }
+        // Open before any await: browsers only allow new windows and tabs opened as part of the click.
+        const appWindow = window.open('', '_blank', isPopupApp ? popupWindowFeatures() : undefined);
+        if (appWindow && isPopupApp) {
+            openAppWindows.set(windowKey, appWindow);
         }
 
         const launchParams: LaunchProps = {
