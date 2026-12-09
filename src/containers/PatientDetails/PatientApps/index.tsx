@@ -25,7 +25,19 @@ interface SmartAppProps {
 }
 
 const POPUP_APP_IDS = new Set(['coviu-dev', 'coviu-dev-practitioner', 'coviu-dev-patient']);
-const POPUP_WINDOW_FEATURES = 'popup,width=480,height=900';
+const POPUP_WIDTH = 480;
+const POPUP_HEIGHT = 900;
+
+function popupWindowFeatures() {
+    // availLeft/availTop are non-standard and missing from lib.dom, but without them a pop-up from an EMR on a
+    // secondary monitor would land on the primary one.
+    const { availLeft = 0, availTop = 0, availWidth } = window.screen as Screen & {
+        availLeft?: number;
+        availTop?: number;
+    };
+    const left = availLeft + availWidth - POPUP_WIDTH;
+    return `popup,width=${POPUP_WIDTH},height=${POPUP_HEIGHT},left=${left},top=${availTop}`;
+}
 
 const openAppWindows = new Map<string, Window>();
 
@@ -60,7 +72,7 @@ export function useLaunchApp({ app, patient, encounter }: SmartAppProps) {
                 return;
             }
             // Open before any await: browsers only allow pop-ups opened as part of the click.
-            appWindow = window.open('', '_blank', POPUP_WINDOW_FEATURES);
+            appWindow = window.open('', '_blank', popupWindowFeatures());
             if (appWindow) {
                 openAppWindows.set(windowKey, appWindow);
             }
