@@ -1,4 +1,4 @@
-import { Bundle, CompositionSection, BundleEntry, Reference, FhirResource } from 'fhir/r4b';
+import { Bundle, CompositionSection, BundleEntry, CodeableConcept, Reference, FhirResource } from 'fhir/r4b';
 
 import { formatHumanDate, formatHumanDateTime } from '@beda.software/emr/utils';
 import { extractBundleResources } from '@beda.software/fhir-react';
@@ -23,19 +23,25 @@ export interface ResourcFetchInfo {
     additional?: string;
 }
 
+// many servers send only coding.display (no text), so fall back to the first coding's display, then its code
+function codeLabel(concept: CodeableConcept | undefined) {
+    const coding = concept?.coding?.find((c) => c.display) ?? concept?.coding?.[0];
+    return concept?.text ?? coding?.display ?? coding?.code ?? 'No info';
+}
+
 function getResourceMainInfo(resource: FhirResource): ResourcFetchInfo {
     if (resource.resourceType === 'Condition') {
         return {
             resourceType: resource.resourceType,
             resourceId: resource.id!,
-            main: resource.code?.text ?? 'No info',
+            main: codeLabel(resource.code),
         };
     }
     if (resource.resourceType === 'AllergyIntolerance') {
         return {
             resourceType: resource.resourceType,
             resourceId: resource.id!,
-            main: resource.code?.text ?? 'No info',
+            main: codeLabel(resource.code),
         };
     }
 
@@ -43,7 +49,7 @@ function getResourceMainInfo(resource: FhirResource): ResourcFetchInfo {
         return {
             resourceType: resource.resourceType,
             resourceId: resource.id!,
-            main: resource.vaccineCode?.text ?? 'No info',
+            main: codeLabel(resource.vaccineCode),
             additional: resource.occurrenceDateTime
                 ? `Date: ${formatHumanDate(resource.occurrenceDateTime)}`
                 : undefined,
@@ -54,7 +60,7 @@ function getResourceMainInfo(resource: FhirResource): ResourcFetchInfo {
         return {
             resourceType: resource.resourceType,
             resourceId: resource.id!,
-            main: resource.medicationCodeableConcept?.text ?? 'No info',
+            main: codeLabel(resource.medicationCodeableConcept),
             additional: resource.dosage ? `Dosage: ${resource.dosage[0].text}` : undefined,
         };
     }
@@ -63,7 +69,7 @@ function getResourceMainInfo(resource: FhirResource): ResourcFetchInfo {
         return {
             resourceType: resource.resourceType,
             resourceId: resource.id!,
-            main: resource.medicationCodeableConcept?.text ?? 'No info',
+            main: codeLabel(resource.medicationCodeableConcept),
             additional: resource.dosageInstruction ? `Dosage: ${resource.dosageInstruction[0].text}` : undefined,
         };
     }
@@ -73,8 +79,8 @@ function getResourceMainInfo(resource: FhirResource): ResourcFetchInfo {
             resourceType: resource.resourceType,
             resourceId: resource.id!,
             main:
-                `Observation: ${resource.code?.coding?.[0].display ?? 'No info'}. ` +
-                `Value: ${resource.valueQuantity ? resource.valueQuantity.value + ' ' + resource.valueQuantity.unit : ''}`,
+                `Observation: ${codeLabel(resource.code)}. ` +
+                `Value: ${resource.valueQuantity ? `${resource.valueQuantity.value} ${resource.valueQuantity.unit ?? resource.valueQuantity.code ?? ''}`.trim() : ''}`,
             additional: resource.effectiveDateTime
                 ? `Date: ${formatHumanDateTime(resource.effectiveDateTime)}`
                 : undefined,
@@ -92,7 +98,10 @@ function getSectionRelatedResources(entries: BundleEntry[], sectionRelatedResour
             continue;
         }
 
-        const relatedEntry = entries.find((entry) => entry.resource?.id === resourceId);
+        // match the entry's fullUrl first: a urn:uuid reference need not equal the resource's own id
+        const relatedEntry =
+            entries.find((entry) => entry.fullUrl === relatedResourceRef.reference) ??
+            entries.find((entry) => entry.resource?.id === resourceId);
         if (relatedEntry === undefined) {
             continue;
         }

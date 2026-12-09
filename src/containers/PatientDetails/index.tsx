@@ -1,6 +1,6 @@
 import { Patient } from 'fhir/r4b';
 import React from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes, useParams } from 'react-router-dom';
 
 import { PageContainer } from '@beda.software/emr/dist/components/BaseLayout/PageContainer/index';
 import { PatientDashboardProvider } from '@beda.software/emr/dist/components/Dashboard/contexts';
@@ -26,7 +26,8 @@ import { ResourcesTabRoutes } from './ResourcesTabRoutes';
 import { S } from './styles';
 import { EPIC_PATIENT_ID } from '../App/layout';
 
-const getName = compileAsFirst<Patient, string>("Patient.name.given.first() + ' ' + Patient.name.family");
+// name.first(): with several names, `Patient.name.family` is a collection and `+` throws, blanking the page
+const getName = compileAsFirst<Patient, string>("Patient.name.first().given.first() + ' ' + Patient.name.first().family");
 
 const tabs: Array<Tab<WithId<Patient>>> = [
     {
@@ -103,14 +104,17 @@ if (
 
 export function PatientDetails() {
     const isEpic = config.baseURL === authProvidersConfig[AuthProvider.Epic].baseUrl;
-    const isOrionHealth = config.baseURL === authProvidersConfig[AuthProvider.OrionHealth].baseUrl;
+    // these servers don't support Patient?_id= search, so the patient is read directly
+    const readPatientById = [AuthProvider.OrionHealth, AuthProvider.OracleHIE, AuthProvider.OracleDDFS].some(
+        (provider) => config.baseURL === authProvidersConfig[provider].baseUrl,
+    );
 
     return (
         <PatientDashboardProvider dashboard={dashboard}>
             {isEpic ? (
                 <EpicPatientDetails />
-            ) : isOrionHealth ? (
-                <OrionHealthPatientDetails />
+            ) : readPatientById ? (
+                <ReadByIdPatientDetails />
             ) : (
                 <ResourceDetailPage<Patient>
                     resourceType="Patient"
@@ -156,11 +160,12 @@ function EpicPatientDetails() {
     );
 }
 
-function OrionHealthPatientDetails() {
+function ReadByIdPatientDetails() {
+    const { id } = useParams<{ id: string }>();
     const [response] = useService(() => {
         return service<Patient>({
             method: 'GET',
-            url: `/Patient/GE3DQMRZHE4UAU2ZKNPUC`,
+            url: `/Patient/${id}`,
             ...(config.baseURL === authProvidersConfig[AuthProvider.OrionHealth].baseUrl
                 ? { headers: { 'Cache-Control': null } }
                 : {}),

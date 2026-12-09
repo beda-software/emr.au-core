@@ -21,6 +21,11 @@ export enum AuthProvider {
     Nuvyta = 'Nuvyta',
     fhirworks = 'fhirworks',
     elitemx = 'elitemx',
+    HL7AUReference = 'hl7-au-reference',
+    OracleHIE = 'oracle-hie',
+    HealthIntersectionsIPS = 'health-intersections-ips',
+    PatientPortalHAPI = 'patient-portal-hapi',
+    OracleDDFS = 'oracle-ddfs',
 }
 
 export interface SharedCredentials {
@@ -45,7 +50,8 @@ export interface AuthClientConfigParams {
     tabTitle: string;
     message: string;
     sharedCredentials?: SharedCredentials;
-    headers?: { [key in string]: string };
+    // a null value drops a default header (e.g. Cache-Control when the server's CORS preflight doesn't allow it)
+    headers?: { [key in string]: string | null };
 }
 
 export type SignInStrategy =
@@ -54,7 +60,11 @@ export type SignInStrategy =
     | { type: 'mock-token'; token: string; redirectPath?: string; anonymous?: boolean }
     | { type: 'presaved-token'; redirectPath?: string };
 
-export type UserInitStrategy = { type: 'aidbox' } | { type: 'smile' } | { type: 'mock'; practitionerId: string };
+export type UserInitStrategy =
+    | { type: 'aidbox' }
+    | { type: 'smile' }
+    // skipRoleDetails: the server has no Practitioner/PractitionerRole endpoints (Patient Summary-only servers)
+    | { type: 'mock'; practitionerId: string; skipRoleDetails?: boolean };
 
 export interface AuthProviderConfig {
     baseUrl: string;
@@ -92,7 +102,7 @@ const smartOAuthClientConfig = (
         clientId: string;
         redirectURL: string;
         message?: string;
-        headers?: { [key in string]: string };
+        headers?: { [key in string]: string | null };
         tokenPath?: string;
     },
 ): AuthClientConfigParams => ({
@@ -107,9 +117,6 @@ const smartOAuthClientConfig = (
     message: options.message ?? 'No authorization required',
     ...(options.headers ? { headers: options.headers } : {}),
 });
-
-const EPIC_MOCK_TOKEN =
-    'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJ1cm46QUNUSDpDRSIsImNsaWVudF9pZCI6IkNPTk5FQ0FUSE9OLTIwMjYwODI1IiwiZXBpYy5lY2kiOiJ1cm46ZXBpYzpBdXN0cmFsaWEtQ29ubmVjdGF0aG9uIiwiZXBpYy5tZXRhZGF0YSI6IlA3eER3SXgzTG9SbDVaVjl4U2JUVFBVcENKeWktaWpQb3VmdHpsYzBKNkpVUXVvLTFQZXI5Ym5maWRPRXlQYm1SNHQ0U2tLUWhCSHk3VFpJaWh3Q05LWkFDQ3ZJWHhOR044all4MUh4Z3Jnb09ialNjSVpDcUFObkRVR0RSU0ZyIiwiZXBpYy50b2tlbnR5cGUiOiJhY2Nlc3MiLCJleHAiOjE3ODc3MDg3NTgsImlhdCI6MTc4NzYyMjM2OCwiaXNzIjoidXJuOkFDVEg6Q0UiLCJqdGkiOiI2NmE4NjVmMC00OWIyLTQ5Y2MtOTM4Zi02ODFiMDRlZWVkOGQiLCJuYmYiOjE3ODc2MjIzNjgsInN1YiI6ImVtM1doWVJZR1RiTzltb3cwc2ducWlnMyJ9.PUXmvgv5MmtP78GrjBnNQ_eP1fp4r1KGD6TEL8EK8mEqbxcMVZou-t80kar1-gKf1jGinPaKg1Er81Ua52lfIzpZ3sWZDclffEAs4Nu50X-3B8xhE04nr2cyXPhac5ioeUu064Wq-rBJbuXFoTUs5cnGzG8yE_JjlOWNNJ0JXVe4kn1hsDTO9Q_B_HbwzLAnIzmdvFWzyp04V6GlkuMiUK2CWt9c7FgtCZq-cHs0d9VgMfEmINYryX3-FCnNMif-4js7PiphkvvYp7Bd41XPg3fL2-GVn7MtFVOsMYE_16x-qfEqD-1axvuSirZ16-Ex1QMwf4hYAIVXbPK8Lpfk-g';
 
 const MEDTECH_GLOBAL_MOCK_TOKEN =
     'eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsIng1dCI6IjVPZjlQNUY5Z0NDd0NtRjJCT0hIeEREUS1EayIsImtpZCI6IjVPZjlQNUY5Z0NDd0NtRjJCT0hIeEREUS1EayJ9';
@@ -186,15 +193,15 @@ export const authProvidersConfig: { [key in AuthProvider]: AuthProviderConfig } 
         signIn: { type: 'oauth' },
         userInit: { type: 'smile' },
     },
+    // Connectathon 28 (Dec 2026): open endpoint, AU Core + AU PS, Patient/[id]/$summary
     [AuthProvider.BP]: {
-        baseUrl: 'https://bps-interop-practicegateway-connectathon-fhir-api.deva.svc.bpcloud.dev/api/interop/r4/fhir/',
-        fhirBaseUrl:
-            'https://bps-interop-practicegateway-connectathon-fhir-api.deva.svc.bpcloud.dev/api/interop/r4/fhir/',
-        client: smartOAuthClientConfig('Best practice facade', {
+        baseUrl: 'https://smart.ddnsking.com/api/local/r4/fhir',
+        fhirBaseUrl: 'https://smart.ddnsking.com/api/local/r4/fhir',
+        client: smartOAuthClientConfig('Bp Software', {
             clientId: 'bp',
             redirectURL: `${window.location.origin}/bp-auth`,
         }),
-        signIn: { type: 'mock-token', token: 'september_connectathon_2025' },
+        signIn: { type: 'mock-token', token: 'token', anonymous: true },
         userInit: { type: 'mock', practitionerId: '15000000-0020-0000-0000-98a3489d6ffc' },
     },
     [AuthProvider.IRIS]: {
@@ -265,14 +272,17 @@ export const authProvidersConfig: { [key in AuthProvider]: AuthProviderConfig } 
         userInit: { type: 'mock', practitionerId: 'example-healthconnect-practitioner-1' },
     },
     [AuthProvider.Epic]: {
-        baseUrl: 'https://connectathon-au.epic.com/Interconnect-connectathon-au/api/FHIR/R4/',
-        fhirBaseUrl: 'https://connectathon-au.epic.com/Interconnect-connectathon-au/api/FHIR/R4/',
+        // Reached through the dev server's /epic proxy (vite.config.ts): the server has no CORS; works with `yarn start` only
+        baseUrl: `${window.location.origin}/epic/`,
+        fhirBaseUrl: `${window.location.origin}/epic/`,
         client: smartOAuthClientConfig('Epic', {
             clientId: 'epic',
             redirectURL: `${window.location.origin}/auth`,
+            message: 'Paste the Bearer token from the Epic row of the participant list',
         }),
-        signIn: { type: 'mock-token', token: EPIC_MOCK_TOKEN },
-        userInit: { type: 'mock', practitionerId: 'e-.Lo31-.yLLfMmz0ylcV7A3' },
+        // EpicPatientDetails always reads Freddie FHIR; his id has a dot, which the dev server 404s on a full page load
+        signIn: { type: 'presaved-token', redirectPath: '/patients/epic' },
+        userInit: { type: 'mock', practitionerId: 'e-.Lo31-.yLLfMmz0ylcV7A3', skipRoleDetails: true },
     },
     [AuthProvider.OrionHealth]: {
         baseUrl: 'https://interop-gateway.odl.io/fhir/4.0/',
@@ -281,8 +291,8 @@ export const authProvidersConfig: { [key in AuthProvider]: AuthProviderConfig } 
             clientId: 'orion-health',
             redirectURL: `${window.location.origin}/auth`,
         }),
-        signIn: { type: 'mock-token', token: 'token' },
-        userInit: { type: 'mock', practitionerId: 'orion-health' },
+        signIn: { type: 'mock-token', token: 'token', redirectPath: '/patients/GE3DQMRZHE4UAU2ZKNPUC' },
+        userInit: { type: 'mock', practitionerId: 'orion-health', skipRoleDetails: true },
     },
     [AuthProvider.EpicEU]: {
         baseUrl: 'https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4',
@@ -351,5 +361,61 @@ export const authProvidersConfig: { [key in AuthProvider]: AuthProviderConfig } 
         }),
         signIn: { type: 'mock-token', token: 'token', redirectPath: '/patients' },
         userInit: { type: 'mock', practitionerId: 'f398d65d-2123-4485-b88f-1219eab596a4' },
+    },
+    // Connectathon 28 (Dec 2026) participant servers, all open (no auth)
+    [AuthProvider.HL7AUReference]: {
+        baseUrl: 'https://fhir.hl7.org.au/aucore/fhir/DEFAULT',
+        fhirBaseUrl: 'https://fhir.hl7.org.au/aucore/fhir/DEFAULT',
+        client: smartOAuthClientConfig('HL7 AU reference (AU Core 2.0.0, open)', {
+            clientId: 'hl7-au-reference',
+            redirectURL: `${window.location.origin}/auth`,
+        }),
+        signIn: { type: 'mock-token', token: 'token', anonymous: true },
+        userInit: { type: 'mock', practitionerId: 'leishman-leesa' },
+    },
+    [AuthProvider.OracleHIE]: {
+        baseUrl: 'https://sparked.hie.au.orademos.com',
+        fhirBaseUrl: 'https://sparked.hie.au.orademos.com',
+        client: smartOAuthClientConfig('Oracle HIE (AU PS)', {
+            clientId: 'oracle-hie',
+            redirectURL: `${window.location.origin}/auth`,
+        }),
+        signIn: { type: 'mock-token', token: 'token', anonymous: true, redirectPath: '/patients/0013403010' },
+        userInit: { type: 'mock', practitionerId: 'oracle-hie', skipRoleDetails: true },
+    },
+    [AuthProvider.HealthIntersectionsIPS]: {
+        baseUrl: 'https://www.healthintersections.com.au/ips/au-december',
+        fhirBaseUrl: 'https://www.healthintersections.com.au/ips/au-december',
+        client: smartOAuthClientConfig('Health Intersections IPS (AU PS)', {
+            clientId: 'health-intersections',
+            redirectURL: `${window.location.origin}/auth`,
+        }),
+        signIn: { type: 'mock-token', token: 'token', anonymous: true },
+        userInit: { type: 'mock', practitionerId: 'health-intersections', skipRoleDetails: true },
+    },
+    [AuthProvider.PatientPortalHAPI]: {
+        baseUrl: 'https://fhir.panohonetech.duckdns.org/fhir',
+        fhirBaseUrl: 'https://fhir.panohonetech.duckdns.org/fhir',
+        client: smartOAuthClientConfig('Patient Portal HAPI (AU Core 2.0.0 + AU PS)', {
+            clientId: 'patient-portal',
+            redirectURL: `${window.location.origin}/auth`,
+            message: 'Paste the Bearer token from the Patient Portal row of the participant list',
+            headers: { 'Cache-Control': null },
+        }),
+        // requires a Bearer token (on the participant list), pasted at sign-in
+        signIn: { type: 'presaved-token', redirectPath: '/patients/baratz-toni' },
+        userInit: { type: 'mock', practitionerId: 'patient-portal', skipRoleDetails: true },
+    },
+    // Reached through the dev server's /ddfs proxy (vite.config.ts), which adds Basic auth; works with `yarn start` only
+    [AuthProvider.OracleDDFS]: {
+        baseUrl: `${window.location.origin}/ddfs`,
+        fhirBaseUrl: `${window.location.origin}/ddfs`,
+        client: smartOAuthClientConfig('Oracle OCI DDFS (AU PS, via dev proxy)', {
+            clientId: 'oracle-ddfs',
+            redirectURL: `${window.location.origin}/auth`,
+            message: 'Start the dev server with DDFS_PASSWORD set',
+        }),
+        signIn: { type: 'mock-token', token: 'token', anonymous: true },
+        userInit: { type: 'mock', practitionerId: 'oracle-ddfs', skipRoleDetails: true },
     },
 };

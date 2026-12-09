@@ -15,6 +15,8 @@ import { AuthProvider, authProvidersConfig } from 'src/services/auth.ts';
 
 export const EPIC_PATIENT_ID = 'evaqvKnQr72VaVg.KFqdNjQ3';
 const ORION_HEALTH_PATIENT_ID = 'GE3DQMRZHE4UAU2ZKNPUC';
+// Oracle HIE patient search needs both given and family names, so the menu opens a test patient (Toni Baratz)
+const ORACLE_HIE_PATIENT_ID = '0013403010';
 
 const digitalHealthMenuItems = [
     { label: t`Services`, path: '/healthcare-services', icon: <ServicesIcon /> },
@@ -30,6 +32,10 @@ function getPatientsPath() {
 
     if (config.baseURL === authProvidersConfig[AuthProvider.OrionHealth].baseUrl) {
         return `/patients/${ORION_HEALTH_PATIENT_ID}`;
+    }
+
+    if (config.baseURL === authProvidersConfig[AuthProvider.OracleHIE].baseUrl) {
+        return `/patients/${ORACLE_HIE_PATIENT_ID}`;
     }
 
     return '/patients';

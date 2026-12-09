@@ -23,9 +23,29 @@ import {
     prepareRelatedPersons,
 } from '../utils';
 
+// Patient Summary-only servers: they don't support the per-resource AU Core searches the standard cards use
+const summaryOnlyProviders = [
+    AuthProvider.OrionHealth,
+    AuthProvider.OracleHIE,
+    AuthProvider.HealthIntersectionsIPS,
+    AuthProvider.OracleDDFS,
+    AuthProvider.PatientPortalHAPI, // its token only allows Patient reads and $summary; resource searches get 403
+];
+const summaryProviders = [
+    AuthProvider.BP,
+    AuthProvider.HaloConnect,
+    AuthProvider.MedtechGlobal,
+    AuthProvider.MediRecords,
+    AuthProvider.Sparked,
+    AuthProvider.DigitalHealth,
+    AuthProvider.Epic,
+];
+const isProvider = (providers: AuthProvider[]) =>
+    providers.some((provider) => config.baseURL === authProvidersConfig[provider].baseUrl);
+
 const patientDashboardConfig: DashboardInstance = {
     top:
-        config.baseURL === authProvidersConfig[AuthProvider.OrionHealth].baseUrl
+        isProvider(summaryOnlyProviders)
             ? [
                   {
                       widget: SummaryContainer,
@@ -42,49 +62,7 @@ const patientDashboardConfig: DashboardInstance = {
                             },
                         ]
                       : []),
-                  ...(config.baseURL === authProvidersConfig[AuthProvider.BP].baseUrl
-                      ? [
-                            {
-                                widget: SummaryContainer,
-                            },
-                        ]
-                      : []),
-                  ...(config.baseURL === authProvidersConfig[AuthProvider.HaloConnect].baseUrl
-                      ? [
-                            {
-                                widget: SummaryContainer,
-                            },
-                        ]
-                      : []),
-                  ...(config.baseURL === authProvidersConfig[AuthProvider.MedtechGlobal].baseUrl
-                      ? [
-                            {
-                                widget: SummaryContainer,
-                            },
-                        ]
-                      : []),
-                  ...(config.baseURL === authProvidersConfig[AuthProvider.MediRecords].baseUrl
-                      ? [
-                            {
-                                widget: SummaryContainer,
-                            },
-                        ]
-                      : []),
-                  ...(config.baseURL === authProvidersConfig[AuthProvider.Sparked].baseUrl
-                      ? [
-                            {
-                                widget: SummaryContainer,
-                            },
-                        ]
-                      : []),
-                  ...(config.baseURL === authProvidersConfig[AuthProvider.DigitalHealth].baseUrl
-                      ? [
-                            {
-                                widget: SummaryContainer,
-                            },
-                        ]
-                      : []),
-                  ...(config.baseURL === authProvidersConfig[AuthProvider.Epic].baseUrl
+                  ...(isProvider(summaryProviders)
                       ? [
                             {
                                 widget: SummaryContainer,
@@ -135,6 +113,8 @@ const patientDashboardConfig: DashboardInstance = {
                           search: (patient: Patient) => ({
                               patient: patient.id,
                               _count: 7,
+                              // Epic requires a category on Observation searches
+                              ...(isProvider([AuthProvider.Epic]) ? { category: 'vital-signs,laboratory' } : {}),
                           }),
                       },
                       widget: StandardCardContainerFabric(prepareObservations),

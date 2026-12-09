@@ -8,7 +8,6 @@ import {
     sharedAuthorizedPractitionerRoles,
     sharedAuthorizedUser,
 } from '@beda.software/emr/sharedState';
-import config from '@beda.software/emr-config';
 import { failure, RemoteDataResult, success } from '@beda.software/remote-data';
 
 import { AuthProvider, authProvidersConfig } from 'src/services/auth';
@@ -18,7 +17,7 @@ export interface SmileIdTokenData extends JWTPayload {
 }
 
 const mockUserInfoSharedState =
-    (practitionerId: string, anonymous = false) =>
+    (practitionerId: string, anonymous = false, skipRoleDetails = false) =>
     async (): Promise<RemoteDataResult<User>> => {
         if (anonymous) {
             resetInstanceToken();
@@ -41,7 +40,7 @@ const mockUserInfoSharedState =
         };
         sharedAuthorizedUser.setSharedState(user);
 
-        if (config.baseURL === authProvidersConfig[AuthProvider.OrionHealth].baseUrl) {
+        if (skipRoleDetails) {
             sharedAuthorizedPractitioner.setSharedState({ resourceType: 'Practitioner', id: practitionerId });
             sharedAuthorizedPractitionerRoles.setSharedState([]);
         } else {
@@ -102,6 +101,7 @@ function resolveUserInitService(providerConfig: (typeof authProvidersConfig)[Aut
             return mockUserInfoSharedState(
                 userInit.practitionerId,
                 signIn.type === 'mock-token' && signIn.anonymous === true,
+                userInit.skipRoleDetails === true,
             );
     }
 }
