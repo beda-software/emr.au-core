@@ -11,7 +11,7 @@ import {
 } from '@beda.software/emr/uberComponents';
 import { renderHumanName, formatHumanDate } from '@beda.software/emr/utils';
 
-import { renderIdentifier } from 'src/utils';
+import { getDataAbsentReason, renderIdentifier } from 'src/utils';
 
 export function PatientResourceList() {
     const [searchParams] = useSearchParams();
@@ -33,7 +33,10 @@ export function PatientResourceList() {
                     title: <Trans>Birth date</Trans>,
                     dataIndex: 'birthDate',
                     key: 'birthDate',
-                    render: (_text, { resource }) => (resource.birthDate ? formatHumanDate(resource.birthDate) : null),
+                    render: (_text, { resource }) =>
+                        resource.birthDate
+                            ? formatHumanDate(resource.birthDate)
+                            : getDataAbsentReason(resource._birthDate) ?? null,
                     width: 150,
                 },
                 {
@@ -48,8 +51,8 @@ export function PatientResourceList() {
                     dataIndex: 'identifier',
                     key: 'identifier',
                     render: (_text, { resource }) =>{
-                        return <ul>{resource.identifier?.map(identifier => (
-                            <li key={identifier.value}>{renderIdentifier(identifier)}</li>
+                        return <ul>{resource.identifier?.map((identifier, index) => (
+                            <li key={index}>{renderIdentifier(identifier)}</li>
                             ))}</ul>
                     },
                     width: 250,
@@ -70,6 +73,13 @@ export function PatientResourceList() {
                     type: SearchBarColumnType.STRING,
                     placeholder: t`Find patient`,
                     placement: ['table'],
+                },
+                {
+                    id: 'family',
+                    searchParam: 'family',
+                    type: SearchBarColumnType.STRING,
+                    placeholder: t`Family name`,
+                    placement: ['search-bar'],
                 },
                 {
                     id: 'birthDate',
@@ -97,6 +107,22 @@ export function PatientResourceList() {
                                 Coding: {
                                     code: 'female',
                                     display: 'Female',
+                                },
+                            },
+                        },
+                        {
+                            value: {
+                                Coding: {
+                                    code: 'other',
+                                    display: 'Other',
+                                },
+                            },
+                        },
+                        {
+                            value: {
+                                Coding: {
+                                    code: 'unknown',
+                                    display: 'Unknown',
                                 },
                             },
                         },

@@ -121,3 +121,68 @@ export function parsePatientSummary(bundle: Bundle) {
 export function parseSectionText(section: CompositionSection) {
     return section?.text?.div ?? '';
 }
+
+const NARRATIVE_ALLOWED_TAGS = new Set([
+    'div',
+    'span',
+    'p',
+    'br',
+    'b',
+    'i',
+    'strong',
+    'em',
+    'u',
+    'small',
+    'sub',
+    'sup',
+    'pre',
+    'code',
+    'h1',
+    'h2',
+    'h3',
+    'h4',
+    'h5',
+    'h6',
+    'ul',
+    'ol',
+    'li',
+    'dl',
+    'dt',
+    'dd',
+    'table',
+    'caption',
+    'thead',
+    'tbody',
+    'tfoot',
+    'tr',
+    'th',
+    'td',
+    'colgroup',
+    'col',
+]);
+
+// Narrative XHTML comes from other systems' servers: keep only formatting tags and drop every attribute,
+// so nothing in it can run script, load a resource, or link out.
+export function sanitizeNarrative(xhtml: string): string {
+    const doc = new DOMParser().parseFromString(`<div>${xhtml}</div>`, 'text/html');
+    const clean = (node: Node, target: Node) => {
+        node.childNodes.forEach((child) => {
+            if (child.nodeType === Node.TEXT_NODE) {
+                target.appendChild(document.createTextNode(child.textContent ?? ''));
+            } else if (child.nodeType === Node.ELEMENT_NODE) {
+                const tag = (child as Element).tagName.toLowerCase();
+                if (NARRATIVE_ALLOWED_TAGS.has(tag)) {
+                    const copy = document.createElement(tag);
+                    target.appendChild(copy);
+                    clean(child, copy);
+                } else if (tag !== 'script' && tag !== 'style') {
+                    clean(child, target);
+                }
+            }
+        });
+    };
+    const container = document.createElement('div');
+    clean(doc.body, container);
+
+    return container.innerHTML;
+}

@@ -11,6 +11,10 @@ import {
     Procedure,
     RelatedPerson,
     MedicationRequest,
+    MedicationDispense,
+    Medication,
+    DiagnosticReport,
+    CodeableConcept,
     Resource,
     Bundle,
     Task
@@ -28,11 +32,16 @@ import {
 type RecordType<R extends Resource> = { resource: R; bundle: Bundle };
 
 
+// The bundle carries _include'd resources (e.g. Medication) that some renderers resolve references against
 export function makeRenderer<T extends Resource, RCM extends 'uberList' | 'dashboard'>(
-    fn: (r: T) => React.ReactNode,
+    fn: (r: T, bundle?: Bundle) => React.ReactNode,
     renderColumnMode: RCM,
 ): typeof renderColumnMode extends 'uberList' ? ColumnType<RecordType<T>>['render'] : (resource: T) => React.ReactNode {
-    return (renderColumnMode === 'uberList' ? (_text: any, { resource }: { resource: T }) => fn(resource) : (resource: T) => fn(resource)) as any; // @ts-ignore
+    return (
+        renderColumnMode === 'uberList'
+            ? (_text: any, { resource, bundle }: RecordType<T>) => fn(resource, bundle)
+            : (resource: T, bundle?: Bundle) => fn(resource, bundle)
+    ) as any;
 }
 
 function getComponentValue(c: ObservationComponent) {
@@ -54,6 +63,10 @@ export const allergyDate = (r: AllergyIntolerance): string => {
 
     return date ? formatHumanDate(date) : 'Unknown';
 };
+// Shows clinical and verification status together so entered-in-error / unconfirmed records stand out
+export const clinicalStatusSummary = (r: AllergyIntolerance | Condition): string =>
+    [r.clinicalStatus?.coding?.[0]?.code, r.verificationStatus?.coding?.[0]?.code].filter(Boolean).join(' / ') ||
+    'Unknown';
 export const conditionName = (r: Condition): string =>
     r.code?.text ?? r.code?.coding?.[0]?.display ?? r.code?.coding?.[0]?.code ?? 'unknown';
 export const conditionDate = (r: Condition): string => {
@@ -100,8 +113,38 @@ export const observationValue = (r: Observation): string | React.ReactElement =>
 export const immunizationVaccine = (r: Immunization) => r.vaccineCode.text ?? r.vaccineCode.coding?.[0].display ?? r.vaccineCode.coding?.[0].code ?? 'Unknown';
 export const immunizationDate = (r: Immunization) =>
     r.occurrenceDateTime ? formatHumanDate(r.occurrenceDateTime) : 'Unknown';
-export const msMedication = (r: MedicationStatement) =>
-    r.medicationCodeableConcept?.text ?? r.medicationCodeableConcept?.coding?.[0].display ?? 'Unknown';
+type MedicationUsage = MedicationStatement | MedicationRequest | MedicationDispense;
+
+// AU Core allows medication[x] as a code, a contained Medication, or a reference to a Medication (_include'd)
+function resolveMedication(r: MedicationUsage, bundle?: Bundle): Medication | undefined {
+    const reference = r.medicationReference?.reference;
+    if (!reference) {
+        return undefined;
+    }
+    if (reference.startsWith('#')) {
+        return r.contained?.find(
+            (c): c is Medication => c.resourceType === 'Medication' && c.id === reference.slice(1),
+        );
+    }
+    const id = reference.split('/').pop();
+    return bundle?.entry?.find(
+        (e) =>
+            e.resource?.resourceType === 'Medication' &&
+            (e.resource.id === id || e.fullUrl === reference || e.fullUrl?.endsWith(`/${reference}`)),
+    )?.resource as Medication | undefined;
+}
+
+function codeableConceptName(cc: CodeableConcept | undefined): string | undefined {
+    return cc?.text ?? cc?.coding?.[0]?.display ?? cc?.coding?.[0]?.code;
+}
+
+export const medicationName = (r: MedicationUsage, bundle?: Bundle): string =>
+    codeableConceptName(r.medicationCodeableConcept) ??
+    codeableConceptName(resolveMedication(r, bundle)?.code) ??
+    r.medicationReference?.display ??
+    'Unknown';
+
+export const msMedication = (r: MedicationStatement, bundle?: Bundle) => medicationName(r, bundle);
 export const msDosage = (r: MedicationStatement) => {
     const dosageItem = r.dosage?.find((item) => item.text !== undefined);
 
@@ -120,8 +163,7 @@ export const procedureDate = (r: Procedure) => {
 };
 export const rpName = (r: RelatedPerson) => renderHumanName(r.name?.[0]);
 export const rpRelationShip = (r: RelatedPerson) => r.relationship?.[0].coding?.[0].display ?? 'Unknown';
-export const mrName = (r: MedicationRequest) =>
-    r.medicationCodeableConcept?.coding?.[0]?.display ?? r.medicationCodeableConcept?.text ?? 'Unknown';
+export const mrName = (r: MedicationRequest, bundle?: Bundle) => medicationName(r, bundle);
 export const mrReason = (r: MedicationRequest) => r.reasonCode?.[0]?.coding?.[0]?.display ?? 'Unknown';
 export const mrDosage = (r: MedicationRequest) =>
     r.dosageInstruction?.[0]?.text ? r.dosageInstruction?.[0]?.text : '';
@@ -151,3 +193,23 @@ const taskStatusColors: Partial<Record<Task['status'], string>> = {
 };
 export const taskStatus = (r: Task) => <Tag color={taskStatusColors[r.status] ?? 'default'}>{r.status}</Tag>;
 export const taskDate = (r: Task) => (r.authoredOn ? formatHumanDateTime(r.authoredOn) : 'Unknown');
+
+export const drName = (r: DiagnosticReport) => codeableConceptName(r.code) ?? 'Unknown';
+export const drCategory = (r: DiagnosticReport) =>
+    r.category?.map((c) => codeableConceptName(c)).filter(Boolean).join(', ') || 'Unknown';
+export const drDate = (r: DiagnosticReport) => {
+    const date = r.effectiveDateTime ?? r.effectivePeriod?.start ?? r.issued;
+    return date ? formatHumanDate(date) : 'Unknown';
+};
+export const drResults = (r: DiagnosticReport) =>
+    r.result?.map((ref) => ref.display ?? ref.reference).join(', ') || r.conclusion || '';
+export const drStatus = (r: DiagnosticReport) => r.status;
+
+export const mdName = (r: MedicationDispense, bundle?: Bundle) => medicationName(r, bundle);
+export const mdQuantity = (r: MedicationDispense) =>
+    r.quantity ? `${r.quantity.value ?? ''} ${r.quantity.unit ?? r.quantity.code ?? ''}`.trim() : '';
+export const mdDate = (r: MedicationDispense) => {
+    const date = r.whenHandedOver ?? r.whenPrepared;
+    return date ? formatHumanDate(date) : 'Unknown';
+};
+export const mdStatus = (r: MedicationDispense) => r.status;

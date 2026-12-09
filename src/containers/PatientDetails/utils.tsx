@@ -4,8 +4,10 @@ import {
     CheckOutlined,
     ExceptionOutlined,
     ExperimentOutlined,
+    FileSearchOutlined,
     HeartOutlined,
     MedicineBoxOutlined,
+    ShoppingOutlined,
     SnippetsOutlined,
     SubnodeOutlined,
     UsergroupAddOutlined,
@@ -17,8 +19,10 @@ import {
     Bundle,
     Composition,
     Condition,
+    DiagnosticReport,
     DocumentReference,
     Immunization,
+    MedicationDispense,
     MedicationRequest,
     MedicationStatement,
     Observation,
@@ -39,11 +43,21 @@ import { isSuccess } from '@beda.software/remote-data';
 import {
     allergyDate,
     allergyName,
+    clinicalStatusSummary,
     conditionDate,
     conditionName,
+    drCategory,
+    drDate,
+    drName,
+    drResults,
+    drStatus,
     immunizationDate,
     immunizationVaccine,
     makeRenderer,
+    mdDate,
+    mdName,
+    mdQuantity,
+    mdStatus,
     mrDosage,
     mrName,
     mrReason,
@@ -87,6 +101,12 @@ export function getResourceConfigData<T extends Resource, RCM extends 'uberList'
                     render: makeRenderer(allergyDate, renderColumnMode),
                     width: 120,
                 },
+                {
+                    title: `Status`,
+                    key: 'status',
+                    render: makeRenderer<AllergyIntolerance, RCM>(clinicalStatusSummary, renderColumnMode),
+                    width: 160,
+                },
             ],
         },
         Condition: {
@@ -103,6 +123,12 @@ export function getResourceConfigData<T extends Resource, RCM extends 'uberList'
                     key: 'date',
                     render: makeRenderer(conditionDate, renderColumnMode),
                     width: 120,
+                },
+                {
+                    title: `Status`,
+                    key: 'status',
+                    render: makeRenderer<Condition, RCM>(clinicalStatusSummary, renderColumnMode),
+                    width: 160,
                 },
             ],
         },
@@ -251,6 +277,68 @@ export function getResourceConfigData<T extends Resource, RCM extends 'uberList'
                 },
             ],
         },
+        DiagnosticReport: {
+            title: 'Diagnostic Reports',
+            icon: <FileSearchOutlined />,
+            columns: [
+                {
+                    title: `Name`,
+                    key: 'name',
+                    render: makeRenderer(drName, renderColumnMode),
+                },
+                {
+                    title: `Category`,
+                    key: 'category',
+                    render: makeRenderer(drCategory, renderColumnMode),
+                },
+                {
+                    title: `Results`,
+                    key: 'results',
+                    render: makeRenderer(drResults, renderColumnMode),
+                },
+                {
+                    title: `Status`,
+                    key: 'status',
+                    render: makeRenderer(drStatus, renderColumnMode),
+                    width: 100,
+                },
+                {
+                    title: `Date`,
+                    key: 'date',
+                    render: makeRenderer(drDate, renderColumnMode),
+                    width: 120,
+                },
+            ],
+        },
+        MedicationDispense: {
+            title: 'Medication Dispenses',
+            icon: <ShoppingOutlined />,
+            columns: [
+                {
+                    title: `Medication`,
+                    key: 'medication',
+                    render: makeRenderer(mdName, renderColumnMode),
+                },
+                {
+                    title: `Quantity`,
+                    key: 'quantity',
+                    render: makeRenderer(mdQuantity, renderColumnMode),
+                    width: 120,
+                },
+                {
+                    title: `Status`,
+                    key: 'status',
+                    render: makeRenderer(mdStatus, renderColumnMode),
+                    width: 100,
+                },
+                {
+                    title: `Date`,
+                    key: 'date',
+                    render: makeRenderer(mdDate, renderColumnMode),
+                    width: 120,
+                },
+            ],
+        },
     };
 
     return mapResourceConfigs[key] as any;
@@ -270,7 +358,11 @@ function prepareResource<T extends Resource>(
         data: resources,
         total: bundle.total ?? 0,
         getKey: (r) => r.id!,
-        columns: columns,
+        // dashboard renderers built by makeRenderer accept the bundle as a second argument
+        columns: columns.map((column) => ({
+            ...column,
+            render: (r: T) => (column.render as (r: T, b: Bundle<T>) => React.ReactNode)(r, bundle),
+        })),
     };
 }
 
@@ -292,6 +384,14 @@ export const prepareProcedures = (r: Procedure[], bundle: Bundle<Procedure>): Ov
     prepareResource(r, bundle, 'Procedure');
 export const prepareRelatedPersons = (r: RelatedPerson[], bundle: Bundle<RelatedPerson>): OverviewCard<RelatedPerson> =>
     prepareResource(r, bundle, 'RelatedPerson');
+export const prepareDiagnosticReports = (
+    r: DiagnosticReport[],
+    bundle: Bundle<DiagnosticReport>,
+): OverviewCard<DiagnosticReport> => prepareResource(r, bundle, 'DiagnosticReport');
+export const prepareMedicationDispenses = (
+    r: MedicationDispense[],
+    bundle: Bundle<MedicationDispense>,
+): OverviewCard<MedicationDispense> => prepareResource(r, bundle, 'MedicationDispense');
 export const prepareMedicationRequests = (
     r: MedicationRequest[],
     bundle: Bundle<MedicationRequest>,

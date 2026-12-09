@@ -50,7 +50,8 @@ export interface AuthClientConfigParams {
 
 export type SignInStrategy =
     | { type: 'oauth' }
-    | { type: 'mock-token'; token: string; redirectPath?: string }
+    // anonymous: the server is open and rejects the placeholder token, so no Authorization header is sent
+    | { type: 'mock-token'; token: string; redirectPath?: string; anonymous?: boolean }
     | { type: 'presaved-token'; redirectPath?: string };
 
 export type UserInitStrategy = { type: 'aidbox' } | { type: 'smile' } | { type: 'mock'; practitionerId: string };
@@ -247,7 +248,7 @@ export const authProvidersConfig: { [key in AuthProvider]: AuthProviderConfig } 
             clientId: 'sparked',
             redirectURL: `${window.location.origin}/auth`,
         }),
-        signIn: { type: 'mock-token', token: 'token' },
+        signIn: { type: 'mock-token', token: 'token', anonymous: true },
         userInit: { type: 'mock', practitionerId: 'leishman-leesa' },
     },
     [AuthProvider.DigitalHealth]: {

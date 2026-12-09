@@ -13,6 +13,8 @@ import {
     prepareAllergies,
     prepareComposition,
     prepareConditions,
+    prepareDiagnosticReports,
+    prepareMedicationDispenses,
     prepareImmunizations,
     prepareMedicationRequests,
     prepareMedicationStatements,
@@ -131,7 +133,7 @@ const patientDashboardConfig: DashboardInstance = {
                       query: {
                           resourceType: 'Observation',
                           search: (patient: Patient) => ({
-                              subject: patient.id,
+                              patient: patient.id,
                               _count: 7,
                           }),
                       },
@@ -153,6 +155,7 @@ const patientDashboardConfig: DashboardInstance = {
                           search: (patient: Patient) => ({
                               patient: patient.id,
                               _count: 7,
+                              _include: 'MedicationStatement:medication',
                           }),
                       },
                       widget: StandardCardContainerFabric(prepareMedicationStatements),
@@ -163,6 +166,7 @@ const patientDashboardConfig: DashboardInstance = {
                           search: (patient: Patient) => ({
                               patient: patient.id,
                               _count: 7,
+                              _include: 'MedicationRequest:medication',
                           }),
                       },
                       widget: StandardCardContainerFabric(prepareMedicationRequests),
@@ -171,12 +175,38 @@ const patientDashboardConfig: DashboardInstance = {
                       query: {
                           resourceType: 'Procedure',
                           search: (patient: Patient) => ({
-                              subject: patient.id,
+                              patient: patient.id,
                               _count: 7,
                           }),
                       },
                       widget: StandardCardContainerFabric(prepareProcedures),
                   },
+                  // AU Core DiagnosticReport and MedicationDispense cards, Sparked only for now
+                  ...(config.baseURL === authProvidersConfig[AuthProvider.Sparked].baseUrl
+                      ? Array.of<WidgetInfo>(
+                            {
+                                query: {
+                                    resourceType: 'DiagnosticReport',
+                                    search: (patient: Patient) => ({
+                                        patient: patient.id,
+                                        _count: 7,
+                                    }),
+                                },
+                                widget: StandardCardContainerFabric(prepareDiagnosticReports),
+                            },
+                            {
+                                query: {
+                                    resourceType: 'MedicationDispense',
+                                    search: (patient: Patient) => ({
+                                        patient: patient.id,
+                                        _count: 7,
+                                        _include: 'MedicationDispense:medication',
+                                    }),
+                                },
+                                widget: StandardCardContainerFabric(prepareMedicationDispenses),
+                            },
+                        )
+                      : []),
                   {
                       query: {
                           resourceType: 'RelatedPerson',

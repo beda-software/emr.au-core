@@ -39,6 +39,10 @@ function isDigitalHealth() {
     return config.baseURL === authProvidersConfig[AuthProvider.DigitalHealth].baseUrl;
 }
 
+function isSparked() {
+    return config.baseURL === authProvidersConfig[AuthProvider.Sparked].baseUrl;
+}
+
 function isAuCoreAidbox() {
     return config.baseURL === authProvidersConfig[AuthProvider.AuCoreAidbox].baseUrl;
 }
@@ -60,15 +64,19 @@ export const menuLayout: MenuLayoutValue = () => {
               { label: t`GP QI`, path: '/gp-qi', icon: <DashboardIcon /> },
           ]
         : [];
+    // Sparked AU Core: the AU Core directory resources next to patients
+    const sparkedMenuItems = isSparked() ? digitalHealthMenuItems : [];
 
     return matchCurrentUserRole({
         [Role.Admin]: () => [
             { label: t`Patients`, path: patientsPath, icon: <PatientsIcon /> },
             ...auCoreAidboxMenuItems,
+            ...sparkedMenuItems,
         ],
         [Role.Practitioner]: () => [
             { label: t`Patients`, path: patientsPath, icon: <PatientsIcon /> },
             ...auCoreAidboxMenuItems,
+            ...sparkedMenuItems,
         ],
         [Role.Patient]: (patient) => [{ label: 'Me', path: `/patients/${patient.id}`, icon: <PatientsIcon /> }],
         [Role.Receptionist]: () => [],

@@ -2,7 +2,7 @@ import { decodeJwt, JWTPayload } from 'jose';
 
 import { InternalReference, Patient, Practitioner, User } from '@beda.software/aidbox-types';
 import { aidboxPopulateUserInfoSharedState, fetchUserRoleDetails } from '@beda.software/emr/dist/containers/App/utils';
-import { getIdToken } from '@beda.software/emr/services';
+import { getIdToken, resetInstanceToken } from '@beda.software/emr/services';
 import {
     sharedAuthorizedPractitioner,
     sharedAuthorizedPractitionerRoles,
@@ -17,34 +17,39 @@ export interface SmileIdTokenData extends JWTPayload {
     fhirUser: string; //e.g "null/Practitioner/<practitioner-id>"
 }
 
-const mockUserInfoSharedState = (practitionerId: string) => async (): Promise<RemoteDataResult<User>> => {
-    const user: User = {
-        resourceType: 'User',
-        id: 'user',
-        fhirUser: {
-            resourceType: 'Practitioner',
-            id: practitionerId,
-        },
-        role: [
-            {
-                resourceType: 'Role',
-                name: 'practitioner',
-                user: { resourceType: 'User', id: 'user' },
-                links: { practitioner: { resourceType: 'Practitioner', id: practitionerId } },
+const mockUserInfoSharedState =
+    (practitionerId: string, anonymous = false) =>
+    async (): Promise<RemoteDataResult<User>> => {
+        if (anonymous) {
+            resetInstanceToken();
+        }
+        const user: User = {
+            resourceType: 'User',
+            id: 'user',
+            fhirUser: {
+                resourceType: 'Practitioner',
+                id: practitionerId,
             },
-        ],
+            role: [
+                {
+                    resourceType: 'Role',
+                    name: 'practitioner',
+                    user: { resourceType: 'User', id: 'user' },
+                    links: { practitioner: { resourceType: 'Practitioner', id: practitionerId } },
+                },
+            ],
+        };
+        sharedAuthorizedUser.setSharedState(user);
+
+        if (config.baseURL === authProvidersConfig[AuthProvider.OrionHealth].baseUrl) {
+            sharedAuthorizedPractitioner.setSharedState({ resourceType: 'Practitioner', id: practitionerId });
+            sharedAuthorizedPractitionerRoles.setSharedState([]);
+        } else {
+            await fetchUserRoleDetails(user);
+        }
+
+        return success(user);
     };
-    sharedAuthorizedUser.setSharedState(user);
-
-    if (config.baseURL === authProvidersConfig[AuthProvider.OrionHealth].baseUrl) {
-        sharedAuthorizedPractitioner.setSharedState({ resourceType: 'Practitioner', id: practitionerId });
-        sharedAuthorizedPractitionerRoles.setSharedState([]);
-    } else {
-        await fetchUserRoleDetails(user);
-    }
-
-    return success(user);
-};
 
 export async function smileUserInfoSharedState(): Promise<RemoteDataResult<User>> {
     const idToken = getIdToken();
@@ -86,20 +91,24 @@ export async function smileUserInfoSharedState(): Promise<RemoteDataResult<User>
 
 export type SharedUserInitCallback = () => Promise<RemoteDataResult<User>>;
 
-function resolveUserInitService(userInit: (typeof authProvidersConfig)[AuthProvider]['userInit']): SharedUserInitCallback {
+function resolveUserInitService(providerConfig: (typeof authProvidersConfig)[AuthProvider]): SharedUserInitCallback {
+    const { userInit, signIn } = providerConfig;
     switch (userInit.type) {
         case 'aidbox':
             return aidboxPopulateUserInfoSharedState;
         case 'smile':
             return smileUserInfoSharedState;
         case 'mock':
-            return mockUserInfoSharedState(userInit.practitionerId);
+            return mockUserInfoSharedState(
+                userInit.practitionerId,
+                signIn.type === 'mock-token' && signIn.anonymous === true,
+            );
     }
 }
 
 export const clientSharedUserInitService: { [key in AuthProvider]: SharedUserInitCallback } = Object.fromEntries(
     Object.entries(authProvidersConfig).map(([provider, providerConfig]) => [
         provider,
-        resolveUserInitService(providerConfig.userInit),
+        resolveUserInitService(providerConfig),
     ]),
 ) as { [key in AuthProvider]: SharedUserInitCallback };

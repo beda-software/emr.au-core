@@ -2,6 +2,7 @@ import { t, Trans } from '@lingui/macro';
 import { Location } from 'fhir/r4b';
 import _ from 'lodash';
 
+import { SearchBarColumnType } from '@beda.software/emr/dist/components/SearchBar/types';
 import { ResourceListPage } from '@beda.software/emr/uberComponents';
 
 export function LocationResourceList() {
@@ -59,6 +60,44 @@ export function LocationResourceList() {
                         );
                     },
                     width: 250,
+                },
+            ]}
+            // AU Core Location searches: name (SHALL), address, address-city, address-state, address-postalcode
+            getFilters={() => [
+                {
+                    id: 'name',
+                    searchParam: 'name',
+                    type: SearchBarColumnType.STRING,
+                    placeholder: t`Name`,
+                    placement: ['search-bar'],
+                },
+                {
+                    id: 'address',
+                    searchParam: 'address',
+                    type: SearchBarColumnType.STRING,
+                    placeholder: t`Address`,
+                    placement: ['search-bar'],
+                },
+                {
+                    id: 'address-city',
+                    searchParam: 'address-city',
+                    type: SearchBarColumnType.STRING,
+                    placeholder: t`City`,
+                    placement: ['search-bar'],
+                },
+                {
+                    id: 'address-state',
+                    searchParam: 'address-state',
+                    type: SearchBarColumnType.STRING,
+                    placeholder: t`State`,
+                    placement: ['search-bar'],
+                },
+                {
+                    id: 'address-postalcode',
+                    searchParam: 'address-postalcode',
+                    type: SearchBarColumnType.STRING,
+                    placeholder: t`Postcode`,
+                    placement: ['search-bar'],
                 },
             ]}
         ></ResourceListPage>

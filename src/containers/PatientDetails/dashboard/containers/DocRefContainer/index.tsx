@@ -12,7 +12,7 @@ import { isSuccess, isLoading } from '@beda.software/remote-data';
 
 import { S as DocRefStyles } from './DocRefContainer.styles';
 import { useDocRefCard } from './hook';
-import { parsePatientSummary } from './utils';
+import { parsePatientSummary, sanitizeNarrative } from './utils';
 
 export function DocRrefContainer(props: ContainerProps) {
     const { latestSummaryDocRefResponse, docRefUpdateState, generateDocRef } = useDocRefCard(props.patient);
@@ -50,7 +50,11 @@ export function DocRrefContainer(props: ContainerProps) {
                                             <DocRefStyles.PatientSummaryItemContainer key={item.title}>
                                                 <Typography.Text strong>{item.title}</Typography.Text>
                                                 <DocRefStyles.PatientSummaryItemText>
-                                                    <div dangerouslySetInnerHTML={{__html: item.text}} />
+                                                    <div
+                                                        dangerouslySetInnerHTML={{
+                                                            __html: sanitizeNarrative(item.text),
+                                                        }}
+                                                    />
                                                 </DocRefStyles.PatientSummaryItemText>
                                             </DocRefStyles.PatientSummaryItemContainer>
                                         );

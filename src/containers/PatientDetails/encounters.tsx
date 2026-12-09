@@ -6,8 +6,12 @@ import { SearchBarColumnType } from '@beda.software/emr/dist/components/SearchBa
 import { ResourceListPageContent } from '@beda.software/emr/dist/uberComponents/ResourceListPageContent/index';
 import { formatPeriodDateTime } from '@beda.software/emr/dist/utils/index';
 import { navigationAction, questionnaireAction } from '@beda.software/emr/uberComponents';
+import config from '@beda.software/emr-config';
+
+import { AuthProvider, authProvidersConfig } from 'src/services/auth.ts';
 
 export function PatientEncounter({ patient }: { patient: Patient }) {
+    const isSparked = config.baseURL === authProvidersConfig[AuthProvider.Sparked].baseUrl;
     return (
         <ResourceListPageContent<Encounter>
             resourceType="Encounter"
@@ -17,7 +21,7 @@ export function PatientEncounter({ patient }: { patient: Patient }) {
                     title: 'Class',
                     dataIndex: 'class',
                     key: 'class',
-                    render: (_text: any, { resource }) => resource.class.display ?? 'N/A',
+                    render: (_text: any, { resource }) => resource.class.display ?? resource.class.code ?? 'N/A',
                 },
                 {
                     title: 'Provider',
@@ -42,12 +46,35 @@ export function PatientEncounter({ patient }: { patient: Patient }) {
                 },
             ]}
             getFilters={() => [
+                // _ilike is Aidbox-only full-text search
+                ...(isSparked
+                    ? []
+                    : [
+                          {
+                              id: 'name',
+                              searchParam: '_ilike',
+                              type: SearchBarColumnType.STRING as const,
+                              placeholder: t`Find encounter`,
+                              placement: ['search-bar' as const, 'table' as const],
+                          },
+                      ]),
+                // AU Core Encounter searches: patient+date (SHALL), patient+class, patient+status, patient+location
                 {
-                    id: 'name',
-                    searchParam: '_ilike',
-                    type: SearchBarColumnType.STRING,
-                    placeholder: t`Find encounter`,
-                    placement: ['search-bar', 'table'],
+                    id: 'date',
+                    searchParam: 'date',
+                    type: SearchBarColumnType.DATE,
+                    placeholder: [t`Start date`, t`End date`],
+                    placement: ['search-bar'],
+                },
+                {
+                    id: 'class',
+                    searchParam: 'class',
+                    type: SearchBarColumnType.CHOICE,
+                    placeholder: t`Choose class`,
+                    options: ['AMB', 'EMER', 'IMP', 'ACUTE', 'NONAC', 'OBSENC', 'PRENC', 'SS', 'VR', 'HH', 'FLD'].map(
+                        (code) => ({ value: { Coding: { code, display: code } } }),
+                    ),
+                    placement: ['table', 'search-bar'],
                 },
                 {
                     id: 'status',
@@ -55,23 +82,16 @@ export function PatientEncounter({ patient }: { patient: Patient }) {
                     type: SearchBarColumnType.CHOICE,
                     placeholder: t`Choose status`,
                     options: [
-                        {
-                            value: {
-                                Coding: {
-                                    code: 'in-progress',
-                                    display: 'In progress',
-                                },
-                            },
-                        },
-                        {
-                            value: {
-                                Coding: {
-                                    code: 'finished',
-                                    display: 'Finished',
-                                },
-                            },
-                        },
-                    ],
+                        'planned',
+                        'arrived',
+                        'triaged',
+                        'in-progress',
+                        'onleave',
+                        'finished',
+                        'cancelled',
+                        'entered-in-error',
+                        'unknown',
+                    ].map((code) => ({ value: { Coding: { code, display: code } } })),
                     placement: ['table', 'search-bar'],
                 },
             ]}

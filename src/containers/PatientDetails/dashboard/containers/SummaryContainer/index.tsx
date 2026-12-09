@@ -13,7 +13,7 @@ import { RenderRemoteData, useService } from '@beda.software/fhir-react';
 import { AuthProvider, authProvidersConfig } from 'src/services/auth.ts';
 
 import { S as DocRefStyles } from '../DocRefContainer/DocRefContainer.styles';
-import { parsePatientSummary, ResourcFetchInfo } from '../DocRefContainer/utils';
+import { parsePatientSummary, ResourcFetchInfo, sanitizeNarrative } from '../DocRefContainer/utils';
 
 function RelatedResourceInfoContainer({ resourceInfo }: { resourceInfo: ResourcFetchInfo }) {
     return (
@@ -81,9 +81,11 @@ export function SummaryContainer(props: ContainerProps) {
                                                     label: (
                                                         <DocRefStyles.PatientSummaryItemContainer>
                                                             <Typography.Text strong>{item.title}</Typography.Text>
-                                                            <DocRefStyles.PatientSummaryItemText>
-                                                                {item.text}
-                                                            </DocRefStyles.PatientSummaryItemText>
+                                                            <DocRefStyles.Narrative
+                                                                dangerouslySetInnerHTML={{
+                                                                    __html: sanitizeNarrative(item.text),
+                                                                }}
+                                                            />
                                                         </DocRefStyles.PatientSummaryItemContainer>
                                                     ),
                                                     children: (
