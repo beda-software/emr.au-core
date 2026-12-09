@@ -51,8 +51,8 @@ function withAppLaunchParams(clientId: string, launchUri: string) {
         case 'healthviewer-beda-emr-419340a7d2dc':
             return (
                 launchUri +
-                '&mrn=000000666&facility_code=SP1&user_id=belger-remedios' +
-                '&user_display_name=Remedios%20BELGER&user_family_name=BELGER&user_given_names=Remedios'
+                '&mrn=000000666&facility_code=SP1&user_id=irvine-ronny-lawrence' +
+                '&user_display_name=Ronny%20IRVINE&user_family_name=IRVINE&user_given_names=Ronny'
             );
         default:
             return launchUri;
