@@ -14,6 +14,7 @@ import { service } from '@beda.software/emr/services';
 import config from '@beda.software/emr-config';
 import { RenderRemoteData, useService, WithId } from '@beda.software/fhir-react';
 
+import { PatientSummariesTab } from 'src/containers/AuPatientSummary/PatientSummariesTab';
 import { AuthProvider, authProvidersConfig } from 'src/services/auth.ts';
 
 import { dashboard } from './dashboard';
@@ -44,6 +45,12 @@ const tabs: Array<Tab<WithId<Patient>>> = [
         path: 'resources',
         label: 'Resources',
         component: () => <ResourcesTabRoutes />,
+    },
+    {
+        // AU PS scenario 3.2: past AU Patient Summary documents for this patient
+        path: 'patient-summaries',
+        label: 'Patient summaries',
+        component: ({ resource }) => <PatientSummariesTab patient={resource} />,
     },
 ];
 

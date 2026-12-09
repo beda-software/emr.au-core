@@ -14,6 +14,7 @@ import { ClinicalContext } from '@beda.software/fhir-questionnaire';
 import { AppFooter } from './Footer';
 import { useApp } from './hooks';
 import { menuLayout } from './layout';
+import { OpenSummaryPage } from '../AuPatientSummary/OpenSummaryPage';
 import { LocationResourceList } from '../LocationResourceList';
 import { OrganizationResourceList } from '../OrganizationResourceList';
 import { PatientDetails } from '../PatientDetails';
@@ -43,6 +44,7 @@ export function App() {
                         <Route path="/patients/:id/*" element={<PatientDetails />} />
                         <Route path="/gp-qi" element={<GPQI />} />
                         <Route path="/telstra-service-requests" element={<TelstraServiceRequestList />} />
+                        <Route path="/patient-summary" element={<OpenSummaryPage />} />
                     </>
                 }
                 anonymousRoutes={

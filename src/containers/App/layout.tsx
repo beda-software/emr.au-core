@@ -6,6 +6,7 @@ import {
     OrganizationsIcon,
     PatientsIcon,
     PractitionersIcon,
+    QuestionnairesIcon,
     ServicesIcon,
 } from '@beda.software/emr/icons';
 import { matchCurrentUserRole, Role } from '@beda.software/emr/utils';
@@ -18,7 +19,8 @@ const ORION_HEALTH_PATIENT_ID = 'GE3DQMRZHE4UAU2ZKNPUC';
 // Oracle HIE patient search needs both given and family names, so the menu opens a test patient (Toni Baratz)
 const ORACLE_HIE_PATIENT_ID = '0013403010';
 
-const digitalHealthMenuItems = [
+// a function, not a constant: t`` must run after the catalog is activated, or the menu shows raw message ids
+const getDigitalHealthMenuItems = () => [
     { label: t`Services`, path: '/healthcare-services', icon: <ServicesIcon /> },
     { label: t`Practitioners`, path: '/practitioners', icon: <PractitionersIcon /> },
     { label: t`Organizations`, path: '/organizations', icon: <OrganizationsIcon /> },
@@ -56,8 +58,8 @@ function isAuCoreAidbox() {
 export const menuLayout: MenuLayoutValue = () => {
     if (isDigitalHealth()) {
         return matchCurrentUserRole({
-            [Role.Admin]: () => digitalHealthMenuItems,
-            [Role.Practitioner]: () => digitalHealthMenuItems,
+            [Role.Admin]: () => getDigitalHealthMenuItems(),
+            [Role.Practitioner]: () => getDigitalHealthMenuItems(),
             [Role.Patient]: () => [],
             [Role.Receptionist]: () => [],
         });
@@ -70,19 +72,23 @@ export const menuLayout: MenuLayoutValue = () => {
               { label: t`GP QI`, path: '/gp-qi', icon: <DashboardIcon /> },
           ]
         : [];
+    // AU PS scenario 3.3: open a Patient Summary from an absolute or relative reference, on any server
+    const patientSummaryMenuItem = { label: t`Open summary`, path: '/patient-summary', icon: <QuestionnairesIcon /> };
     // Sparked AU Core: the AU Core directory resources next to patients
-    const sparkedMenuItems = isSparked() ? digitalHealthMenuItems : [];
+    const sparkedMenuItems = isSparked() ? getDigitalHealthMenuItems() : [];
 
     return matchCurrentUserRole({
         [Role.Admin]: () => [
             { label: t`Patients`, path: patientsPath, icon: <PatientsIcon /> },
             ...auCoreAidboxMenuItems,
             ...sparkedMenuItems,
+            patientSummaryMenuItem,
         ],
         [Role.Practitioner]: () => [
             { label: t`Patients`, path: patientsPath, icon: <PatientsIcon /> },
             ...auCoreAidboxMenuItems,
             ...sparkedMenuItems,
+            patientSummaryMenuItem,
         ],
         [Role.Patient]: (patient) => [{ label: 'Me', path: `/patients/${patient.id}`, icon: <PatientsIcon /> }],
         [Role.Receptionist]: () => [],
