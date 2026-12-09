@@ -1,6 +1,5 @@
 import { Bundle, Encounter, Patient } from 'fhir/r4b';
 
-import { PatientApps } from '@beda.software/emr/dist/containers/PatientDetails/PatientApps/index';
 import { ResourceDetailPage, Tab } from '@beda.software/emr/dist/uberComponents/ResourceDetailPage/index';
 import { compileAsFirst, formatPeriodDateTime } from '@beda.software/emr/dist/utils/index';
 import config from '@beda.software/emr-config';
@@ -11,6 +10,7 @@ import { AuthProvider, authProvidersConfig } from 'src/services/auth.ts';
 import { Documents } from '.';
 import { EncounterDocuments } from './encounterDocuments';
 import { EncounterOverview } from './EncounterOverview';
+import { PatientApps } from './PatientApps/index';
 
 const getPatientName = compileAsFirst<Patient | undefined, string>(
     "Patient.name.given.first() + ' ' + Patient.name.family",
@@ -35,7 +35,13 @@ const tabs: Array<Tab<Encounter|Patient>> = [
     },
 ];
 
-if (config.baseURL === authProvidersConfig[AuthProvider.SmartOnFhirAidbox].baseUrl) {
+if (
+    [
+        authProvidersConfig[AuthProvider.SmartOnFhirAidbox].baseUrl,
+        authProvidersConfig[AuthProvider.AuCoreAidbox].baseUrl,
+        authProvidersConfig[AuthProvider.ErequestingAidbox].baseUrl,
+    ].includes(config.baseURL)
+) {
     tabs.push({
         path: 'smart',
         label: 'Smart Apps',
