@@ -25,7 +25,7 @@ interface SmartAppProps {
 }
 
 const POPUP_APP_IDS = new Set(['coviu-dev', 'coviu-dev-practitioner', 'coviu-dev-patient']);
-const POPUP_WINDOW_FEATURES = 'popup,width=1100,height=800';
+const POPUP_WINDOW_FEATURES = 'popup,width=480,height=900';
 
 const openAppWindows = new Map<string, Window>();
 
