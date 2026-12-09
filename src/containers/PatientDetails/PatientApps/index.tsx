@@ -160,6 +160,7 @@ function LaunchUriHint(props: SmartAppProps) {
     return (
         <Popover
             title={t`Launch URL`}
+            placement="bottomRight"
             trigger="hover"
             onOpenChange={(open) => open && refreshLaunchUri()}
             content={
