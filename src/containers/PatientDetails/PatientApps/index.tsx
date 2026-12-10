@@ -27,6 +27,8 @@ interface SmartAppProps {
 }
 
 const POPUP_APP_IDS = new Set(['coviu-dev', 'coviu-dev-practitioner', 'coviu-dev-patient']);
+// SMART defines launch context as bare ids; these apps get references (Patient/<id>, Practitioner/<id>) instead.
+const REFERENCE_CONTEXT_APP_IDS = new Set(['healthviewer-beda-emr-419340a7d2dc', 'healthviewer-connectathon-client']);
 const POPUP_WIDTH = 480;
 const POPUP_HEIGHT = 900;
 
@@ -65,14 +67,15 @@ function withAppLaunchParams(clientId: string, launchUri: string) {
 function useRequestLaunchUri({ app, patient, encounter }: SmartAppProps) {
     const currentUser = selectCurrentUserRoleResource();
     return async () => {
+        const asReferences = REFERENCE_CONTEXT_APP_IDS.has(app.id!);
         const launchParams: LaunchProps = {
             client: app.id!,
             user: currentUser.id,
-            patient: patient.id!,
+            patient: asReferences ? `Patient/${patient.id}` : patient.id!,
             encounter: encounter?.id,
         };
         if (currentUser.resourceType === 'Practitioner') {
-            launchParams.practitioner = currentUser.id;
+            launchParams.practitioner = asReferences ? `Practitioner/${currentUser.id}` : currentUser.id;
         }
         return mapSuccess(await getLaunchURI(launchParams), ({ result }) => withAppLaunchParams(app.id!, result.uri));
     };
