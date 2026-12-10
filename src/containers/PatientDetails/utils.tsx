@@ -36,6 +36,8 @@ import {
 import { v4 as uuid4 } from 'uuid';
 
 import type { OverviewCard } from '@beda.software/emr/dist/containers/PatientDetails/PatientOverviewDynamic/components/StandardCard/types';
+import {generateUploadUrl, uploadFileWithXHR} from '@beda.software/emr/dist/services/file-upload'
+import { createFHIRResource } from '@beda.software/emr/services';
 import { formatHumanDateTime } from '@beda.software/emr/utils';
 import { isSuccess } from '@beda.software/remote-data';
 
@@ -77,8 +79,6 @@ import {
 } from './resourceDataGetters';
 import { AvailableResourceTypesStr, DashboardRT, MapResourceConfigType, UberListRT } from './types';
 
-import {generateUploadUrl, uploadFileWithXHR} from '@beda.software/emr/dist/services/file-upload'
-import { createFHIRResource } from '@beda.software/emr/services';
 
 export function getResourceConfigData<T extends Resource, RCM extends 'uberList' | 'dashboard'>(
     key: AvailableResourceTypesStr,
@@ -416,6 +416,19 @@ function collectSectionReferences(sections: Composition['section']): string[] {
     ]);
 }
 
+function collectNestedReferences(value: unknown): string[] {
+    if (Array.isArray(value)) {
+        return value.flatMap(collectNestedReferences);
+    }
+    if (value && typeof value === 'object') {
+        return Object.entries(value).flatMap(([key, v]) =>
+            key === 'reference' && typeof v === 'string' ? [v] : collectNestedReferences(v),
+        );
+    }
+
+    return [];
+}
+
 // Builds a FHIR document Bundle for one Composition: the Composition first, then its subject,
 // authors and section entries, all taken from the card's search bundle (which also holds the
 // resources of the patient's other Compositions, so only the referenced ones are kept).
@@ -432,10 +445,24 @@ export function prepareIPSBundle(composition: Composition, relatedResourcesBundl
         ...(composition.author ?? []).map((author) => author.reference),
         ...collectSectionReferences(composition.section),
     ].filter((ref): ref is string => !!ref);
-    const referencedResources = [...new Set(references)]
-        .map((reference) => resourcesByReference.get(reference))
-        .filter((resource): resource is Resource => !!resource);
+    // follow references from the included resources too (e.g. a MedicationStatement's Medication), as long as
+    // the target is in the search bundle
+    const included = new Map<string, Resource>();
+    const queue = [...references];
+    while (queue.length > 0) {
+        const reference = queue.shift()!;
+        const resource = resourcesByReference.get(reference);
+        if (!resource || included.has(reference)) {
+            continue;
+        }
+        included.set(reference, resource);
+        queue.push(...collectNestedReferences(resource));
+    }
+    const referencedResources = [...included.values()];
     const isAuPS = composition.meta?.profile?.includes(AU_PS_COMPOSITION_PROFILE) ?? false;
+    for (const resource of [composition, ...referencedResources]) {
+        getUuid(uuidStorage, `${resource.resourceType}/${resource.id}`);
+    }
 
     return {
         resourceType: 'Bundle',
@@ -569,7 +596,10 @@ export function assign_urn_uuid_to_references(uuidStorage: Map<string, string>, 
         const result: Record<string, unknown> = {};
         for (const [key, value] of Object.entries(obj)) {
             if (key === 'reference' && typeof value === 'string') {
-                result[key] = value.startsWith('urn:uuid:') ? value : `urn:uuid:${getUuid(uuidStorage, value)}`;
+                // only references to resources in the document become its urn:uuid fullUrls; contained (#id) and
+                // other references stay as they are rather than pointing at a fullUrl that isn't in the Bundle
+                const uuid = uuidStorage.get(value);
+                result[key] = uuid ? `urn:uuid:${uuid}` : value;
             } else {
                 result[key] = assign_urn_uuid_to_references(uuidStorage, value);
             }

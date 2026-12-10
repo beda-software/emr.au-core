@@ -8,13 +8,15 @@ import { Spinner } from '@beda.software/emr/components';
 import { formatError, RenderRemoteData, useService } from '@beda.software/fhir-react';
 import { isFailure, isLoading, loading, notAsked, RemoteData } from '@beda.software/remote-data';
 
+import { GenerateSummaryPanel } from './GenerateSummaryPanel';
 import { LoadedSummary } from './loader';
 import { formatSummaryDate } from './metadata';
 import { loadPastSummaries, PastSummaryRow } from './pastSummaries';
 import { S } from './styles';
 import { SummaryDocumentView } from './SummaryDocumentView';
 
-// Scenario 3.2 (locate past AU PS documents for a patient) with the 3.3 link field next to it.
+// Scenario 2 (generate an AU PS in the app) above scenario 3.2 (locate past AU PS documents for a patient), with
+// the 3.3 link field next to it.
 export function PatientSummariesTab({ patient }: { patient: Patient }) {
     const navigate = useNavigate();
     const [response] = useService(() => loadPastSummaries(patient), [patient.id]);
@@ -36,6 +38,7 @@ export function PatientSummariesTab({ patient }: { patient: Patient }) {
 
     return (
         <S.Page>
+            <GenerateSummaryPanel patient={patient} />
             <S.OpenForm>
                 <Input
                     placeholder={t`Open an AU PS by reference: Bundle/123, DocumentReference/abc, Composition/xyz or a full URL`}

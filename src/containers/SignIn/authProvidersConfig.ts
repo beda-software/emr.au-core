@@ -292,7 +292,9 @@ export const authProvidersConfig: { [key in AuthProvider]: AuthProviderConfig } 
             redirectURL: `${window.location.origin}/auth`,
             message: 'Paste the Bearer token from the Epic row of the participant list',
         }),
-        // EpicPatientDetails always reads Freddie FHIR; his id has a dot, which the dev server 404s on a full page load
+        // the pasted token passes through the /epic proxy.
+        // /patients/epic opens Freddie FHIR: Epic ids have dots, which the dev server 404s on a full page load, so the
+        // other test patients are opened from his page
         signIn: { type: 'presaved-token', redirectPath: '/patients/epic' },
         userInit: { type: 'mock', practitionerId: 'e-.Lo31-.yLLfMmz0ylcV7A3', skipRoleDetails: true },
     },

@@ -1,6 +1,7 @@
+import { Segmented } from 'antd';
 import { Patient } from 'fhir/r4b';
 import React from 'react';
-import { Route, Routes, useParams } from 'react-router-dom';
+import { Route, Routes, useNavigate, useParams } from 'react-router-dom';
 
 import { PageContainer } from '@beda.software/emr/dist/components/BaseLayout/PageContainer/index';
 import { PatientDashboardProvider } from '@beda.software/emr/dist/components/Dashboard/contexts';
@@ -25,7 +26,7 @@ import { PatientApps } from './PatientApps/index';
 import { PatientServiceRequest } from './requests';
 import { ResourcesTabRoutes } from './ResourcesTabRoutes';
 import { S } from './styles';
-import { EPIC_PATIENT_ID } from '../App/layout';
+import { EPIC_PATIENT_ID, EPIC_TEST_PATIENTS } from '../App/layout';
 
 // name.first(): with several names, `Patient.name.family` is a collection and `+` throws, blanking the page
 const getName = compileAsFirst<Patient, string>("Patient.name.first().given.first() + ' ' + Patient.name.first().family");
@@ -136,11 +137,16 @@ export function PatientDetails() {
 }
 
 function EpicPatientDetails() {
-    const [response] = useService(() =>
-        service<Patient>({
-            method: 'GET',
-            url: `/Patient/${EPIC_PATIENT_ID}`,
-        }),
+    const { id } = useParams<{ id: string }>();
+    const navigate = useNavigate();
+    const patientId = !id || id === 'epic' ? EPIC_PATIENT_ID : id;
+    const [response] = useService(
+        () =>
+            service<Patient>({
+                method: 'GET',
+                url: `/Patient/${patientId}`,
+            }),
+        [patientId],
     );
 
     return (
@@ -150,7 +156,16 @@ function EpicPatientDetails() {
                     <PageContainer
                         title={renderHumanName(patient.name?.[0])}
                         layoutVariant="with-tabs"
-                        headerContent={<PageTabs tabs={tabs} />}
+                        headerContent={
+                            <>
+                                <Segmented
+                                    value={patientId}
+                                    options={EPIC_TEST_PATIENTS.map(({ id: value, name }) => ({ value, label: name }))}
+                                    onChange={(value) => navigate(`/patients/${value}/patient-summaries`)}
+                                />
+                                <PageTabs tabs={tabs} />
+                            </>
+                        }
                     >
                         <Routes>
                             {tabs.map(({ path, component }) => (

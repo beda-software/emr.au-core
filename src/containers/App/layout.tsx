@@ -14,7 +14,14 @@ import config from '@beda.software/emr-config';
 
 import { AuthProvider, authProvidersConfig } from 'src/services/auth.ts';
 
-export const EPIC_PATIENT_ID = 'e0lof40pd7mW6R7f0v.4POw3';
+// Epic's AU PS scenario 2 test patients (participant page): Freddie has mandatory and optional sections, Jane only
+// mandatory ones, Ella no data
+export const EPIC_TEST_PATIENTS = [
+    { id: 'e0lof40pd7mW6R7f0v.4POw3', name: 'Freddie FHIR' },
+    { id: 'ePUzkWc.FoApdeF5ZCTkW8w3', name: 'Jane Beaker' },
+    { id: 'em-FMYC8L9K1dNbrK9JUFhw3', name: 'Ella Beaker' },
+];
+export const EPIC_PATIENT_ID = EPIC_TEST_PATIENTS[0]!.id;
 const ORION_HEALTH_PATIENT_ID = 'GE3DQMRZHE4UAU2ZKNPUC';
 // Oracle HIE patient search needs both given and family names, so the menu opens a test patient (Toni Baratz)
 const ORACLE_HIE_PATIENT_ID = '0013403010';
