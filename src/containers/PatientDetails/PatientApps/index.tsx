@@ -50,13 +50,6 @@ function withAppLaunchParams(clientId: string, launchUri: string) {
             return launchUri + '&access_code=CONNECT2026';
         case 'dd133f3b-4937-4575-b51f-419340a7d2dc':
             return launchUri + '&con=f1c3c1d4-ed0e-4eaf-8929-c8a3a689fe55';
-        case 'healthviewer-beda-emr-419340a7d2dc':
-        case 'healthviewer-connectathon-client':
-            return (
-                launchUri +
-                '&mrn=000000666&facility_code=SP1&user_id=irvine-ronny-lawrence' +
-                '&user_display_name=Ronny%20IRVINE&user_family_name=IRVINE&user_given_names=Ronny'
-            );
         default:
             return launchUri;
     }
