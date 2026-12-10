@@ -49,7 +49,7 @@ function withAppLaunchParams(clientId: string, launchUri: string) {
         case 'aus-cvd-risk-i':
             return launchUri + '&access_code=CONNECT2026';
         case 'dd133f3b-4937-4575-b51f-419340a7d2dc':
-            return launchUri + '&con=f1c3c1d4-ed0e-4eaf-8929-c8a3a689fe55';
+            return launchUri + '&con=YjBhNmJlNTBkM2M0NGMwMTkwYjlhZjNhMjg0OTc3OTc';
         default:
             return launchUri;
     }
