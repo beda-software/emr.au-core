@@ -23,26 +23,6 @@ export default defineConfig(({ command }) => ({
                         .replace(/([?&])status(%3A|:)not=[^&]*&?/, '$1')
                         .replace(/[?&]$/, ''),
             },
-            // Oracle OCI DDFS (Connectathon 28) sends no CORS headers and needs Basic auth, so the dev server
-            // forwards /ddfs to it and adds the credentials. Start with DDFS_PASSWORD=<password from Confluence>.
-            '/ddfs': {
-                target: 'https://mal24xi5qa245qztmtjqx24kpy.apigateway.ap-sydney-1.oci.customer-oci.com/ips',
-                changeOrigin: true,
-                // DDFS rejects _sort, which the framework's patient list always sends
-                rewrite: (path) =>
-                    path
-                        .replace(/^\/ddfs/, '')
-                        .replace(/([?&])_sort=[^&]*&?/, '$1')
-                        .replace(/[?&]$/, ''),
-                headers: {
-                    'X-Connectathon-Client': 'Beda EMR',
-                    ...(process.env.DDFS_PASSWORD
-                        ? {
-                              Authorization: `Basic ${Buffer.from(`connectathon:${process.env.DDFS_PASSWORD}`).toString('base64')}`,
-                          }
-                        : {}),
-                },
-            },
         },
     },
     plugins: [

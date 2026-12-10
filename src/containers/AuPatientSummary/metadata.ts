@@ -1,9 +1,13 @@
-import { Bundle, Composition, FhirResource, Identifier, Patient, Reference } from 'fhir/r4b';
+import { Bundle, CodeableConcept, Composition, FhirResource, Identifier, Patient, Reference } from 'fhir/r4b';
 
 import { formatHumanDate, formatHumanDateTime, renderHumanName } from '@beda.software/emr/utils';
 
 export const AU_PS_LOINC = '60591-5';
 export const AU_PS_TYPE = `http://loinc.org|${AU_PS_LOINC}`;
+
+export function isPatientSummaryType(type: CodeableConcept | undefined) {
+    return !!type?.coding?.some((c) => c.code === AU_PS_LOINC && (!c.system || c.system === 'http://loinc.org'));
+}
 
 export interface SummaryMetadata {
     title?: string;
@@ -94,9 +98,7 @@ export function summaryMetadata(bundle: Bundle): SummaryMetadata {
         patient: patient?.resourceType === 'Patient' ? patient : undefined,
         patientLabel: patientLabel(patient?.resourceType === 'Patient' ? patient : undefined, composition?.subject),
         custodian: composition?.custodian ? referenceLabel(bundle, composition.custodian) : undefined,
-        isPatientSummary: !!composition?.type?.coding?.some(
-            (c) => c.code === AU_PS_LOINC && (!c.system || c.system === 'http://loinc.org'),
-        ),
+        isPatientSummary: isPatientSummaryType(composition?.type),
     };
 }
 

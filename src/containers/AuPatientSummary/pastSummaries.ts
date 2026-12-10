@@ -6,7 +6,7 @@ import { extractBundleResources, formatError } from '@beda.software/fhir-react';
 import { isFailure, isSuccess, RemoteDataResult, success } from '@beda.software/remote-data';
 
 import { LoadedSummary, pickSummaryAttachment, resolveLoadedResource } from './loader';
-import { AU_PS_TYPE, isSamePatient, patientLabel, summaryMetadata } from './metadata';
+import { AU_PS_TYPE, isPatientSummaryType, isSamePatient, patientLabel, summaryMetadata } from './metadata';
 
 export type SummarySourceKind = 'DocumentReference' | 'Composition' | 'Bundle';
 
@@ -111,7 +111,11 @@ export async function loadPastSummaries(patient: Patient): Promise<RemoteDataRes
     const linkedBundleIds = new Set<string>();
 
     if (isSuccess(docRefs)) {
+        // some servers ignore the type parameter (Bp returns every letter and image), so check the type here too
         for (const docRef of extractBundleResources(docRefs.data).DocumentReference ?? []) {
+            if (!isPatientSummaryType(docRef.type)) {
+                continue;
+            }
             rows.push(docRefRow(docRef, patient));
             const url = pickSummaryAttachment(docRef)?.url;
             const bundleId = url ? /Bundle\/([^/?#]+)$/.exec(url)?.[1] : undefined;
@@ -126,6 +130,9 @@ export async function loadPastSummaries(patient: Patient): Promise<RemoteDataRes
 
     if (isSuccess(compositions)) {
         for (const composition of extractBundleResources(compositions.data).Composition ?? []) {
+            if (!isPatientSummaryType(composition.type)) {
+                continue;
+            }
             rows.push(compositionRow(composition, patient));
         }
     } else {

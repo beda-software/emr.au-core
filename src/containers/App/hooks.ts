@@ -16,6 +16,29 @@ export function useApp() {
     useEffect(() => {
         if (authProvider) {
             const provider = authProvidersConfig[authProvider];
+            const { authorization, unsupportedSearchParams } = provider.client;
+            if (authorization || unsupportedSearchParams?.length) {
+                // an interceptor, not a default header: the anonymous sign-in clears the default Authorization
+                axiosInstance.interceptors.request.use((request) => {
+                    if (authorization) {
+                        request.headers.Authorization = authorization;
+                    }
+                    for (const name of unsupportedSearchParams ?? []) {
+                        if (request.params instanceof URLSearchParams) {
+                            request.params.delete(name);
+                        } else if (request.params) {
+                            delete request.params[name];
+                        }
+                        if (request.url?.includes('?')) {
+                            const [path, query] = request.url.split('?', 2);
+                            const params = new URLSearchParams(query);
+                            params.delete(name);
+                            request.url = params.size ? `${path}?${params}` : path!;
+                        }
+                    }
+                    return request;
+                });
+            }
             if (provider.client.headers){
                 const defaultHeaders = axiosInstance.defaults.headers;
                 axiosInstance.defaults.headers = {

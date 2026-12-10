@@ -52,6 +52,10 @@ export interface AuthClientConfigParams {
     sharedCredentials?: SharedCredentials;
     // a null value drops a default header (e.g. Cache-Control when the server's CORS preflight doesn't allow it)
     headers?: { [key in string]: string | null };
+    // a fixed Authorization header (e.g. Basic auth) sent on every request to this server, in place of a token
+    authorization?: string;
+    // search parameters this server rejects; they are removed from every request to it
+    unsupportedSearchParams?: string[];
 }
 
 export type SignInStrategy =
@@ -104,6 +108,8 @@ const smartOAuthClientConfig = (
         message?: string;
         headers?: { [key in string]: string | null };
         tokenPath?: string;
+        authorization?: string;
+        unsupportedSearchParams?: string[];
     },
 ): AuthClientConfigParams => ({
     clientId: options.clientId,
@@ -116,7 +122,13 @@ const smartOAuthClientConfig = (
     tabTitle,
     message: options.message ?? 'No authorization required',
     ...(options.headers ? { headers: options.headers } : {}),
+    ...(options.authorization ? { authorization: options.authorization } : {}),
+    ...(options.unsupportedSearchParams ? { unsupportedSearchParams: options.unsupportedSearchParams } : {}),
 });
+
+// Oracle OCI DDFS (Connectathon 28): Basic auth with the shared connectathon login from the participant page
+const ORACLE_DDFS_BASE_URL = 'https://mal24xi5qa245qztmtjqx24kpy.apigateway.ap-sydney-1.oci.customer-oci.com/ips';
+const ORACLE_DDFS_AUTHORIZATION = `Basic ${btoa('connectathon:Llb6CAAq6Fb9zMo0')}`;
 
 const MEDTECH_GLOBAL_MOCK_TOKEN =
     'eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsIng1dCI6IjVPZjlQNUY5Z0NDd0NtRjJCT0hIeEREUS1EayIsImtpZCI6IjVPZjlQNUY5Z0NDd0NtRjJCT0hIeEREUS1EayJ9';
@@ -406,14 +418,16 @@ export const authProvidersConfig: { [key in AuthProvider]: AuthProviderConfig } 
         signIn: { type: 'presaved-token', redirectPath: '/patients/baratz-toni' },
         userInit: { type: 'mock', practitionerId: 'patient-portal', skipRoleDetails: true },
     },
-    // Reached through the dev server's /ddfs proxy (vite.config.ts), which adds Basic auth; works with `yarn start` only
     [AuthProvider.OracleDDFS]: {
-        baseUrl: `${window.location.origin}/ddfs`,
-        fhirBaseUrl: `${window.location.origin}/ddfs`,
-        client: smartOAuthClientConfig('Oracle OCI DDFS (AU PS, via dev proxy)', {
+        baseUrl: ORACLE_DDFS_BASE_URL,
+        fhirBaseUrl: ORACLE_DDFS_BASE_URL,
+        client: smartOAuthClientConfig('Oracle OCI DDFS (AU PS)', {
             clientId: 'oracle-ddfs',
             redirectURL: `${window.location.origin}/auth`,
-            message: 'Start the dev server with DDFS_PASSWORD set',
+            headers: { 'X-Connectathon-Client': 'Beda EMR' },
+            authorization: ORACLE_DDFS_AUTHORIZATION,
+            // DDFS rejects _sort, which the framework's patient list always sends
+            unsupportedSearchParams: ['_sort'],
         }),
         signIn: { type: 'mock-token', token: 'token', anonymous: true },
         userInit: { type: 'mock', practitionerId: 'oracle-ddfs', skipRoleDetails: true },

@@ -14,7 +14,7 @@ import config from '@beda.software/emr-config';
 
 import { AuthProvider, authProvidersConfig } from 'src/services/auth.ts';
 
-export const EPIC_PATIENT_ID = 'evaqvKnQr72VaVg.KFqdNjQ3';
+export const EPIC_PATIENT_ID = 'e0lof40pd7mW6R7f0v.4POw3';
 const ORION_HEALTH_PATIENT_ID = 'GE3DQMRZHE4UAU2ZKNPUC';
 // Oracle HIE patient search needs both given and family names, so the menu opens a test patient (Toni Baratz)
 const ORACLE_HIE_PATIENT_ID = '0013403010';
