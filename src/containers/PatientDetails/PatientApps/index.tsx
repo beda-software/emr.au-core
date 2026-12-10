@@ -1,13 +1,15 @@
+import { LinkOutlined } from '@ant-design/icons';
 import { t } from '@lingui/macro';
-import { Button, Card, notification, Typography } from 'antd';
+import { Button, Card, notification, Popover, Space, Spin, Typography } from 'antd';
 import { Encounter, Patient } from 'fhir/r4b';
+import { useState } from 'react';
 
 import { RenderRemoteData } from 'aidbox-react/lib/components/RenderRemoteData';
 
 import { Client } from '@beda.software/aidbox-types';
 import { selectCurrentUserRoleResource } from '@beda.software/emr/dist/utils/role';
 import { formatError } from '@beda.software/fhir-react';
-import { isFailure } from '@beda.software/remote-data';
+import { isFailure, isSuccess, loading, mapSuccess, notAsked, RemoteData } from '@beda.software/remote-data';
 
 import { getLaunchURI, LaunchProps, useSmartApps } from './hooks';
 import { S } from './PatientApps.styles';
@@ -25,6 +27,8 @@ interface SmartAppProps {
 }
 
 const POPUP_APP_IDS = new Set(['coviu-dev', 'coviu-dev-practitioner', 'coviu-dev-patient']);
+// SMART defines ctx.patient as a bare id, but these apps only work with a reference (Patient/<id>).
+const PATIENT_REFERENCE_APP_IDS = new Set(['healthviewer-beda-emr-419340a7d2dc']);
 const POPUP_WIDTH = 480;
 const POPUP_HEIGHT = 900;
 
@@ -59,11 +63,27 @@ function withAppLaunchParams(clientId: string, launchUri: string) {
     }
 }
 
-export function useLaunchApp({ app, patient, encounter }: SmartAppProps) {
+function useRequestLaunchUri({ app, patient, encounter }: SmartAppProps) {
     const currentUser = selectCurrentUserRoleResource();
+    return async () => {
+        const launchParams: LaunchProps = {
+            client: app.id!,
+            user: currentUser.id,
+            patient: PATIENT_REFERENCE_APP_IDS.has(app.id!) ? `Patient/${patient.id}` : patient.id!,
+            encounter: encounter?.id,
+        };
+        if (currentUser.resourceType === 'Practitioner') {
+            launchParams.practitioner = currentUser.id;
+        }
+        return mapSuccess(await getLaunchURI(launchParams), ({ result }) => withAppLaunchParams(app.id!, result.uri));
+    };
+}
+
+export function useLaunchApp(props: SmartAppProps) {
+    const requestLaunchUri = useRequestLaunchUri(props);
     const launchApp = async () => {
-        const clientId = app.id!;
-        const windowKey = `${clientId}-${patient.id}`;
+        const clientId = props.app.id!;
+        const windowKey = `${clientId}-${props.patient.id}`;
         const isPopupApp = POPUP_APP_IDS.has(clientId);
         if (isPopupApp) {
             const openWindow = openAppWindows.get(windowKey);
@@ -78,31 +98,88 @@ export function useLaunchApp({ app, patient, encounter }: SmartAppProps) {
             openAppWindows.set(windowKey, appWindow);
         }
 
-        const launchParams: LaunchProps = {
-            client: clientId,
-            user: currentUser.id,
-            patient: patient.id!,
-            encounter: encounter?.id,
-        };
-        if (currentUser.resourceType === 'Practitioner') {
-            launchParams.practitioner = currentUser.id;
-        }
-        const response = await getLaunchURI(launchParams);
+        const response = await requestLaunchUri();
         if (isFailure(response)) {
             appWindow?.close();
             notification.error({ message: t`Failed to launch the app`, description: formatError(response.error) });
             return;
         }
 
-        const launchUri = withAppLaunchParams(clientId, response.data.result.uri);
         if (!appWindow) {
-            window.location.href = launchUri;
+            window.location.href = response.data;
             return;
         }
         appWindow.opener = null;
-        appWindow.location.href = launchUri;
+        appWindow.location.href = response.data;
     };
     return launchApp;
+}
+
+interface LaunchClaims {
+    exp?: number;
+    [claim: string]: unknown;
+}
+
+function decodeLaunchClaims(launchUri: string): LaunchClaims | undefined {
+    try {
+        const payload = new URL(launchUri).searchParams.get('launch')?.split('.')[1];
+        if (!payload) {
+            return undefined;
+        }
+        const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+        return JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')));
+    } catch {
+        return undefined;
+    }
+}
+
+function LaunchUriDetails({ launchUri }: { launchUri: string }) {
+    const claims = decodeLaunchClaims(launchUri);
+    return (
+        <>
+            <Text copyable>{launchUri}</Text>
+            {claims && (
+                <S.LaunchClaims>
+                    <Text type="secondary">{t`Launch token`}</Text>
+                    <pre>{JSON.stringify(claims, null, 2)}</pre>
+                    {typeof claims.exp === 'number' && (
+                        <Text type="secondary">{t`Expires ${new Date(claims.exp * 1000).toLocaleString()}`}</Text>
+                    )}
+                </S.LaunchClaims>
+            )}
+        </>
+    );
+}
+
+function LaunchUriHint(props: SmartAppProps) {
+    const requestLaunchUri = useRequestLaunchUri(props);
+    const [launchUri, setLaunchUri] = useState<RemoteData<string>>(notAsked);
+    const refreshLaunchUri = async () => {
+        setLaunchUri(loading);
+        setLaunchUri(await requestLaunchUri());
+    };
+
+    return (
+        <Popover
+            title={t`Launch URL`}
+            placement="bottomRight"
+            trigger="hover"
+            onOpenChange={(open) => open && refreshLaunchUri()}
+            content={
+                <S.LaunchUri>
+                    {isSuccess(launchUri) ? (
+                        <LaunchUriDetails launchUri={launchUri.data} />
+                    ) : isFailure(launchUri) ? (
+                        <Text type="danger">{formatError(launchUri.error)}</Text>
+                    ) : (
+                        <Spin size="small" />
+                    )}
+                </S.LaunchUri>
+            }
+        >
+            <Button type="text" size="small" icon={<LinkOutlined />} aria-label={t`Launch URL`} />
+        </Popover>
+    );
 }
 
 function SmartApp(props: SmartAppProps) {
@@ -112,9 +189,12 @@ function SmartApp(props: SmartAppProps) {
             title={props.app.smart?.name ?? 'UNKNOWN'}
             style={{ width: 300 }}
             extra={
-                <Button type="primary" onClick={launchApp}>
-                    Launch
-                </Button>
+                <Space size={4}>
+                    <LaunchUriHint {...props} />
+                    <Button type="primary" onClick={launchApp}>
+                        Launch
+                    </Button>
+                </Space>
             }
         >
             <Text>{props.app.smart?.description}</Text>
