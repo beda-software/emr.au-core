@@ -28,7 +28,7 @@ interface SmartAppProps {
 
 const POPUP_APP_IDS = new Set(['coviu-dev', 'coviu-dev-practitioner', 'coviu-dev-patient']);
 // SMART defines ctx.patient as a bare id, but these apps only work with a reference (Patient/<id>).
-const PATIENT_REFERENCE_APP_IDS = new Set(['healthviewer-beda-emr-419340a7d2dc']);
+const PATIENT_REFERENCE_APP_IDS = new Set(['healthviewer-beda-emr-419340a7d2dc', 'healthviewer-connectathon-client']);
 const POPUP_WIDTH = 480;
 const POPUP_HEIGHT = 900;
 
@@ -53,6 +53,7 @@ function withAppLaunchParams(clientId: string, launchUri: string) {
         case 'dd133f3b-4937-4575-b51f-419340a7d2dc':
             return launchUri + '&con=f1c3c1d4-ed0e-4eaf-8929-c8a3a689fe55';
         case 'healthviewer-beda-emr-419340a7d2dc':
+        case 'healthviewer-connectathon-client':
             return (
                 launchUri +
                 '&mrn=000000666&facility_code=SP1&user_id=irvine-ronny-lawrence' +
