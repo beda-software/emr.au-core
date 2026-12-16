@@ -2,15 +2,44 @@ import { decodeJwt, JWTPayload } from 'jose';
 
 import { InternalReference, Patient, Practitioner, User } from '@beda.software/aidbox-types';
 import { aidboxPopulateUserInfoSharedState, fetchUserRoleDetails } from '@beda.software/emr/dist/containers/App/utils';
-import { getIdToken, resetInstanceToken } from '@beda.software/emr/services';
+import { getIdToken, getToken, getUserInfo, resetInstanceToken } from '@beda.software/emr/services';
 import {
     sharedAuthorizedPractitioner,
     sharedAuthorizedPractitionerRoles,
     sharedAuthorizedUser,
 } from '@beda.software/emr/sharedState';
-import { failure, RemoteDataResult, success } from '@beda.software/remote-data';
+import config from '@beda.software/emr-config';
+import { failure, isFailure, RemoteDataResult, success } from '@beda.software/remote-data';
 
-import { AuthProvider, authProvidersConfig } from 'src/services/auth';
+import { AuthProvider, authProvidersConfig, getAuthProviderFromStorage } from 'src/services/auth';
+
+async function populateAuClinician(): Promise<RemoteDataResult<User>> {
+    config.setVerifiedScriberToken?.(undefined);
+    const token = getToken();
+    if (!token || getAuthProviderFromStorage() !== AuthProvider.AuCoreAidbox) {
+        return failure({ error: 'Sign in through the AU Core Aidbox' });
+    }
+
+    const response = await getUserInfo();
+    if (isFailure(response)) {
+        return response;
+    }
+
+    const role = response.data.role?.find((candidate) => candidate.name === 'au-core-clinician');
+    if (!role?.links?.practitioner?.id) {
+        return failure({ error: 'This account does not have the AU Core clinician role' });
+    }
+
+    const user = { ...response.data, role: [{ ...role, name: 'practitioner' }] };
+    await fetchUserRoleDetails(user);
+    if (getToken() !== token) {
+        return failure({ error: 'The AU Core session ended' });
+    }
+
+    sharedAuthorizedUser.setSharedState(user);
+    config.setVerifiedScriberToken?.(token);
+    return success(user);
+}
 
 export interface SmileIdTokenData extends JWTPayload {
     fhirUser: string; //e.g "null/Practitioner/<practitioner-id>"
@@ -109,6 +138,6 @@ function resolveUserInitService(providerConfig: (typeof authProvidersConfig)[Aut
 export const clientSharedUserInitService: { [key in AuthProvider]: SharedUserInitCallback } = Object.fromEntries(
     Object.entries(authProvidersConfig).map(([provider, providerConfig]) => [
         provider,
-        resolveUserInitService(providerConfig),
+        provider === AuthProvider.AuCoreAidbox ? populateAuClinician : resolveUserInitService(providerConfig),
     ]),
 ) as { [key in AuthProvider]: SharedUserInitCallback };

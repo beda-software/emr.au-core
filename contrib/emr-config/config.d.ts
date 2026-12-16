@@ -34,6 +34,7 @@ declare const config: {
     inactiveMapping?: InactiveMapping;
     localesConfig?: LocalesConfig;
     defaultLocale?: string;
+    setVerifiedScriberToken?: (token?: string) => void;
 };
 
 export default config;

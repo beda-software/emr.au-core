@@ -69,7 +69,7 @@ export function PatientMedicationDispense({ patient }: { patient: Patient }) {
                 },
             ]}
             getRecordActions={
-                canManage ? () => [questionnaireAction(<Trans>Dispense</Trans>, 'medication-dispense-create')] : undefined
+                canManage ? () => [questionnaireAction(<Trans>Dispense</Trans>, 'au-core-medication-dispense-create')] : undefined
             }
             defaultLaunchContext={[{ name: 'Patient', resource: patient }]}
         />

@@ -1,5 +1,7 @@
 const aidboxUrl = import.meta.env.VITE_AU_CORE_AIDBOX_URL ?? 'https://aidbox.emr.cloud.beda.software';
 
+let verifiedScriberToken;
+
 const config = {
     clientId: 'au-core-web',
     authTokenPath: 'auth/token',
@@ -16,7 +18,19 @@ const config = {
     jitsiMeetServer: null,
     wearablesDataStreamService: null,
     metriportIdentifierSystem: null,
-    aiAssistantServiceUrl: import.meta.env.VITE_AU_CORE_SCRIBER_URL ?? 'https://scribe.cloud.beda.software',
+    setVerifiedScriberToken(token) {
+        verifiedScriberToken = token;
+    },
+    get aiAssistantServiceUrl() {
+        if (
+            !verifiedScriberToken ||
+            localStorage.getItem('token') !== verifiedScriberToken ||
+            localStorage.getItem('auth_provider') !== 'au-core-aidbox'
+        ) {
+            return null;
+        }
+        return import.meta.env.VITE_AU_CORE_SCRIBER_URL ?? 'https://scribe.cloud.beda.software';
+    },
 };
 
 export default config;

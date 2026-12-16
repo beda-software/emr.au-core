@@ -17,7 +17,7 @@ import { taskQuestionnaire, taskQuestionnaireCanonical } from 'src/containers/Pa
 import { prepareTasks } from 'src/containers/PatientDetails/utils';
 
 import { submitTaskNoteToEpic, taskQuestionnaireResponseReference } from './epic';
-import { useTasksCard } from './hook';
+import { useTaskRequester, useTasksCard } from './hook';
 
 const questionnaireModalExtra = { modalProps: { width: 'min(880px, calc(100vw - 32px))' } };
 
@@ -26,6 +26,7 @@ export function TasksContainer(props: ContainerProps) {
     const { response, manager } = useTasksCard(patient);
     const [submittingTaskId, setSubmittingTaskId] = useState<string>();
     const navigate = useNavigate();
+    const requester = useTaskRequester();
 
     const initialQrfProps = {
         initialQuestionnaireResponse: {
@@ -125,9 +126,14 @@ export function TasksContainer(props: ContainerProps) {
                         patient={patient}
                         reload={manager.reload}
                         seeAllThreshold={7}
-                        action={questionnaireAction(<Trans>Create task</Trans>, 'create-task', {
-                            extra: { qrfProps: initialQrfProps },
-                        })}
+                        getLaunchContext={() => (requester ? [{ name: 'requester', resource: requester }] : [])}
+                        action={
+                            requester
+                                ? questionnaireAction(<Trans>Create task</Trans>, 'au-core-create-task', {
+                                      extra: { qrfProps: initialQrfProps },
+                                  })
+                                : undefined
+                        }
                     />
                 );
             }}
