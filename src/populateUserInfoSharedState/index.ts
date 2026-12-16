@@ -2,36 +2,15 @@ import { decodeJwt, JWTPayload } from 'jose';
 
 import { InternalReference, Patient, Practitioner, User } from '@beda.software/aidbox-types';
 import { aidboxPopulateUserInfoSharedState, fetchUserRoleDetails } from '@beda.software/emr/dist/containers/App/utils';
-import { getIdToken, getToken, getUserInfo, resetInstanceToken } from '@beda.software/emr/services';
+import { getIdToken, resetInstanceToken } from '@beda.software/emr/services';
 import {
     sharedAuthorizedPractitioner,
     sharedAuthorizedPractitionerRoles,
     sharedAuthorizedUser,
 } from '@beda.software/emr/sharedState';
-import { failure, isFailure, RemoteDataResult, success } from '@beda.software/remote-data';
-
-import config from '@beda.software/emr-config';
+import { failure, RemoteDataResult, success } from '@beda.software/remote-data';
 
 import { AuthProvider, authProvidersConfig } from 'src/services/auth';
-import { auCloudBuild } from 'src/services/cloud';
-
-async function populateCloudClinician(): Promise<RemoteDataResult<User>> {
-    const token = getToken();
-    const response = await getUserInfo();
-    if (isFailure(response)) {
-        return response;
-    }
-    const clinicianRole = response.data.role?.find((role) => role.name === 'au-core-clinician');
-    if (!clinicianRole?.links?.practitioner) {
-        return failure({ error: 'This account does not have the AU Core clinician role' });
-    }
-    const user = { ...response.data, role: [{ ...clinicianRole, name: 'practitioner' }] };
-    sharedAuthorizedUser.setSharedState(user);
-    await fetchUserRoleDetails(user);
-    config.setVerifiedScriberToken?.(token);
-    return success(user);
-}
-
 
 export interface SmileIdTokenData extends JWTPayload {
     fhirUser: string; //e.g "null/Practitioner/<practitioner-id>"
@@ -130,8 +109,6 @@ function resolveUserInitService(providerConfig: (typeof authProvidersConfig)[Aut
 export const clientSharedUserInitService: { [key in AuthProvider]: SharedUserInitCallback } = Object.fromEntries(
     Object.entries(authProvidersConfig).map(([provider, providerConfig]) => [
         provider,
-        auCloudBuild && provider === AuthProvider.AuCoreAidbox
-            ? populateCloudClinician
-            : resolveUserInitService(providerConfig),
+        resolveUserInitService(providerConfig),
     ]),
 ) as { [key in AuthProvider]: SharedUserInitCallback };

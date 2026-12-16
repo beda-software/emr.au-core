@@ -10,9 +10,6 @@ import { StandardCard } from '@beda.software/emr/dist/containers/PatientDetails/
 import { RecordQuestionnaireAction } from '@beda.software/emr/dist/uberComponents/ResourceListPage/actions';
 import { S } from '@beda.software/emr/dist/uberComponents/ResourceListPage/styles';
 import { questionnaireAction } from '@beda.software/emr/uberComponents';
-import { sharedAuthorizedPractitionerRoles } from '@beda.software/emr/sharedState';
-
-import { auCloudBuild, auQuestionnaireId } from 'src/services/cloud';
 import { formatError, getReference, parseFHIRReference, RenderRemoteData } from '@beda.software/fhir-react';
 import { isSuccess } from '@beda.software/remote-data';
 
@@ -29,14 +26,6 @@ export function TasksContainer(props: ContainerProps) {
     const { response, manager } = useTasksCard(patient);
     const [submittingTaskId, setSubmittingTaskId] = useState<string>();
     const navigate = useNavigate();
-    const [practitionerRoles] = sharedAuthorizedPractitionerRoles.useSharedState();
-    const organizationReferences = new Set(
-        practitionerRoles
-            ?.filter((role) => role.active !== false)
-            .map((role) => role.organization?.reference)
-            .filter((reference): reference is string => !!reference && /^Organization\/[A-Za-z0-9.-]+$/.test(reference)),
-    );
-    const requesterId = organizationReferences.size === 1 ? [...organizationReferences][0]?.split('/')[1] : undefined;
 
     const initialQrfProps = {
         initialQuestionnaireResponse: {
@@ -136,18 +125,9 @@ export function TasksContainer(props: ContainerProps) {
                         patient={patient}
                         reload={manager.reload}
                         seeAllThreshold={7}
-                        getLaunchContext={() =>
-                            auCloudBuild && requesterId
-                                ? [{ name: 'requester', resource: { resourceType: 'Organization', id: requesterId } }]
-                                : []
-                        }
-                        action={
-                            !auCloudBuild || requesterId
-                                ? questionnaireAction(<Trans>Create task</Trans>, auQuestionnaireId('create-task'), {
-                                      extra: { qrfProps: initialQrfProps },
-                                  })
-                                : undefined
-                        }
+                        action={questionnaireAction(<Trans>Create task</Trans>, 'create-task', {
+                            extra: { qrfProps: initialQrfProps },
+                        })}
                     />
                 );
             }}

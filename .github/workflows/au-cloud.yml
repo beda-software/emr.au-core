@@ -30,10 +30,8 @@ jobs:
           node-version: 22
           cache: yarn
       - run: sudo apt-get update && sudo apt-get install -y gettext
-      - name: Prepare production configuration and framework
-        run: |
-          cp contrib/emr-config/config.production.js contrib/emr-config/config.js
-          git -C contrib/fhir-emr apply --unidiff-zero "$GITHUB_WORKSPACE/scripts/au-cloud-framework.patch"
+      - name: Prepare production configuration
+        run: cp contrib/emr-config/config.production.js contrib/emr-config/config.js
       - run: yarn install --frozen-lockfile
       - run: yarn extract
       - run: yarn compile
