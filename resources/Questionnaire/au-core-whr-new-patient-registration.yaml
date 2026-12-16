@@ -1,6 +1,6 @@
-id: whr-new-patient-registration
+id: au-core-whr-new-patient-registration
 resourceType: Questionnaire
-name: whr-new-patient-registration
+name: au-core-whr-new-patient-registration
 title: New Patient Registration Form
 status: active
 subjectType:
@@ -9,7 +9,7 @@ description: >-
   Women's Health Road new patient registration form (2025), transcribed from the
   paper form.
 mapping:
-  - reference: urn:uuid:Mapping:complete-questionnaire-task-extract
+  - reference: urn:uuid:Mapping:au-core-complete-questionnaire-task-extract
 launchContext:
   - name:
       code: patient
@@ -412,4 +412,4 @@ item:
 meta:
   profile:
     - https://emr-core.beda.software/StructureDefinition/fhir-emr-questionnaire
-url: https://aucore.aidbox.beda.software/fhir/Questionnaire/whr-new-patient-registration
+url: https://aidbox.emr.cloud.beda.software/fhir/Questionnaire/au-core-whr-new-patient-registration

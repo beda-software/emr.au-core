@@ -1,14 +1,17 @@
 resourceType: Mapping
-id: medication-dispense-create-extract
+id: au-core-medication-request-create-extract
 type: FHIRPath
 body:
   "{% assign %}":
     - patientId: "{{ %QuestionnaireResponse.answers('patient-id') }}"
     - patientName: "{{ %QuestionnaireResponse.answers('patient-name') }}"
-    - medicationRequestId: "{{ %QuestionnaireResponse.answers('medication-request-id') }}"
+    - authorType: "{{ %QuestionnaireResponse.answers('author-type') }}"
+    - authorId: "{{ %QuestionnaireResponse.answers('author-id') }}"
     - medication: "{{ %QuestionnaireResponse.answers('medication') }}"
     - status: "{{ %QuestionnaireResponse.answers('status').code }}"
-    - whenHandedOver: "{{ %QuestionnaireResponse.answers('when-handed-over') }}"
+    - intent: "{{ %QuestionnaireResponse.answers('intent').code }}"
+    - authoredOn: "{{ %QuestionnaireResponse.answers('authored-on') }}"
+    - reason: "{{ %QuestionnaireResponse.answers('reason') }}"
     - dosageInstruction: "{{ %QuestionnaireResponse.answers('dosage-instruction') }}"
 
   resourceType: Bundle
@@ -16,19 +19,27 @@ body:
   entry:
     - request:
         method: POST
-        url: /MedicationDispense
+        url: /MedicationRequest
       resource:
-        resourceType: MedicationDispense
+        resourceType: MedicationRequest
+        meta:
+          profile:
+            - http://hl7.org.au/fhir/core/StructureDefinition/au-core-medicationrequest
         status: "{{ %status }}"
+        intent: "{{ %intent }}"
         medicationCodeableConcept:
           coding:
             - "{{ %medication }}"
         subject:
           reference: "{{ 'Patient/' + %patientId }}"
           display: "{{ %patientName }}"
-        authorizingPrescription:
-          - reference: "{{ 'MedicationRequest/' + %medicationRequestId }}"
-        whenHandedOver: "{{ %whenHandedOver }}"
+        authoredOn: "{{ %authoredOn }}"
+        requester:
+          reference: "{{ %authorType + '/' + %authorId }}"
+        reasonCode:
+          - "{% if %reason.exists() %}":
+              coding:
+                - "{{ %reason }}"
         dosageInstruction:
           - "{% if %dosageInstruction.exists() and %dosageInstruction != '' %}":
               text: "{{ %dosageInstruction }}"

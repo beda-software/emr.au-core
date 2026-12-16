@@ -1,6 +1,6 @@
-id: whr-colposcopy-pre-visit
+id: au-core-whr-colposcopy-pre-visit
 resourceType: Questionnaire
-name: whr-colposcopy-pre-visit
+name: au-core-whr-colposcopy-pre-visit
 title: Colposcopy Pre-Visit Form
 status: active
 subjectType:
@@ -9,7 +9,7 @@ description: >-
   Women's Health Road colposcopy pre-visit form, transcribed from the paper
   form (August 2026).
 mapping:
-  - reference: urn:uuid:Mapping:complete-questionnaire-task-extract
+  - reference: urn:uuid:Mapping:au-core-complete-questionnaire-task-extract
 launchContext:
   - name:
       code: patient
@@ -519,4 +519,4 @@ item:
 meta:
   profile:
     - https://emr-core.beda.software/StructureDefinition/fhir-emr-questionnaire
-url: https://aucore.aidbox.beda.software/fhir/Questionnaire/whr-colposcopy-pre-visit
+url: https://aidbox.emr.cloud.beda.software/fhir/Questionnaire/au-core-whr-colposcopy-pre-visit

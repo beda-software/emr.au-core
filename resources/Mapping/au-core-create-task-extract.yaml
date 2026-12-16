@@ -1,5 +1,5 @@
 resourceType: Mapping
-id: create-task-extract
+id: au-core-create-task-extract
 type: FHIRPath
 body:
   "{% assign %}":
@@ -25,11 +25,11 @@ body:
         for:
           reference: "{{ 'Patient/' + %patientId }}"
         requester:
-          reference: Organization/verona-sands-pathology
+          reference: "{{ 'Organization/' + %requester.id }}"
         input:
           - type:
               coding:
                 - system: http://hl7.org/fhir/uv/sdc/CodeSystem/temp
                   code: questionnaire
                   display: Questionnaire
-            valueCanonical: "{{ 'https://aucore.aidbox.beda.software/fhir/' + %chosen.reference }}"
+            valueCanonical: "{{ 'https://aidbox.emr.cloud.beda.software/fhir/' + %chosen.reference }}"

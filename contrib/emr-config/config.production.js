@@ -1,23 +1,33 @@
+const aidboxUrl = import.meta.env.VITE_AU_CORE_AIDBOX_URL ?? 'https://aidbox.emr.cloud.beda.software';
+
+let verifiedScriberToken;
+
 const config = {
-    clientId: window.localStorage.getItem('ClientId') || 'web',
-    authTokenPath: window.localStorage.getItem('auth_token_path') || 'auth/token',
-    authClientRedirectURL: window.localStorage.getItem('auth_client_redirect_url') || 'https://aidbox.emr.beda.software/auth-aidbox',
-
+    clientId: 'au-core-web',
+    authTokenPath: 'auth/token',
+    authClientRedirectURL: `${window.location.origin}/auth-aidbox`,
     wearablesAccessConsentCodingSystem: 'https://fhir.emr.beda.software/CodeSystem/consent-subject',
-
     tier: 'production',
-    baseURL: window.localStorage.getItem('baseURL') || 'https://aidbox.emr.beda.software',
-    fhirBaseURL: window.localStorage.getItem('fhirBaseURL') || 'https://aidbox.emr.beda.software/fhir',
+    baseURL: aidboxUrl,
+    fhirBaseURL: `${aidboxUrl}/fhir`,
     sdcIdeUrl: 'https://sdc.beda.software',
-    aiQuestionnaireBuilderUrl: 'https://builder.emr.beda.software',
-
+    aiQuestionnaireBuilderUrl: null,
     sdcBackendUrl: null,
     webSentryDSN: null,
     mobileSentryDSN: null,
     jitsiMeetServer: null,
     wearablesDataStreamService: null,
     metriportIdentifierSystem: null,
-    aiAssistantServiceUrl: 'https://scribe.au-core.beda.software',
+    setVerifiedScriberToken(token) {
+        verifiedScriberToken = token;
+    },
+    get aiAssistantServiceUrl() {
+        return verifiedScriberToken &&
+            localStorage.getItem('token') === verifiedScriberToken &&
+            localStorage.getItem('auth_provider') === 'au-core-aidbox'
+            ? (import.meta.env.VITE_AU_CORE_SCRIBER_URL ?? 'https://scribe.cloud.beda.software')
+            : null;
+    },
 };
 
-export { config as default };
+export default config;

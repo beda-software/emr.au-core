@@ -1,5 +1,5 @@
 resourceType: Mapping
-id: medication-request-edit-extract
+id: au-core-medication-request-edit-extract
 type: FHIRPath
 body:
   "{% assign %}":

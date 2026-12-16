@@ -1,5 +1,5 @@
 resourceType: Mapping
-id: complete-questionnaire-task-extract
+id: au-core-complete-questionnaire-task-extract
 type: FHIRPath
 body:
   "{% assign %}":

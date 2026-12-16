@@ -28,7 +28,7 @@ def upload():
             raise RuntimeError(f"Aidbox rejected the seed transaction (HTTP {response.status})")
     finally:
         connection.close()
-    print(f"Uploaded {len(entries)} EMR seeds")
+    print(f"Uploaded {len(entries)} AU Core seeds")
 
 
 if __name__ == "__main__":

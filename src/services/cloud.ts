@@ -1,5 +1,6 @@
-export const auCloudBuild = import.meta.env.MODE === 'au-cloud';
-export const sharedAidboxUrl = import.meta.env.VITE_AU_CORE_AIDBOX_URL ?? 'https://aidbox.emr.cloud.beda.software';
+import config from '@beda.software/emr-config';
+
+export const auCloudBuild = config.tier === 'production';
 
 export function auQuestionnaireId(id: string) {
     return auCloudBuild ? `au-core-${id}` : id;

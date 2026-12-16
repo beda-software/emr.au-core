@@ -1,11 +1,11 @@
-id: medication-dispense-create
+id: au-core-medication-dispense-create
 resourceType: Questionnaire
-name: medication-dispense-create
+name: au-core-medication-dispense-create
 title: Dispense medication
 status: active
 description: Creates a MedicationDispense for a MedicationRequest that has not been dispensed yet.
 mapping:
-  - reference: urn:uuid:Mapping:medication-dispense-create-extract
+  - reference: urn:uuid:Mapping:au-core-medication-dispense-create-extract
 launchContext:
   - name:
       code: Patient
@@ -92,4 +92,4 @@ item:
 meta:
   profile:
     - https://emr-core.beda.software/StructureDefinition/fhir-emr-questionnaire
-url: https://aidbox.emr.beda.software/fhir/Questionnaire/medication-dispense-create
+url: https://aidbox.emr.cloud.beda.software/fhir/Questionnaire/au-core-medication-dispense-create

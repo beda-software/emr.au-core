@@ -1,6 +1,6 @@
-id: medication-request-edit
+id: au-core-medication-request-edit
 resourceType: Questionnaire
-name: medication-request-edit
+name: au-core-medication-request-edit
 title: Edit medication request
 status: active
 description: Edits an existing AU Core MedicationRequest.
@@ -14,7 +14,7 @@ launchContext:
     type:
       - MedicationRequest
 mapping:
-  - reference: urn:uuid:Mapping:medication-request-edit-extract
+  - reference: urn:uuid:Mapping:au-core-medication-request-edit-extract
 item:
   - text: MedicationRequestId
     type: string
@@ -104,4 +104,4 @@ item:
 meta:
   profile:
     - https://emr-core.beda.software/StructureDefinition/fhir-emr-questionnaire
-url: https://aidbox.emr.beda.software/fhir/Questionnaire/medication-request-edit
+url: https://aidbox.emr.cloud.beda.software/fhir/Questionnaire/au-core-medication-request-edit

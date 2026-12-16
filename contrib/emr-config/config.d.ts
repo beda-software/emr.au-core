@@ -21,7 +21,7 @@ declare const config: {
     baseURL: string;
     fhirBaseURL?: string;
     sdcIdeUrl: string;
-    aiQuestionnaireBuilderUrl: string;
+    aiQuestionnaireBuilderUrl: string | null;
 
     sdcBackendUrl: string | null;
     webSentryDSN: string | null;
