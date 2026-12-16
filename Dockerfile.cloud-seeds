@@ -1,5 +1,7 @@
 FROM bedasoftware/fhirsnake@sha256:e9dd64536b9b31501b0314c5c81caa16de354680b666fb3ce614d93767840f33
 WORKDIR /app
-COPY cloud-seeds/ /app/resources/
+COPY resources/ /app/resources/
+COPY scripts/prepare-au-cloud-seeds.py /app/prepare-seeds.py
+RUN python3 /app/prepare-seeds.py /app/resources
 COPY scripts/upload-cloud-seeds.py /app/upload.py
 USER 65532:65532

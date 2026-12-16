@@ -52,7 +52,7 @@ or:
       client:
         id: au-core-web
       request-method: post
-      uri: '#^/fhir/Library/au-core-qim[A-Za-z0-9-]+/[$]sqlquery-run$'
+      uri: '#^/fhir/Library/qim[A-Za-z0-9_-]+/[$]sqlquery-run$'
   - engine: matcho
     matcho:
       client:

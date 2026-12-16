@@ -48,6 +48,7 @@ spec:
             - export
             - --input
             - /app/resources
+            - --prefer-resource-id
             - --external-questionnaire-fce-fhir-converter-url
             - http://127.0.0.1:3000/to-fhir
             - --output

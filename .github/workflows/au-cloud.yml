@@ -95,7 +95,7 @@ jobs:
           release_sha=$(git rev-parse HEAD)
           test "$(cat build/release-sha.txt)" = "$release_sha"
           test "$VERIFIED_FRONTEND_SHA" = "$release_sha"
-          seed_tree=$(git ls-tree HEAD cloud-seeds Dockerfile.cloud-seeds scripts/upload-cloud-seeds.py infra/kustomize/seeds | sha256sum | cut -d ' ' -f 1)
+          seed_tree=$(git ls-tree HEAD resources Dockerfile.cloud-seeds scripts/prepare-au-cloud-seeds.py scripts/upload-cloud-seeds.py infra/kustomize/seeds | sha256sum | cut -d ' ' -f 1)
           test "$VERIFIED_SEED_TREE" = "$seed_tree"
       - uses: actions/setup-node@v4
         with:

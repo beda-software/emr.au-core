@@ -10,8 +10,6 @@ import config from '@beda.software/emr-config';
 
 import { AuthProvider, authProvidersConfig } from 'src/services/auth.ts';
 
-import { auQuestionnaireId } from 'src/services/cloud';
-
 export function PatientEncounter({ patient }: { patient: Patient }) {
     const isSparked = config.baseURL === authProvidersConfig[AuthProvider.Sparked].baseUrl;
     return (
@@ -99,7 +97,7 @@ export function PatientEncounter({ patient }: { patient: Patient }) {
             ]}
             getRecordActions={(record) => [navigationAction('Open', `${record.resource.id}`)]}
             getHeaderActions={() => [
-                questionnaireAction(<Trans>Create encounter</Trans>, auQuestionnaireId('encounter-create'), { icon: <PlusOutlined /> }),
+                questionnaireAction(<Trans>Create encounter</Trans>, 'encounter-create', { icon: <PlusOutlined /> }),
             ]}
             getReportColumns={(bundle) => [
                 {

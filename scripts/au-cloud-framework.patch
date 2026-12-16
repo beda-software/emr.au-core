@@ -17,13 +17,6 @@ index a1fc66f4..36edc729 100644
 +        window.addEventListener('emr-logout', teardown);
 @@ -267,0 +275 @@ export function AssistantSessionProvider({ children }: { children: ReactNode })
 +            window.removeEventListener('emr-logout', teardown);
-diff --git a/src/containers/GPQI/config.tsx b/src/containers/GPQI/config.tsx
-index 6ffd8c3b..c23480d1 100644
---- a/src/containers/GPQI/config.tsx
-+++ b/src/containers/GPQI/config.tsx
-@@ -20 +20 @@ export const DATE_FORMAT = 'YYYY-MM-DD';
--const library = (id: string): ViewChartDataSource => ({ type: 'Library', reference: `Library/${id}` });
-+const library = (id: string): ViewChartDataSource => ({ type: 'Library', reference: `Library/au-core-${id.replace(/_/g, '-')}` });
 diff --git a/src/services/ai.ts b/src/services/ai.ts
 index 055e3fe1..0cdb95f0 100644
 --- a/src/services/ai.ts
