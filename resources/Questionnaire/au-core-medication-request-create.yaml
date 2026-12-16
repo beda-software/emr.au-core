@@ -1,11 +1,11 @@
-id: medication-request-create
+id: au-core-medication-request-create
 resourceType: Questionnaire
-name: medication-request-create
+name: au-core-medication-request-create
 title: Create medication request
 status: active
 description: Creates a new AU Core MedicationRequest for a patient.
 mapping:
-  - reference: urn:uuid:Mapping:medication-request-create-extract
+  - reference: urn:uuid:Mapping:au-core-medication-request-create-extract
 launchContext:
   - name:
       code: Patient
@@ -102,4 +102,4 @@ item:
 meta:
   profile:
     - https://emr-core.beda.software/StructureDefinition/fhir-emr-questionnaire
-url: https://aidbox.emr.beda.software/fhir/Questionnaire/medication-request-create
+url: https://aidbox.emr.cloud.beda.software/fhir/Questionnaire/au-core-medication-request-create

@@ -135,9 +135,14 @@ const MEDTECH_GLOBAL_MOCK_TOKEN =
 
 export const authProvidersConfig: { [key in AuthProvider]: AuthProviderConfig } = {
     [AuthProvider.AuCoreAidbox]: {
-        baseUrl: 'https://aucore.aidbox.beda.software',
-        fhirBaseUrl: 'https://aucore.aidbox.beda.software/fhir',
-        client: aidboxClientConfig('aucore.aidbox.beda.software'),
+        baseUrl: 'https://aidbox.emr.cloud.beda.software',
+        fhirBaseUrl: 'https://aidbox.emr.cloud.beda.software/fhir',
+        client: {
+            ...aidboxClientConfig('aidbox.emr.cloud.beda.software'),
+            clientId: 'au-core-web',
+            message: 'Sign in with your AU Core account.',
+            sharedCredentials: undefined,
+        },
         signIn: { type: 'oauth' },
         userInit: { type: 'aidbox' },
     },

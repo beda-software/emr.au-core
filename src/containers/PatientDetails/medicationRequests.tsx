@@ -153,14 +153,14 @@ export function PatientMedicationRequest({ patient }: { patient: Patient }) {
                 },
             ]}
             getRecordActions={
-                canManage ? () => [questionnaireAction(<Trans>Edit</Trans>, 'medication-request-edit')] : undefined
+                canManage ? () => [questionnaireAction(<Trans>Edit</Trans>, 'au-core-medication-request-edit')] : undefined
             }
             getHeaderActions={
                 canManage
                     ? () => [
                           questionnaireAction(
                               <Trans>Create medication request</Trans>,
-                              'medication-request-create',
+                              'au-core-medication-request-create',
                               { icon: <PlusOutlined /> },
                           ),
                       ]

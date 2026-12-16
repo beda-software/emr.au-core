@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 
 import {
     getAuthorizeUrl,
@@ -16,8 +16,8 @@ export interface SignInProps {
 }
 
 export function useSignIn(props: SignInProps) {
-    const [activeAuthProvider, setAuthProvider] = useState<AuthProvider>(AuthProvider.AuCoreAidbox);
-    const providerConfig = useMemo(() => authProvidersConfig[activeAuthProvider], [activeAuthProvider]);
+    const activeAuthProvider = AuthProvider.AuCoreAidbox;
+    const providerConfig = authProvidersConfig[activeAuthProvider];
     const authClientConfig = providerConfig.client;
 
     useEffect(() => {
@@ -62,5 +62,5 @@ export function useSignIn(props: SignInProps) {
         });
     }, [props.originPathName, authClientConfig, providerConfig]);
 
-    return { activeAuthProvider, authorize, setAuthProvider, authClientConfig };
+    return { authorize, authClientConfig };
 }

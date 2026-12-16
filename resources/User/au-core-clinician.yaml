@@ -1,0 +1,5 @@
+resourceType: User
+id: au-core-clinician
+password: "${AU_CORE_EMR_ADMIN_PASSWORD}"
+fhirUser:
+  reference: urn:uuid:Practitioner:au-core-clinician

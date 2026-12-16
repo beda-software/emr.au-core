@@ -1,0 +1,61 @@
+resourceType: AccessPolicy
+id: au-core-clinician
+engine: complex
+roleName: au-core-clinician
+or:
+  - engine: matcho
+    matcho:
+      client:
+        id: au-core-web
+      request-method: get
+      uri: '#^(/auth/userinfo|/fhir/(Patient|AllergyIntolerance|Appointment|CarePlan|CareTeam|Composition|Condition|Consent|Coverage|DiagnosticReport|DocumentReference|Encounter|HealthcareService|Immunization|Library|Location|Medication|MedicationDispense|MedicationRequest|MedicationStatement|Observation|Organization|Practitioner|PractitionerRole|Procedure|Questionnaire|QuestionnaireResponse|RelatedPerson|ServiceRequest|Task|ValueSet)(/[A-Za-z0-9.-]+)?)$'
+  - engine: matcho
+    matcho:
+      client:
+        id: au-core-web
+      request-method: get
+      uri: '#^/fhir/Questionnaire/[A-Za-z0-9.-]+/[$]assemble$'
+  - engine: matcho
+    matcho:
+      client:
+        id: au-core-web
+      request-method: {$enum: [post, put, patch]}
+      uri: '#^/fhir/(Patient|Appointment|CarePlan|Coverage|DocumentReference|Encounter|MedicationDispense|MedicationRequest|QuestionnaireResponse|Task)(/[A-Za-z0-9.-]+)?$'
+  - engine: matcho
+    matcho:
+      client:
+        id: au-core-web
+      request-method: post
+      uri: '#^(/fhir/Questionnaire/[$](extract|populate)|/fhir/QuestionnaireResponse/[$](constraint-check|extract|populate)|/fhir/ValueSet/[$]expand)$'
+  - engine: matcho
+    matcho:
+      client:
+        id: au-core-web
+      request-method: delete
+      uri: /Session
+  - engine: matcho
+    matcho:
+      client:
+        id: au-core-web
+      request-method: post
+      uri: '#^/[$]generate-(upload-url|download-url|download-headers)$'
+  - engine: matcho
+    matcho:
+      client:
+        id: au-core-web
+      request-method: get
+      uri: '#^(/fhir)?/Mapping$'
+      params:
+        _id: '#^(au-core-[A-Za-z0-9.-]+|patient-edit-extract)$'
+  - engine: matcho
+    matcho:
+      client:
+        id: au-core-web
+      request-method: post
+      uri: '#^/fhir/Library/qim[A-Za-z0-9_-]+/[$]sqlquery-run$'
+  - engine: matcho
+    matcho:
+      client:
+        id: au-core-web
+      operation:
+        id: FhirTransaction

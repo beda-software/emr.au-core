@@ -1,0 +1,11 @@
+resourceType: Practitioner
+id: au-core-clinician
+meta:
+  profile:
+    - http://hl7.org.au/fhir/core/StructureDefinition/au-core-practitioner
+active: true
+name:
+  - use: official
+    family: Demo
+    given:
+      - AU Core
