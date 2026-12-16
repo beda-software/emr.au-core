@@ -1,0 +1,8 @@
+resourceType: Role
+id: au-core-clinician
+name: au-core-clinician
+user:
+  reference: urn:uuid:User:au-core-clinician
+links:
+  practitioner:
+    reference: urn:uuid:Practitioner:au-core-clinician

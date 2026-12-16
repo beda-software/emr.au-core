@@ -1,0 +1,7 @@
+resourceType: PractitionerRole
+id: au-core-demo-clinic
+active: true
+practitioner:
+  reference: urn:uuid:Practitioner:au-core-clinician
+organization:
+  reference: urn:uuid:Organization:au-core-demo-clinic

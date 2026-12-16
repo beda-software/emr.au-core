@@ -1,3 +1,5 @@
+import { auQuestionnaireId } from 'src/services/cloud';
+
 import { t, Trans } from '@lingui/macro';
 import { Bundle, MedicationRequest, Patient } from 'fhir/r4b';
 
@@ -69,7 +71,7 @@ export function PatientMedicationDispense({ patient }: { patient: Patient }) {
                 },
             ]}
             getRecordActions={
-                canManage ? () => [questionnaireAction(<Trans>Dispense</Trans>, 'medication-dispense-create')] : undefined
+                canManage ? () => [questionnaireAction(<Trans>Dispense</Trans>, auQuestionnaireId('medication-dispense-create'))] : undefined
             }
             defaultLaunchContext={[{ name: 'Patient', resource: patient }]}
         />

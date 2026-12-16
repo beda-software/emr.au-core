@@ -1,3 +1,5 @@
+import { auQuestionnaireId } from 'src/services/cloud';
+
 import { PlusOutlined } from '@ant-design/icons';
 import { t, Trans } from '@lingui/macro';
 import { Patient } from 'fhir/r4b';
@@ -135,7 +137,7 @@ export function PatientResourceList() {
                 questionnaireAction('Edit', 'patient-edit'),
             ]}
             getHeaderActions={() => [
-                questionnaireAction(<Trans>Add patient</Trans>, 'patient-create', { icon: <PlusOutlined /> }),
+                questionnaireAction(<Trans>Add patient</Trans>, auQuestionnaireId('patient-create'), { icon: <PlusOutlined /> }),
             ]}
             getBatchActions={() => [questionnaireAction(<Trans>Delete patients</Trans>, 'patients-batch-delete')]}
             getReportColumns={(bundle) => [

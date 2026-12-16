@@ -1,0 +1,53 @@
+diff --git a/src/components/Assistant/SessionProvider.tsx b/src/components/Assistant/SessionProvider.tsx
+index a1fc66f4..36edc729 100644
+--- a/src/components/Assistant/SessionProvider.tsx
++++ b/src/components/Assistant/SessionProvider.tsx
+@@ -2,0 +3,2 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo,
++import config from '@beda.software/emr-config';
++
+@@ -173 +175 @@ export function AssistantSessionProvider({ children }: { children: ReactNode })
+-        if (stateRef.current !== 'idle') {
++        if (stateRef.current !== 'idle' || !config.aiAssistantServiceUrl) {
+@@ -191,0 +194,4 @@ export function AssistantSessionProvider({ children }: { children: ReactNode })
++        if ((stateRef.current as RecordingState) !== 'connecting' || !config.aiAssistantServiceUrl) {
++            session.stop();
++            return;
++        }
+@@ -266,0 +273 @@ export function AssistantSessionProvider({ children }: { children: ReactNode })
++        window.addEventListener('emr-logout', teardown);
+@@ -267,0 +275 @@ export function AssistantSessionProvider({ children }: { children: ReactNode })
++            window.removeEventListener('emr-logout', teardown);
+diff --git a/src/containers/GPQI/config.tsx b/src/containers/GPQI/config.tsx
+index 6ffd8c3b..c23480d1 100644
+--- a/src/containers/GPQI/config.tsx
++++ b/src/containers/GPQI/config.tsx
+@@ -20 +20 @@ export const DATE_FORMAT = 'YYYY-MM-DD';
+-const library = (id: string): ViewChartDataSource => ({ type: 'Library', reference: `Library/${id}` });
++const library = (id: string): ViewChartDataSource => ({ type: 'Library', reference: `Library/au-core-${id.replace(/_/g, '-')}` });
+diff --git a/src/services/ai.ts b/src/services/ai.ts
+index 055e3fe1..0cdb95f0 100644
+--- a/src/services/ai.ts
++++ b/src/services/ai.ts
+@@ -4 +4 @@ import config from '@beda.software/emr-config';
+-import { RemoteDataResult } from '@beda.software/remote-data';
++import { failure, RemoteDataResult } from '@beda.software/remote-data';
+@@ -5,0 +6 @@ import { RemoteDataResult } from '@beda.software/remote-data';
++import { getToken } from 'src/services/auth';
+@@ -9 +10,9 @@ export const aiService = async <S = any, F = any>(axiosConfig: AxiosRequestConfi
+-    return service({ ...axiosConfig, baseURL: config.aiAssistantServiceUrl ?? undefined });
++    const token = getToken();
++    const baseURL = config.aiAssistantServiceUrl;
++    if (!token || !baseURL) {
++        return failure({ error: 'An authenticated Scriber session is required' } as F);
++    }
++    const response = await service<S, F>({ ...axiosConfig, baseURL });
++    return token === getToken() && config.aiAssistantServiceUrl === baseURL
++        ? response
++        : failure({ error: 'The Scriber session ended' } as F);
+diff --git a/src/services/auth.ts b/src/services/auth.ts
+index 75e0ea29..5dabf4da 100644
+--- a/src/services/auth.ts
++++ b/src/services/auth.ts
+@@ -117,0 +118,2 @@ export async function doLogout() {
++    window.dispatchEvent(new Event('emr-logout'));
++    removeToken();

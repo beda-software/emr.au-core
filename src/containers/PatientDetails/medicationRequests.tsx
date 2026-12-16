@@ -1,3 +1,5 @@
+import { auQuestionnaireId } from 'src/services/cloud';
+
 import { PlusOutlined } from '@ant-design/icons';
 import { t, Trans } from '@lingui/macro';
 import { Bundle, HumanName, Medication, MedicationRequest, Patient } from 'fhir/r4b';
@@ -153,14 +155,14 @@ export function PatientMedicationRequest({ patient }: { patient: Patient }) {
                 },
             ]}
             getRecordActions={
-                canManage ? () => [questionnaireAction(<Trans>Edit</Trans>, 'medication-request-edit')] : undefined
+                canManage ? () => [questionnaireAction(<Trans>Edit</Trans>, auQuestionnaireId('medication-request-edit'))] : undefined
             }
             getHeaderActions={
                 canManage
                     ? () => [
                           questionnaireAction(
                               <Trans>Create medication request</Trans>,
-                              'medication-request-create',
+                              auQuestionnaireId('medication-request-create'),
                               { icon: <PlusOutlined /> },
                           ),
                       ]

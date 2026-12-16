@@ -1,5 +1,7 @@
 import config from '@beda.software/emr-config/config';
 
+import { auCloudBuild, sharedAidboxUrl } from 'src/services/cloud';
+
 export enum AuthProvider {
     AuCoreAidbox = 'au-core-aidbox',
     ErequestingAidbox = 'e-requesting-aidbox',
@@ -135,9 +137,16 @@ const MEDTECH_GLOBAL_MOCK_TOKEN =
 
 export const authProvidersConfig: { [key in AuthProvider]: AuthProviderConfig } = {
     [AuthProvider.AuCoreAidbox]: {
-        baseUrl: 'https://aucore.aidbox.beda.software',
-        fhirBaseUrl: 'https://aucore.aidbox.beda.software/fhir',
-        client: aidboxClientConfig('aucore.aidbox.beda.software'),
+        baseUrl: auCloudBuild ? sharedAidboxUrl : 'https://aucore.aidbox.beda.software',
+        fhirBaseUrl: auCloudBuild ? `${sharedAidboxUrl}/fhir` : 'https://aucore.aidbox.beda.software/fhir',
+        client: auCloudBuild
+            ? {
+                  ...aidboxClientConfig(new URL(sharedAidboxUrl).hostname),
+                  clientId: 'au-core-web',
+                  message: 'Sign in with your AU Core account',
+                  sharedCredentials: undefined,
+              }
+            : aidboxClientConfig('aucore.aidbox.beda.software'),
         signIn: { type: 'oauth' },
         userInit: { type: 'aidbox' },
     },

@@ -1,0 +1,108 @@
+name: AU Core cloud release
+
+on:
+  push:
+    tags:
+      - 'au-cloud-v[0-9]+.[0-9]+.[0-9]+-preview'
+
+concurrency:
+  group: au-cloud-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check out the pinned framework
+        env:
+          GITLAB_USERNAME: ${{ secrets.BEDA_GITLAB_USERNAME }}
+          GITLAB_TOKEN: ${{ secrets.BEDA_GITLAB_TOKEN }}
+        run: |
+          git -c "url.https://${GITLAB_USERNAME}:${GITLAB_TOKEN}@gitlab.beda.software/.insteadOf=git@gitlab.beda.software:" \
+            submodule update --init contrib/fhir-emr
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+      - run: sudo apt-get update && sudo apt-get install -y gettext
+      - run: yarn install --frozen-lockfile
+      - run: bash scripts/build-au-cloud.sh
+      - run: git rev-parse HEAD > build/release-sha.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: au-core-hosting
+          path: build/
+          if-no-files-found: error
+
+  seeds:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        id: image
+        with:
+          context: .
+          file: Dockerfile.cloud-seeds
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: ghcr.io/beda-software/emr.au-core/seeds:${{ github.ref_name }}
+          labels: org.opencontainers.image.source=https://github.com/beda-software/emr.au-core
+      - name: Record the candidate seed image
+        env:
+          SEED_DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          printf 'Tag %s\nGit SHA %s\nSeed image %s\n\n' \
+            "$GITHUB_REF_NAME" "$(git rev-parse HEAD)" \
+            "ghcr.io/beda-software/emr.au-core/seeds@$SEED_DIGEST" >> "$GITHUB_STEP_SUMMARY"
+
+  promote:
+    needs: frontend
+    runs-on: ubuntu-latest
+    environment: au-core-hosting
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: au-core-hosting
+          path: build
+      - name: Verify the reviewed frontend and seed contract
+        env:
+          VERIFIED_FRONTEND_SHA: ${{ vars.AU_CORE_VERIFIED_FRONTEND_SHA }}
+          VERIFIED_SEED_TREE: ${{ vars.AU_CORE_VERIFIED_SEED_TREE }}
+        run: |
+          set -euo pipefail
+          release_sha=$(git rev-parse HEAD)
+          test "$(cat build/release-sha.txt)" = "$release_sha"
+          test "$VERIFIED_FRONTEND_SHA" = "$release_sha"
+          seed_tree=$(git ls-tree HEAD cloud-seeds Dockerfile.cloud-seeds scripts/upload-cloud-seeds.py infra/kustomize/seeds | sha256sum | cut -d ' ' -f 1)
+          test "$VERIFIED_SEED_TREE" = "$seed_tree"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: beda-production
+          workload_identity_provider: ${{ vars.AU_CORE_HOSTING_WIF_PROVIDER }}
+          service_account: ${{ vars.AU_CORE_HOSTING_DEPLOYER }}
+      - run: npx --yes firebase-tools@14.27.0 deploy --project beda-production --only hosting --non-interactive

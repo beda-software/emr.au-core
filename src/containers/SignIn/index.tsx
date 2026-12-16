@@ -6,6 +6,7 @@ import { SingleValue } from 'react-select';
 import { Select } from '@beda.software/emr/components';
 
 import logo from 'src/images/logo.svg';
+import { auCloudBuild } from 'src/services/cloud';
 import { authProvidersConfig, AuthProvider, type SharedCredentials } from 'src/services/auth';
 
 import { SignInProps, useSignIn } from './hooks';
@@ -113,7 +114,7 @@ export function SignIn(props: SignInProps) {
                     <S.Text>{t`Welcome to`}</S.Text>
                     <img src={logo} alt="" />
                 </div>
-                <ProvidersSelect defaultProvider={activeAuthProvider} onChange={setAuthProvider} />
+                {!auCloudBuild && <ProvidersSelect defaultProvider={activeAuthProvider} onChange={setAuthProvider} />}
                 <S.Message>
                     <b>
                         <Trans>{authClientConfig.message}</Trans>
