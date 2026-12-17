@@ -1,0 +1,8 @@
+resourceType: Role
+id: alderson-helene
+name: practitioner
+user:
+  reference: urn:uuid:User:alderson-helene
+links:
+  practitioner:
+    reference: urn:uuid:Practitioner:alderson-helene

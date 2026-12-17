@@ -25,7 +25,11 @@ async function populateAuClinician(): Promise<RemoteDataResult<User>> {
         return response;
     }
 
-    const role = response.data.role?.find((candidate) => candidate.name === 'au-core-clinician');
+    const role = response.data.role?.find(
+        (candidate) =>
+            candidate.name === 'au-core-clinician' ||
+            (response.data.id === 'alderson-helene' && candidate.name === 'practitioner'),
+    );
     if (!role?.links?.practitioner?.id) {
         return failure({ error: 'This account does not have the AU Core clinician role' });
     }

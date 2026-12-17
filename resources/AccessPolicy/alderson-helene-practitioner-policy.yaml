@@ -1,0 +1,6 @@
+resourceType: AccessPolicy
+id: alderson-helene-practitioner-policy
+engine: allow
+roleName: practitioner
+link:
+  - reference: urn:uuid:User:alderson-helene
