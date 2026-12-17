@@ -129,9 +129,14 @@ jobs:
         run: |
           set -euo pipefail
           release_sha=$(git rev-parse HEAD)
-          bash seeds/render-artifact.sh "$RUNNER_TEMP/au-seed-manifests" "$SEED_DIGEST" "$SEED_TREE"
+          manifest_dir="$RUNNER_TEMP/au-seed-manifests"
+          mkdir -p "$manifest_dir"
+          cp -R infra/kustomize/seeds/. "$manifest_dir/"
+          sed "s|__SEED_DIGEST__|$SEED_DIGEST|g" infra/kustomize/seeds/kustomization.yaml > "$manifest_dir/kustomization.yaml"
+          sed "s|__SEED_TREE__|$SEED_TREE|g" infra/kustomize/seeds/job.yaml > "$manifest_dir/job.yaml"
+          kubectl kustomize "$manifest_dir" > /dev/null
           artifact_digest=$(flux push artifact "$SEED_ARTIFACT:$release_sha" \
-            --path="$RUNNER_TEMP/au-seed-manifests" \
+            --path="$manifest_dir" \
             --source="https://github.com/$GITHUB_REPOSITORY" \
             --revision="$GITHUB_REF_NAME@sha1:$release_sha" \
             --annotations="software.beda.au-core.seed-tree=$SEED_TREE" \

@@ -3,3 +3,6 @@ kind: Kustomization
 namespace: beda-emrs
 resources:
   - job.yaml
+images:
+  - name: ghcr.io/beda-software/emr.au-core/seeds
+    digest: "__SEED_DIGEST__"
