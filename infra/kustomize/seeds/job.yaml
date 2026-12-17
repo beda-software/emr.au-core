@@ -8,6 +8,9 @@ spec:
   backoffLimit: 2
   activeDeadlineSeconds: 900
   template:
+    metadata:
+      annotations:
+        au-core.beda.software/seed-tree: "__SEED_TREE__"
     spec:
       restartPolicy: Never
       automountServiceAccountToken: false
