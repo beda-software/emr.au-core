@@ -66,6 +66,71 @@ jobs:
           path: build
       - name: Verify frontend artifact
         run: test "$(cat build/release-sha.txt)" = "$(git rev-parse HEAD)"
+      - name: Setup Flux CLI
+        uses: fluxcd/flux2/action@v2.10.0
+        with:
+          version: '2.10.0'
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Resolve seed artifact by content hash
+        id: seed_artifact
+        run: |
+          set -euo pipefail
+          seed_tree=$(git ls-tree HEAD resources seeds infra/kustomize/seeds | sha256sum | cut -d ' ' -f 1)
+          digest=$(flux list artifacts "$SEED_ARTIFACT" --filter-regex "^$seed_tree$" | \
+            awk -v artifact="${SEED_ARTIFACT#oci://}:$seed_tree" '$1 == artifact {print $2}')
+          echo "seed_tree=$seed_tree" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: Prepare isolated seed build context
+        if: steps.seed_artifact.outputs.digest == ''
+        run: |
+          mkdir -p "$RUNNER_TEMP/au-seed-build"
+          cp -R resources seeds "$RUNNER_TEMP/au-seed-build/"
+      - uses: docker/setup-buildx-action@v3
+        if: steps.seed_artifact.outputs.digest == ''
+      - uses: docker/build-push-action@v6
+        if: steps.seed_artifact.outputs.digest == ''
+        id: image
+        with:
+          context: ${{ runner.temp }}/au-seed-build
+          file: ${{ runner.temp }}/au-seed-build/seeds/Dockerfile
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: ${{ env.SEED_IMAGE }}:${{ github.ref_name }}
+          labels: org.opencontainers.image.source=https://github.com/beda-software/emr.au-core
+      - name: Publish seed manifests
+        if: steps.seed_artifact.outputs.digest == ''
+        id: publish
+        env:
+          SEED_DIGEST: ${{ steps.image.outputs.digest }}
+          SEED_TREE: ${{ steps.seed_artifact.outputs.seed_tree }}
+        run: |
+          set -euo pipefail
+          release_sha=$(git rev-parse HEAD)
+          manifest_dir="$RUNNER_TEMP/au-seed-manifests"
+          mkdir -p "$manifest_dir"
+          cp -R infra/kustomize/seeds/. "$manifest_dir/"
+          sed "s|__SEED_DIGEST__|$SEED_DIGEST|g" infra/kustomize/seeds/kustomization.yaml > "$manifest_dir/kustomization.yaml"
+          sed "s|__SEED_TREE__|$SEED_TREE|g" infra/kustomize/seeds/job.yaml > "$manifest_dir/job.yaml"
+          kubectl kustomize "$manifest_dir" > /dev/null
+          artifact_digest=$(flux push artifact "$SEED_ARTIFACT:$SEED_TREE" \
+            --path="$manifest_dir" \
+            --source="https://github.com/$GITHUB_REPOSITORY" \
+            --revision="$GITHUB_REF_NAME@sha1:$release_sha" \
+            --annotations="software.beda.au-core.seed-tree=$SEED_TREE" \
+            --annotations="software.beda.au-core.seed-image-digest=$SEED_DIGEST" \
+            --output=json | jq -er '.digest')
+          echo "digest=$artifact_digest" >> "$GITHUB_OUTPUT"
+      - name: Promote seed artifact
+        id: seed_release
+        env:
+          ARTIFACT_DIGEST: ${{ steps.publish.outputs.digest || steps.seed_artifact.outputs.digest }}
+        run: |
+          flux tag artifact "$SEED_ARTIFACT@$ARTIFACT_DIGEST" --tag production
+          echo "revision=production@$ARTIFACT_DIGEST" >> "$GITHUB_OUTPUT"
       - name: Authenticate as seed verifier
         uses: google-github-actions/auth@v2
         with:
@@ -76,80 +141,10 @@ jobs:
         with:
           cluster_name: projects/beda-production/locations/australia-southeast1/clusters/beda-production-gke
           use_dns_based_endpoint: true
-      - name: Inspect currently deployed seed artifact
-        id: seed_state
-        run: |
-          set -euo pipefail
-          seed_tree=$(git ls-tree HEAD resources seeds infra/kustomize/seeds | sha256sum | cut -d ' ' -f 1)
-          source=$(kubectl -n flux-system get ocirepository au-core-seeds -o json)
-          echo "seed_tree=$seed_tree" >> "$GITHUB_OUTPUT"
-          if [[ $(jq -r '.status.artifact.metadata["software.beda.au-core.seed-tree"] // empty' <<< "$source") == "$seed_tree" ]]; then
-            revision=$(jq -er '.status.artifact.revision | select(test("^production@sha256:[0-9a-f]{64}$"))' <<< "$source")
-            image_digest=$(jq -er '.status.artifact.metadata["software.beda.au-core.seed-image-digest"] | select(test("^sha256:[0-9a-f]{64}$"))' <<< "$source")
-            echo "publish=false" >> "$GITHUB_OUTPUT"
-            echo "revision=$revision" >> "$GITHUB_OUTPUT"
-            echo "image_digest=$image_digest" >> "$GITHUB_OUTPUT"
-          else
-            echo "publish=true" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Prepare isolated seed build context
-        if: steps.seed_state.outputs.publish == 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/au-seed-build"
-          cp -R resources seeds "$RUNNER_TEMP/au-seed-build/"
-      - uses: docker/setup-buildx-action@v3
-        if: steps.seed_state.outputs.publish == 'true'
-      - uses: docker/login-action@v3
-        if: steps.seed_state.outputs.publish == 'true'
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
-        if: steps.seed_state.outputs.publish == 'true'
-        id: image
-        with:
-          context: ${{ runner.temp }}/au-seed-build
-          file: ${{ runner.temp }}/au-seed-build/seeds/Dockerfile
-          push: true
-          platforms: linux/amd64,linux/arm64
-          tags: ${{ env.SEED_IMAGE }}:${{ github.ref_name }}
-          labels: org.opencontainers.image.source=https://github.com/beda-software/emr.au-core
-      - name: Setup Flux CLI
-        if: steps.seed_state.outputs.publish == 'true'
-        uses: fluxcd/flux2/action@v2.10.0
-        with:
-          version: '2.10.0'
-      - name: Publish seed manifests
-        if: steps.seed_state.outputs.publish == 'true'
-        id: publish
-        env:
-          SEED_DIGEST: ${{ steps.image.outputs.digest }}
-          SEED_TREE: ${{ steps.seed_state.outputs.seed_tree }}
-        run: |
-          set -euo pipefail
-          release_sha=$(git rev-parse HEAD)
-          manifest_dir="$RUNNER_TEMP/au-seed-manifests"
-          mkdir -p "$manifest_dir"
-          cp -R infra/kustomize/seeds/. "$manifest_dir/"
-          sed "s|__SEED_DIGEST__|$SEED_DIGEST|g" infra/kustomize/seeds/kustomization.yaml > "$manifest_dir/kustomization.yaml"
-          sed "s|__SEED_TREE__|$SEED_TREE|g" infra/kustomize/seeds/job.yaml > "$manifest_dir/job.yaml"
-          kubectl kustomize "$manifest_dir" > /dev/null
-          artifact_digest=$(flux push artifact "$SEED_ARTIFACT:$release_sha" \
-            --path="$manifest_dir" \
-            --source="https://github.com/$GITHUB_REPOSITORY" \
-            --revision="$GITHUB_REF_NAME@sha1:$release_sha" \
-            --annotations="software.beda.au-core.seed-tree=$SEED_TREE" \
-            --annotations="software.beda.au-core.seed-image-digest=$SEED_DIGEST" \
-            --output=json | jq -er '.digest')
-          flux tag artifact "$SEED_ARTIFACT@$artifact_digest" --tag production
-          echo "revision=production@$artifact_digest" >> "$GITHUB_OUTPUT"
-          echo "image_digest=$SEED_DIGEST" >> "$GITHUB_OUTPUT"
       - name: Wait for Flux seed release
         env:
-          SEED_REVISION: ${{ steps.publish.outputs.revision || steps.seed_state.outputs.revision }}
-          SEED_DIGEST: ${{ steps.publish.outputs.image_digest || steps.seed_state.outputs.image_digest }}
-          SEED_TREE: ${{ steps.seed_state.outputs.seed_tree }}
+          SEED_REVISION: ${{ steps.seed_release.outputs.revision }}
+          SEED_TREE: ${{ steps.seed_artifact.outputs.seed_tree }}
         run: |
           set -euo pipefail
           kubectl -n flux-system wait kustomization/au-core-emr-seeds \
@@ -157,8 +152,8 @@ jobs:
           kubectl -n flux-system wait kustomization/au-core-emr-seeds \
             --for=condition=Ready --timeout=20m -o json | \
             jq -e --arg revision "$SEED_REVISION" '.status.lastAppliedRevision == $revision'
-          printf 'Seed artifact: %s\nSeed image: %s@%s\nSeed tree: %s\n' \
-            "$SEED_REVISION" "$SEED_IMAGE" "$SEED_DIGEST" "$SEED_TREE" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Seed artifact: %s\nSeed tree: %s\n' \
+            "$SEED_REVISION" "$SEED_TREE" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
