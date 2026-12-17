@@ -1,0 +1,3 @@
+id: alderson-helene
+resourceType: User
+password: "${ALDERSON_HELENE_PASSWORD}"
