@@ -1,17 +1,46 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { axiosInstance, getToken } from '@beda.software/emr/services';
+import { failure, isSuccess } from '@beda.software/remote-data';
 
 import { clientSharedUserInitService } from 'src/populateUserInfoSharedState';
-import { AuthProvider, authProvidersConfig } from 'src/services/auth';
+import {
+    AuthProvider,
+    authProvidersConfig,
+    clearAuthTokens,
+    getAuthProviderFromStorage,
+    matchesProviderConfig,
+} from 'src/services/auth';
 
 
 export function useApp() {
-    const [authProvider, setAuthProvider] = useState<AuthProvider>(AuthProvider.AuCoreAidbox);
-    const sharedUserInitService = useMemo(
-        () => (authProvider ? clientSharedUserInitService[authProvider] : undefined),
-        [authProvider],
-    );
+    const [authProvider] = useState(() => getAuthProviderFromStorage() ?? AuthProvider.AuCoreAidbox);
+    const sharedUserInitService = useMemo(() => {
+        const initialize = clientSharedUserInitService[authProvider];
+        if (authProvider === AuthProvider.AuCoreAidbox) {
+            return initialize;
+        }
+
+        return async () => {
+            const token = getToken();
+            if (getAuthProviderFromStorage() === authProvider && matchesProviderConfig(authProvider)) {
+                try {
+                    const response = await initialize();
+                    if (isSuccess(response) && getToken() === token && getAuthProviderFromStorage() === authProvider) {
+                        return response;
+                    }
+                } catch {
+                    // Invalid legacy credentials can also fail by throwing during session initialization.
+                }
+            }
+
+            if (getAuthProviderFromStorage() === authProvider && getToken() === token) {
+                clearAuthTokens();
+            }
+            // The framework already returns to SignIn for a non-network session failure.
+            return failure({ error: 'Unable to restore the selected provider session' });
+        };
+    }, [authProvider]);
 
     useEffect(() => {
         if (authProvider) {
@@ -55,7 +84,7 @@ export function useApp() {
                 authProviderHeader.style.display = 'none';
             }
         }
-    }, []);
+    }, [authProvider]);
 
-    return { sharedUserInitService, setAuthProvider };
+    return { sharedUserInitService };
 }

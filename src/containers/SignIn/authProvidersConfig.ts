@@ -133,10 +133,12 @@ const ORACLE_DDFS_AUTHORIZATION = `Basic ${btoa('connectathon:Llb6CAAq6Fb9zMo0')
 const MEDTECH_GLOBAL_MOCK_TOKEN =
     'eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsIng1dCI6IjVPZjlQNUY5Z0NDd0NtRjJCT0hIeEREUS1EayIsImtpZCI6IjVPZjlQNUY5Z0NDd0NtRjJCT0hIeEREUS1EayJ9';
 
+const auCoreAidboxUrl = import.meta.env.VITE_AU_CORE_AIDBOX_URL ?? 'https://aidbox.emr.cloud.beda.software';
+
 export const authProvidersConfig: { [key in AuthProvider]: AuthProviderConfig } = {
     [AuthProvider.AuCoreAidbox]: {
-        baseUrl: 'https://aidbox.emr.cloud.beda.software',
-        fhirBaseUrl: 'https://aidbox.emr.cloud.beda.software/fhir',
+        baseUrl: auCoreAidboxUrl,
+        fhirBaseUrl: `${auCoreAidboxUrl}/fhir`,
         client: {
             ...aidboxClientConfig('aidbox.emr.cloud.beda.software'),
             clientId: 'au-core-web',

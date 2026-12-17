@@ -1,7 +1,6 @@
-import { Navigate, Route } from 'react-router-dom';
+import { Route } from 'react-router-dom';
 
 import {
-    Auth as ImplicitGrantAuth,
     EMR,
     GPQI,
     HealthcareServiceList,
@@ -10,6 +9,7 @@ import {
 } from '@beda.software/emr/containers';
 import { ClinicalContext } from '@beda.software/fhir-questionnaire';
 
+import { AuthCallback } from './AuthCallback';
 import { AppFooter } from './Footer';
 import { useApp } from './hooks';
 import { menuLayout } from './layout';
@@ -23,7 +23,7 @@ import { SignIn } from '../SignIn';
 import { TelstraServiceRequestList } from '../TelstraServiceRequestList';
 
 export function App() {
-    const { sharedUserInitService, setAuthProvider } = useApp();
+    const { sharedUserInitService } = useApp();
     const context = [
         { name: "gpccmppractitionerrole", resource: { resourceType: "PractitionerRole" } as any }
     ]
@@ -48,9 +48,9 @@ export function App() {
                 }
                 anonymousRoutes={
                     <>
-                        <Route path="/signin" element={<SignIn onSwitchService={setAuthProvider} />} />
-                        <Route path="/auth" element={<Navigate to="/signin" replace />} />
-                        <Route path="/auth-aidbox" element={<ImplicitGrantAuth />} />
+                        <Route path="/signin" element={<SignIn />} />
+                        <Route path="/auth" element={<AuthCallback responseType="code" />} />
+                        <Route path="/auth-aidbox" element={<AuthCallback responseType="token" />} />
                     </>
                 }
                 populateUserInfoSharedState={sharedUserInitService}
