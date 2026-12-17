@@ -1,0 +1,5 @@
+id: alderson-helene
+resourceType: User
+password: "${ALDERSON_HELENE_PASSWORD}"
+fhirUser:
+  reference: urn:uuid:Practitioner:alderson-helene

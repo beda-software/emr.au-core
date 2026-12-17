@@ -60,6 +60,11 @@ spec:
                 secretKeyRef:
                   name: au-core-emr-admin
                   key: AU_CORE_EMR_ADMIN_PASSWORD
+            - name: ALDERSON_HELENE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: au-core-alderson-helene
+                  key: ALDERSON_HELENE_PASSWORD
           volumeMounts:
             - {name: bundle, mountPath: /bundle}
           securityContext: *restricted

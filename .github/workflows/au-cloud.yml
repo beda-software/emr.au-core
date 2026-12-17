@@ -3,7 +3,7 @@ name: AU Core cloud release
 on:
   push:
     tags:
-      - 'au-cloud-v[0-9]+.[0-9]+.[0-9]+-preview'
+      - '*'
 
 concurrency:
   group: au-cloud-${{ github.ref }}
