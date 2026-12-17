@@ -151,7 +151,12 @@ jobs:
           SEED_DIGEST: ${{ steps.publish.outputs.image_digest || steps.seed_state.outputs.image_digest }}
           SEED_TREE: ${{ steps.seed_state.outputs.seed_tree }}
         run: |
-          bash scripts/wait-for-au-seeds.sh "$SEED_REVISION" "$SEED_IMAGE@$SEED_DIGEST" "$SEED_TREE"
+          set -euo pipefail
+          kubectl -n flux-system wait kustomization/au-core-emr-seeds \
+            --for=jsonpath='{.status.lastAppliedRevision}'="$SEED_REVISION" --timeout=20m
+          kubectl -n flux-system wait kustomization/au-core-emr-seeds \
+            --for=condition=Ready --timeout=20m -o json | \
+            jq -e --arg revision "$SEED_REVISION" '.status.lastAppliedRevision == $revision'
           printf 'Seed artifact: %s\nSeed image: %s@%s\nSeed tree: %s\n' \
             "$SEED_REVISION" "$SEED_IMAGE" "$SEED_DIGEST" "$SEED_TREE" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@v4
