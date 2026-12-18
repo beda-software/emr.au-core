@@ -1,5 +1,7 @@
 import { t, Trans } from '@lingui/macro';
-import { Button, Input, Tooltip } from 'antd';
+import { Button, Tooltip, Input } from 'antd';
+import { useCallback, useMemo } from 'react';
+import { SingleValue } from 'react-select';
 
 import { Select } from '@beda.software/emr/components';
 
@@ -54,7 +56,7 @@ function SharedCredentials(props: SharedCredentialsProps) {
 }
 
 interface ProvidersSelectProps {
-    provider: AuthProvider;
+    defaultProvider: AuthProvider;
     onChange: (authProvider: AuthProvider) => void;
 }
 
@@ -63,28 +65,45 @@ interface ProviderSelectItem {
     label: string;
 }
 
-const providerOptions: ProviderSelectItem[] = Object.entries(authProvidersConfig).map(([authProvider, configItem]) => ({
-    value: authProvider as AuthProvider,
-    label: configItem.client.tabTitle,
-}));
+function ProvidersSelect(props: ProvidersSelectProps) {
+    const options: ProviderSelectItem[] = Object.entries(authProvidersConfig).map(([authProvider, configItem]) => ({
+        value: authProvider as AuthProvider,
+        label: configItem.client.tabTitle,
+    }));
 
-function ProvidersSelect({ provider, onChange }: ProvidersSelectProps) {
+    const defaultValue = useMemo(
+        () => options.find((item) => item.value === props.defaultProvider),
+        [options, props.defaultProvider],
+    );
+
+    const onChange = useCallback(
+        (selectedItem: SingleValue<ProviderSelectItem>) => {
+            if (selectedItem) {
+                props.onChange(selectedItem.value);
+            }
+        },
+        [props],
+    );
+
     return (
         <Select<ProviderSelectItem>
-            options={providerOptions}
-            value={providerOptions.find((item) => item.value === provider)}
+            options={options}
+            defaultValue={defaultValue}
             onChange={(selectedItem) => {
-                if (selectedItem && 'value' in selectedItem) {
-                    onChange(selectedItem.value);
-                }
+                // TODO: IsMulti generic should be defined to resolve selectedItem type correctly
+                // https://react-select.com/typescript#select-generics
+                onChange(selectedItem as SingleValue<ProviderSelectItem>);
             }}
         />
     );
 }
 
+function persistToken(token:string){
+    localStorage.setItem('presavedToken', token)
+}
+
 export function SignIn(props: SignInProps) {
-    const { activeAuthProvider, authorize, setAuthProvider, authClientConfig, presavedToken, setPresavedToken } =
-        useSignIn(props);
+    const { activeAuthProvider, authorize, setAuthProvider, authClientConfig } = useSignIn(props);
     const showTokenInput = authProvidersConfig[activeAuthProvider].signIn.type === 'presaved-token';
 
     return (
@@ -94,7 +113,7 @@ export function SignIn(props: SignInProps) {
                     <S.Text>{t`Welcome to`}</S.Text>
                     <img src={logo} alt="" />
                 </div>
-                <ProvidersSelect provider={activeAuthProvider} onChange={setAuthProvider} />
+                <ProvidersSelect defaultProvider={activeAuthProvider} onChange={setAuthProvider} />
                 <S.Message>
                     <b>
                         <Trans>{authClientConfig.message}</Trans>
@@ -103,13 +122,8 @@ export function SignIn(props: SignInProps) {
                         <SharedCredentials sharedCredentials={authClientConfig.sharedCredentials} />
                     ) : null}
                 </S.Message>
-                {showTokenInput ? <Input value={presavedToken} onChange={(e) => setPresavedToken(e.target.value)} /> : null}
-                <Button
-                    type="primary"
-                    onClick={authorize}
-                    size="large"
-                    disabled={showTokenInput && !presavedToken.trim()}
-                >
+                {showTokenInput ? <Input onChange={(e) => persistToken(e.target.value)} /> : undefined}
+                <Button type="primary" onClick={authorize} size="large">
                     {t`Log in`}
                 </Button>
             </S.Form>

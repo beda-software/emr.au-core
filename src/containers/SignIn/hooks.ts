@@ -1,60 +1,53 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
     getAuthorizeUrl,
+    OAuthState,
     setAuthClientRedirectURL,
     setAuthTokenURLpath,
-    setToken,
 } from '@beda.software/emr/services';
-
-import {
-    AuthProvider,
-    authProvidersConfig,
-    clearAuthTokens,
-    type ProviderOAuthState,
-    saveAuthProviderToStorage,
-} from 'src/services/auth';
+import { authProvidersConfig } from './authProvidersConfig';
+import { AuthProvider, saveAuthProviderToStorage } from 'src/services/auth';
 import { setBaseUrl, setClientId, setFhirBaseUrl } from 'src/services/storage';
 
 export interface SignInProps {
     originPathName?: string;
+    onSwitchService?: (authProvider: AuthProvider) => void;
 }
 
 export function useSignIn(props: SignInProps) {
-    const [activeAuthProvider, setActiveAuthProvider] = useState(AuthProvider.AuCoreAidbox);
-    const [presavedToken, setPresavedToken] = useState('');
-    const providerConfig = authProvidersConfig[activeAuthProvider];
+    const [activeAuthProvider, setAuthProvider] = useState<AuthProvider>(AuthProvider.AuCoreAidbox);
+    const providerConfig = useMemo(() => authProvidersConfig[activeAuthProvider], [activeAuthProvider]);
     const authClientConfig = providerConfig.client;
 
-    const setAuthProvider = useCallback((provider: AuthProvider) => {
-        setActiveAuthProvider(provider);
-        setPresavedToken('');
-    }, []);
-
-    const authorize = useCallback(() => {
-        const { signIn } = providerConfig;
-        if (signIn.type === 'presaved-token' && !presavedToken.trim()) {
-            return;
-        }
-
-        clearAuthTokens();
+    useEffect(() => {
         setBaseUrl(providerConfig.baseUrl);
         setFhirBaseUrl(providerConfig.fhirBaseUrl);
         setClientId(authClientConfig.clientId);
         setAuthClientRedirectURL(authClientConfig.redirectURL);
         setAuthTokenURLpath(authClientConfig.tokenPath);
         saveAuthProviderToStorage(activeAuthProvider);
+        if (props.onSwitchService) {
+            props.onSwitchService(activeAuthProvider);
+        }
+    }, [props, authClientConfig, providerConfig, activeAuthProvider]);
 
-        if (signIn.type === 'mock-token' || signIn.type === 'presaved-token') {
-            setToken(signIn.type === 'mock-token' ? signIn.token : presavedToken.trim());
+    const authorize = useCallback(() => {
+        const { signIn } = providerConfig;
+
+        if (signIn.type === 'mock-token') {
+            window.localStorage.setItem('token', signIn.token);
             window.location.href = signIn.redirectPath ?? '/patients';
             return;
         }
 
-        const authState: ProviderOAuthState = {
-            authProvider: activeAuthProvider,
-            nextUrl: props.originPathName,
-        };
+        if (signIn.type === 'presaved-token') {
+            window.localStorage.setItem('token', localStorage['presavedToken']);
+            window.location.href = signIn.redirectPath ?? '/patients';
+            return;
+        }
+
+        const authState: OAuthState | undefined = props.originPathName ? { nextUrl: props.originPathName } : undefined;
 
         window.location.href = getAuthorizeUrl({
             baseUrl: providerConfig.baseUrl,
@@ -67,7 +60,7 @@ export function useSignIn(props: SignInProps) {
             }),
             state: authState,
         });
-    }, [activeAuthProvider, props.originPathName, authClientConfig, providerConfig, presavedToken]);
+    }, [props.originPathName, authClientConfig, providerConfig]);
 
-    return { activeAuthProvider, authorize, setAuthProvider, authClientConfig, presavedToken, setPresavedToken };
+    return { activeAuthProvider, authorize, setAuthProvider, authClientConfig };
 }
