@@ -140,8 +140,6 @@ export const authProvidersConfig: { [key in AuthProvider]: AuthProviderConfig } 
         client: {
             ...aidboxClientConfig('aidbox.emr.cloud.beda.software'),
             clientId: 'au-core-web',
-            message: 'Sign in with your AU Core account.',
-            sharedCredentials: undefined,
         },
         signIn: { type: 'oauth' },
         userInit: { type: 'aidbox' },
