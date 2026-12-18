@@ -12,9 +12,6 @@ export {
 } from 'src/containers/SignIn/authProvidersConfig';
 
 export function saveAuthProviderToStorage(value: AuthProvider) {
-    if (value === AuthProvider.AuCoreAidbox && getAuthProviderFromStorage() !== value) {
-        window.localStorage.removeItem('token');
-    }
     window.localStorage.setItem('auth_provider', value);
 }
 
