@@ -3,11 +3,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { axiosInstance, getToken } from '@beda.software/emr/services';
 
 import { clientSharedUserInitService } from 'src/populateUserInfoSharedState';
-import { AuthProvider, authProvidersConfig } from 'src/services/auth';
+import { AuthProvider, authProvidersConfig, getAuthProviderFromStorage } from 'src/services/auth';
 
 
 export function useApp() {
-    const [authProvider, setAuthProvider] = useState<AuthProvider>(AuthProvider.AuCoreAidbox);
+    const [authProvider, setAuthProvider] = useState<AuthProvider | null>(getAuthProviderFromStorage());
     const sharedUserInitService = useMemo(
         () => (authProvider ? clientSharedUserInitService[authProvider] : undefined),
         [authProvider],

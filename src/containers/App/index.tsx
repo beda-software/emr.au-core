@@ -1,7 +1,8 @@
-import { Navigate, Route } from 'react-router-dom';
+import { Route } from 'react-router-dom';
 
 import {
     Auth as ImplicitGrantAuth,
+    CodeGrantAuth,
     EMR,
     GPQI,
     HealthcareServiceList,
@@ -49,7 +50,7 @@ export function App() {
                 anonymousRoutes={
                     <>
                         <Route path="/signin" element={<SignIn onSwitchService={setAuthProvider} />} />
-                        <Route path="/auth" element={<Navigate to="/signin" replace />} />
+                        <Route path="/auth" element={<CodeGrantAuth />} />
                         <Route path="/auth-aidbox" element={<ImplicitGrantAuth />} />
                     </>
                 }

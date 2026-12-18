@@ -3,13 +3,13 @@ const aidboxUrl = import.meta.env.VITE_AU_CORE_AIDBOX_URL ?? 'https://aidbox.emr
 let verifiedScriberToken;
 
 const config = {
-    clientId: 'au-core-web',
-    authTokenPath: 'auth/token',
-    authClientRedirectURL: `${window.location.origin}/auth-aidbox`,
+    clientId: window.localStorage.getItem('ClientId') || 'au-core-web',
+    authTokenPath: window.localStorage.getItem('auth_token_path') || 'auth/token',
+    authClientRedirectURL: window.localStorage.getItem('auth_client_redirect_url') || `${window.location.origin}/auth-aidbox`,
     wearablesAccessConsentCodingSystem: 'https://fhir.emr.beda.software/CodeSystem/consent-subject',
     tier: 'production',
-    baseURL: aidboxUrl,
-    fhirBaseURL: `${aidboxUrl}/fhir`,
+    baseURL: window.localStorage.getItem('baseURL') || aidboxUrl,
+    fhirBaseURL: window.localStorage.getItem('fhirBaseURL') || `${aidboxUrl}/fhir`,
     sdcIdeUrl: 'https://sdc.beda.software',
     aiQuestionnaireBuilderUrl: null,
     sdcBackendUrl: null,
